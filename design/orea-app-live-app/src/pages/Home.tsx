@@ -229,7 +229,7 @@ export default function Home() {
               <div className="train-body">
                 <h3>背部训练日</h3>
                 <span className="train-meta">4 个动作 · 16 组 · 约 65 分钟</span>
-                <span className="train-next">下个训练日：明天 · 第三天：练胸日</span>
+                <span className="train-next">下个训练日：明天 · 肩臂训练日</span>
               </div>
             </div>
             <Link className="btn btn-primary btn-block" to="/workout">

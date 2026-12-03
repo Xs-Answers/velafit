@@ -38,7 +38,7 @@ export default function PlanEditor() {
       </div>
       <div className="srow on">
         <span className="sday">周一</span>
-        <span className="sbody"><b>背部训练日</b><span>4 个动作 · 约 65 分钟</span></span>
+        <span className="sbody"><b>胸部训练日</b><span>4 个动作 · 约 60 分钟</span></span>
         <span className="sw" role="switch" aria-checked="true" aria-label="周一训练"></span>
       </div>
       <div className="srow">
@@ -58,7 +58,7 @@ export default function PlanEditor() {
       </div>
       <div className="srow on">
         <span className="sday">周五</span>
-        <span className="sbody"><b>胸部训练日</b><span>4 个动作 · 约 60 分钟</span></span>
+        <span className="sbody"><b>背部训练日</b><span>4 个动作 · 约 65 分钟</span></span>
         <span className="sw" role="switch" aria-checked="true" aria-label="周五训练"></span>
       </div>
       <div className="srow on">
