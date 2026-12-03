@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Orea · 吃与练 —— 屏目录</title>
+<style>
+  :root { --ink:#14161a; --ink2:#8a8f98; --line:#eceef2; --bg:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 4px; }
+  .sub { color: var(--ink2); font-size: 13px; margin: 0 0 22px; }
+  .item { display:flex; align-items:center; gap:14px; padding:14px 4px; border-top:1px solid var(--line); text-decoration:none; color:inherit; }
+  .item:last-child { border-bottom:1px solid var(--line); }
+  .item:hover .t { color:#2f80ed; }
+  .no { font-size:11px; color:var(--ink2); width:20px; }
+  .body { flex:1; display:grid; gap:2px; min-width:0; }
+  .t { font-size:15px; font-weight:600; }
+  .d { font-size:12px; color:var(--ink2); }
+  .r { font-size:11px; color:#b9bec7; font-family:ui-monospace,Menlo,monospace; }
+  .arrow { color:var(--ink2); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Orea · 吃与练</h1>
+    <p class="sub">16 屏静态快照 · 点任意一屏进去，屏里也能互相跳（底栏、按钮、卡片都可以点）</p>
+      <a class="item" href="home.html">
+        <span class="no">01</span>
+        <span class="body">
+          <span class="t">首页 · 饮食</span>
+          <span class="d">今日饮食：热量/剩余三大营养素、建议、按餐分组</span>
+          <span class="r">/</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="log.html">
+        <span class="no">02</span>
+        <span class="body">
+          <span class="t">饮食记录</span>
+          <span class="d">周历选天 + 当日明细 + 剩余营养素小环</span>
+          <span class="r">/log</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="capture.html">
+        <span class="no">03</span>
+        <span class="body">
+          <span class="t">记一餐</span>
+          <span class="d">扫码 / 营养表 / 搜索 / 语音，四条记录入口</span>
+          <span class="r">/capture</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="food.html">
+        <span class="no">04</span>
+        <span class="body">
+          <span class="t">食物详情</span>
+          <span class="d">每 100g 营养成分、来源与置信度</span>
+          <span class="r">/food/1</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="stats.html">
+        <span class="no">05</span>
+        <span class="body">
+          <span class="t">统计</span>
+          <span class="d">按周/月的摄入与体重、目标线</span>
+          <span class="r">/stats</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="report.html">
+        <span class="no">06</span>
+        <span class="body">
+          <span class="t">周报</span>
+          <span class="d">周报正文与建议</span>
+          <span class="r">/report</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="workout.html">
+        <span class="no">07</span>
+        <span class="body">
+          <span class="t">运动 · 周视图</span>
+          <span class="d">一周消耗柱、时长/次数、本周已运动</span>
+          <span class="r">/workout</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="workout-month.html">
+        <span class="no">08</span>
+        <span class="body">
+          <span class="t">运动 · 月视图</span>
+          <span class="d">整月日历，有运动的那天显示项目图标</span>
+          <span class="r">/workout?range=month</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="activity-picker.html">
+        <span class="no">09</span>
+        <span class="body">
+          <span class="t">活动类型</span>
+          <span class="d">有氧 / 健身房 / 户外 / 其他，最近使用置顶</span>
+          <span class="r">/workout/add</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="activity-form.html">
+        <span class="no">10</span>
+        <span class="body">
+          <span class="t">添加活动</span>
+          <span class="d">卡路里、距离、起止时间 → 保存</span>
+          <span class="r">/workout/add/outdoor_run</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="plan.html">
+        <span class="no">11</span>
+        <span class="body">
+          <span class="t">训练计划</span>
+          <span class="d">当前计划 + 分化模式 + 两种排法</span>
+          <span class="r">/plan</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="plan-edit.html">
+        <span class="no">12</span>
+        <span class="body">
+          <span class="t">编辑计划</span>
+          <span class="d">7 天，训练/休息、挑动作、改组次歇</span>
+          <span class="r">/plan/edit</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="library.html">
+        <span class="no">13</span>
+        <span class="body">
+          <span class="t">动作库</span>
+          <span class="d">自有 468 + 开源 1324，带 GIF 缩略图</span>
+          <span class="r">/library</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="library-new.html">
+        <span class="no">14</span>
+        <span class="body">
+          <span class="t">添加动作</span>
+          <span class="d">自己的动作 + 图片/GIF/视频，存在本机</span>
+          <span class="r">/library/new</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="me.html">
+        <span class="no">15</span>
+        <span class="body">
+          <span class="t">我的</span>
+          <span class="d">档案、快捷入口、开发连接</span>
+          <span class="r">/me</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="item" href="library-detail.html">
+        <span class="no">16</span>
+        <span class="body">
+          <span class="t">动作示范详情</span>
+          <span class="d">GIF / 中文分步说明 / 示范对象，可换成本机素材</span>
+          <span class="r">/library（点开一行）</span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+  </div>
+</body>
+</html>

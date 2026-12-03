@@ -18,6 +18,12 @@
         "size": "390x844"
       }
     },
+    "food.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
     "stats.html": {
       "original": {
         "kind": "app",
@@ -66,6 +72,12 @@
         "size": "390x844"
       }
     },
+    "library-detail.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
     "library.html": {
       "original": {
         "kind": "app",
@@ -73,12 +85,6 @@
       }
     },
     "library-new.html": {
-      "original": {
-        "kind": "app",
-        "size": "390x844"
-      }
-    },
-    "food.html": {
       "original": {
         "kind": "app",
         "size": "390x844"
