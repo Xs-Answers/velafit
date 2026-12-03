@@ -1,0 +1,64 @@
+.p-plan-editor .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-plan-editor .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-plan-editor .nav-act{ font-size: var(--fs-15); font-weight: 600; color: var(--primary-deep); padding: 12px 0 12px 14px; min-width: 44px; text-align: right; }
+.p-plan-editor .nav-act.mute{ color: var(--muted); font-weight: 500; padding: 12px 14px 12px 0; text-align: left; }
+.p-plan-editor .field{ padding: var(--s4); display: flex; flex-direction: column; gap: 9px; }
+.p-plan-editor .field-k{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-plan-editor .field-in{
+    width: 100%; border: 0; background: transparent; font-family: inherit;
+    font-size: var(--fs-20); font-weight: 700; letter-spacing: -.01em; color: var(--ink);
+    padding: 0; min-height: 44px;
+  }
+.p-plan-editor .field-in::placeholder{ color: var(--muted-2); font-weight: 600; }
+.p-plan-editor .field-in:focus{ outline: none; }
+.p-plan-editor .mode{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-plan-editor .mode-top{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-plan-editor .mode-top b{ font-size: var(--fs-15); font-weight: 600; }
+.p-plan-editor .mode .segmented{ width: 100%; }
+.p-plan-editor .mode .segmented a{ flex: 1; text-align: center; }
+.p-plan-editor .mode p{ margin: 0; font-size: var(--fs-12); line-height: 1.6; color: var(--muted); }
+.p-plan-editor .sched{ padding: 2px var(--s4) var(--s4); }
+.p-plan-editor .sched-head{ display: flex; align-items: center; justify-content: space-between; padding: var(--s3) 0 var(--s2); }
+.p-plan-editor .sched-head b{ font-size: var(--fs-15); font-weight: 700; }
+.p-plan-editor .sched-head span{ font-size: var(--fs-12); color: var(--muted); }
+.p-plan-editor .srow{ display: flex; align-items: center; gap: var(--s3); padding: 10px 0; border-top: 1px solid var(--line); }
+.p-plan-editor .srow:first-of-type{ border-top: 0; }
+.p-plan-editor .sday{
+    width: 38px; height: 38px; border-radius: var(--r-sm); flex: 0 0 38px;
+    display: grid; place-items: center;
+    font-size: var(--fs-12); font-weight: 600; color: var(--muted);
+    background: var(--surface-3);
+  }
+.p-plan-editor .srow.on .sday{ background: var(--ink); color: #fff; }
+.p-plan-editor .sbody{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.p-plan-editor .sbody b{ font-size: var(--fs-15); font-weight: 600; }
+.p-plan-editor .sbody span{ font-size: var(--fs-12); color: var(--muted); }
+.p-plan-editor .sw{
+    width: 44px; height: 26px; border-radius: var(--r-pill); flex: 0 0 44px;
+    background: var(--surface-3); position: relative;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+.p-plan-editor .sw::after{
+    content: ""; position: absolute; left: 3px; top: 3px;
+    width: 20px; height: 20px; border-radius: var(--r-pill); background: #fff;
+    box-shadow: 0 1px 3px rgba(11,26,51,.24);
+  }
+.p-plan-editor .srow.on .sw{ background: var(--c-run); box-shadow: none; }
+.p-plan-editor .srow.on .sw::after{ left: auto; right: 3px; }
+.p-plan-editor .picked{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-plan-editor .picked-top{ display: flex; align-items: center; justify-content: space-between; }
+.p-plan-editor .picked-top b{ font-size: var(--fs-15); font-weight: 700; }
+.p-plan-editor .picked-top a{ font-size: var(--fs-12); font-weight: 600; color: var(--primary-deep); display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-left: 12px; }
+.p-plan-editor .chips{ display: flex; flex-wrap: wrap; gap: 6px; }
+.p-plan-editor .rest-row{ padding: var(--s4); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-plan-editor .rest-row b{ font-size: var(--fs-15); font-weight: 600; }
+.p-plan-editor .stepper{ display: flex; align-items: center; gap: 10px; }
+.p-plan-editor .stepper span{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+.p-plan-editor .st-btn{ width: 30px; height: 30px; border-radius: 9px; background: var(--surface-3); display: grid; place-items: center; color: var(--ink); font-weight: 700; }
+.p-plan-editor .note-in{
+    width: 100%; border: 0; resize: none; font-family: inherit; background: transparent;
+    font-size: var(--fs-15); color: var(--ink); line-height: 1.6; padding: 14px var(--s4) var(--s4);
+    min-height: 78px;
+  }
+.p-plan-editor .note-in::placeholder{ color: var(--muted-2); }
+.p-plan-editor .note-in:focus{ outline: none; }

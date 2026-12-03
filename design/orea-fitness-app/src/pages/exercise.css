@@ -1,0 +1,39 @@
+.p-exercise .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-exercise .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-exercise .demo{
+    position: relative; height: 208px; border-radius: var(--r-lg); overflow: hidden;
+    background: radial-gradient(120% 100% at 30% 0%, #2a3a5c 0%, #16233c 46%, #0b1a33 100%);
+    display: grid; place-items: center;
+  }
+.p-exercise .demo img{ width: 152px; height: 152px; object-fit: contain; filter: drop-shadow(0 16px 30px rgba(0,0,0,.45)) }
+.p-exercise .play{
+    position: absolute; bottom: 14px; left: 14px;
+    display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 15px 0 12px;
+    border-radius: var(--r-pill); background: rgba(255,255,255,.94); color: var(--ink);
+    font-size: var(--fs-12); font-weight: 600;
+  }
+.p-exercise .play svg{ width: 15px; height: 15px; }
+.p-exercise .head{ display: flex; flex-direction: column; gap: 7px; }
+.p-exercise .head h2{ margin: 0; font-size: var(--fs-26); font-weight: 700; letter-spacing: -.02em; }
+.p-exercise .head-meta{ display: flex; align-items: center; gap: 6px; font-size: var(--fs-12); color: var(--muted); }
+.p-exercise .head-meta i{ width: 1px; height: 9px; background: var(--line-strong); display: block; }
+.p-exercise .muscles{ display: flex; flex-direction: column; gap: var(--s3); padding: var(--s4); }
+.p-exercise .mrow{ display: flex; flex-direction: column; gap: 7px; }
+.p-exercise .mrow-k{ font-size: var(--fs-12); color: var(--muted); white-space: nowrap; }
+.p-exercise .mrow-v{ display: flex; flex-wrap: wrap; gap: 6px; }
+.p-exercise .mrow-v .chip.on{ background: var(--primary-soft); color: var(--primary-deep); font-weight: 600; }
+.p-exercise .steps{ padding: 2px var(--s4); }
+.p-exercise .step{ display: flex; gap: var(--s3); padding: 12px 0; border-top: 1px solid var(--line); }
+.p-exercise .step:first-child{ border-top: 0; }
+.p-exercise .step-n{ font-family: var(--font-num); font-size: var(--fs-12); font-weight: 700; color: var(--primary-deep); width: 20px; flex: 0 0 20px; padding-top: 2px; }
+.p-exercise .step p{ margin: 0; font-size: var(--fs-15); line-height: 1.6; color: var(--ink-soft); }
+.p-exercise .warn{ display: flex; gap: var(--s3); padding: var(--s4); background: var(--c-meal-soft); border-radius: var(--r-lg); }
+.p-exercise .warn svg{ width: 17px; height: 17px; color: #b9722a; flex: 0 0 17px; margin-top: 2px; }
+.p-exercise .warn ul{ margin: 0; padding-left: 15px; display: flex; flex-direction: column; gap: 5px; }
+.p-exercise .warn li{ font-size: var(--fs-12); line-height: 1.6; color: #7a4a12; }
+.p-exercise .last{ display: flex; align-items: center; justify-content: space-between; padding: var(--s4); }
+.p-exercise .last b{ font-size: var(--fs-15); font-weight: 600; }
+.p-exercise .last span{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+/* —— 数据驱动后补的样式 —— */
+.p-exercise .demo .play { cursor: default; text-decoration: none; }
+.p-exercise .demo img { max-width: 86%; max-height: 86%; }

@@ -1,0 +1,37 @@
+.p-onboarding-goalweight .ob-step{
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    border-radius: 8px; background: var(--surface-3); color: var(--muted);
+    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 600;
+  }
+.p-onboarding-goalweight .ob-head-top{ display: flex; align-items: center; justify-content: space-between; }
+.p-onboarding-goalweight .gbody{ flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.p-onboarding-goalweight .gbig{ display: flex; align-items: flex-end; gap: 8px; margin: 26px 0 0; }
+.p-onboarding-goalweight .gbig b{ font-family: var(--font-num); font-size: 64px; font-weight: 700; line-height: .9; letter-spacing: -.04em; }
+.p-onboarding-goalweight .gbig span{ font-family: var(--font-num); font-size: var(--fs-17); font-weight: 700; color: var(--muted); padding-bottom: 5px; }
+.p-onboarding-goalweight .hrule{ position: relative; width: 100%; height: 78px; margin-top: 18px; }
+.p-onboarding-goalweight .hr-ticks{
+    position: absolute; left: 0; right: 0; bottom: 30px; height: 22px;
+    background-image: repeating-linear-gradient(to right, var(--line-strong) 0 1.5px, transparent 1.5px 9px);
+  }
+.p-onboarding-goalweight .hr-num{
+    position: absolute; bottom: 2px; transform: translateX(-50%);
+    font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted-2);
+  }
+.p-onboarding-goalweight .hr-num.on{ color: var(--ink); font-weight: 700; }
+.p-onboarding-goalweight .hr-cur{ position: absolute; bottom: 24px; top: 0; width: 2px; background: var(--primary); border-radius: 2px; transform: translateX(-50%); }
+.p-onboarding-goalweight .hr-pill{
+    position: absolute; bottom: 52px; transform: translateX(-50%);
+    height: 24px; padding: 0 9px; border-radius: var(--r-pill);
+    background: var(--primary-soft); color: var(--primary-deep);
+    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 700;
+    display: inline-flex; align-items: center; white-space: nowrap;
+  }
+.p-onboarding-goalweight .suggest{
+    width: 100%; margin-top: 10px; padding: 14px var(--s4);
+    border-radius: var(--r-md); background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+.p-onboarding-goalweight .suggest-k{ font-size: var(--fs-12); color: var(--muted); }
+.p-onboarding-goalweight .suggest-v{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+.p-onboarding-goalweight .suggest p{ margin: 2px 0 0; font-size: var(--fs-12); line-height: 1.6; color: var(--muted); }

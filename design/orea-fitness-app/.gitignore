@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# 从开源数据集生成的动作库数据（体积大、按各自许可自行获取）
+public/data/exercises.json
+
+.DS_Store
+*.log
+
+# 从 IPA 里抽出来的字体（Apple SF Compact Rounded / 钉钉进步体 / 方正苹方等，版权归各自作者）
+# 缺失时 @font-face 自动退回系统字体；要用就把字体放回 public/assets/fonts/
+public/assets/fonts/

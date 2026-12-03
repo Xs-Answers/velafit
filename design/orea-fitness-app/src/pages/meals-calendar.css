@@ -1,0 +1,45 @@
+.p-meals-calendar .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-meals-calendar .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-meals-calendar .month{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 2px 2px 0; }
+.p-meals-calendar .month b{ font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; letter-spacing: -.01em; }
+.p-meals-calendar .month-nav{ display: flex; gap: var(--s2); }
+.p-meals-calendar .wday{ display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 0 2px; }
+.p-meals-calendar .wday span{ text-align: center; font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-meals-calendar .cal{ display: grid; grid-template-columns: repeat(7, 1fr); }
+.p-meals-calendar .day{
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 5px; padding: 8px 0 7px; border-radius: var(--r-sm); min-height: 46px;
+  }
+.p-meals-calendar .day b{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 600; color: var(--ink-soft); line-height: 1; }
+.p-meals-calendar .day.out b{ color: var(--muted-2); font-weight: 500; }
+.p-meals-calendar .day .dots{ display: flex; gap: 2px; height: 4px; align-items: center; }
+.p-meals-calendar .day .dots i{ width: 4px; height: 4px; border-radius: var(--r-pill); display: block; }
+.p-meals-calendar .day.today{ background: var(--ink); }
+.p-meals-calendar .day.today b{ color: #fff; }
+.p-meals-calendar .day.sel{ box-shadow: inset 0 0 0 1.5px var(--ink); }
+.p-meals-calendar .d1{ background: var(--c-meal); }
+.p-meals-calendar .d2{ background: var(--c-food); }
+.p-meals-calendar .d3{ background: var(--c-water); }
+.p-meals-calendar .d4{ background: var(--c-sleep); }
+.p-meals-calendar .legend{ display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-12); color: var(--muted); padding-top: 2px; }
+.p-meals-calendar .legend span{ display: inline-flex; align-items: center; gap: 5px; }
+.p-meals-calendar .legend em{ width: 7px; height: 7px; border-radius: 2px; display: block; }
+.p-meals-calendar .sum{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-meals-calendar .sum-top{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.p-meals-calendar .sum-day{ display: flex; flex-direction: column; gap: 4px; }
+.p-meals-calendar .sum-day b{ font-size: var(--fs-15); font-weight: 700; }
+.p-meals-calendar .sum-day span{ font-size: var(--fs-12); color: var(--muted); }
+.p-meals-calendar .sum-kcal{ text-align: right; display: flex; flex-direction: column; gap: 3px; }
+.p-meals-calendar .sum-kcal b{ font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; line-height: 1; }
+.p-meals-calendar .sum-kcal span{ font-size: var(--fs-12); color: var(--muted); }
+.p-meals-calendar .mrow{ display: flex; align-items: center; gap: var(--s3); padding: 9px 0; border-top: 1px solid var(--line); }
+.p-meals-calendar .mrow img{ width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex: 0 0 38px; box-shadow: inset 0 0 0 1px rgba(11,26,51,.06); }
+.p-meals-calendar .mrow-body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.p-meals-calendar .mrow-body b{ font-size: var(--fs-15); font-weight: 600; }
+.p-meals-calendar .mrow-body span{ font-size: var(--fs-12); color: var(--muted); }
+.p-meals-calendar .mrow-k{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+.p-meals-calendar .stats{ display: grid; grid-template-columns: repeat(3, 1fr); padding: var(--s3) var(--s4); }
+.p-meals-calendar .stat{ display: flex; flex-direction: column; align-items: center; gap: 5px; position: relative; }
+.p-meals-calendar .stat + .stat::before{ content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+.p-meals-calendar .stat b{ font-family: var(--font-num); font-size: var(--fs-17); font-weight: 700; line-height: 1; }
+.p-meals-calendar .stat span{ font-size: var(--fs-12); color: var(--muted); }
