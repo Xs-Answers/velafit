@@ -110,3 +110,4 @@
 .p-home .act-meta i{ width: 1px; height: 9px; background: var(--line-strong); display: block; }
 .p-home .act-kcal{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; text-align: right; }
 .p-home .act-kcal span{ display: block; font-size: var(--fs-12); color: var(--muted-2); font-weight: 500; }
+.p-home .acts-empty { margin: 0; padding: 14px 2px; font-size: var(--fs-12); line-height: 1.7; color: var(--muted); }
