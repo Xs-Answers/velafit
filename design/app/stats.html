@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head>
+    
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#F5F7FB">
+    <title>Orea · 吃与练</title>
+  <style>
+.tabbar[data-v-64fe4807] {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  height: var(--tabbar-total);
+  padding-bottom: var(--safe-bottom);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+  max-width: 520px;
+  margin: 0 auto;
+}
+.tab[data-v-64fe4807] {
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  min-height: var(--tap-min);
+  border: 0;
+  background: none;
+  color: var(--color-text-3);
+  font-size: var(--text-caption);
+  line-height: 1;
+}
+.tab--on[data-v-64fe4807] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.icon[data-v-64fe4807] {
+  width: 22px;
+  height: 22px;
+}
+.label[data-v-64fe4807] {
+  font-size: var(--text-caption);
+  letter-spacing: 0.01em;
+}
+.tab--add .plus[data-v-64fe4807] {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-line-strong);
+  font-size: 22px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(20, 22, 26, 0.08);
+}
+</style><style>/* ============================================================
+   Design tokens —「素材库」风格
+   依据：桌面/素材库 里的三套推广图（首页 / 饮食 / Liquid glass）
+   量出来的实际像素：
+     页面  #FFFFFF 卡片   · 描边 #ECEEF2 · 文字 #14161A / 灰 #8A8F98
+     彩虹条 #FF5654 → #FF8C3C → #FC9C2B → #FF7394 → #EB7EDB → #C58DFA → #8DB0FF → #6EA4FF
+     指标   热量 #FF5A3C · 碳水 #3DD598 · 脂肪 #2F80ED · 蛋白 #F0B018
+            步数 #48D040 · 饮水 #3898F0 · 睡眠 #6C5CE7
+   规矩：组件里只准引用变量，不写裸 hex。
+   ============================================================ */
+:root {
+  /* 底色与面 */
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f6f7f9;
+  --color-surface-3: #eff1f5;
+  --color-line: #eceef2;
+  --color-line-strong: #e2e5ea;
+
+  /* 文字 */
+  --color-text: #14161a;
+  --color-text-2: #8a8f98;
+  --color-text-3: #a6abb4;
+
+  /* 主色：素材库里主操作是黑字白底 + 琥珀色强调 */
+  --color-primary: #14161a;
+  --color-on-primary: #ffffff;
+  --color-primary-weak: #f1f2f5;
+  --color-accent: #f0a81e;
+  --color-accent-weak: #fdf3e0;
+  --color-success: #22a06b;
+  --color-warn: #d9821b;
+  --color-warn-weak: #fdf2e2;
+  --color-danger: #e5483d;
+
+  /* 指标色（照素材库的图标/进度环取） */
+  --color-energy: #ff5a3c;
+  --color-carb: #3dd598;
+  --color-fat: #2f80ed;
+  --color-protein: #f0b018;
+  --color-water: #3898f0;
+  --color-steps: #48d040;
+  --color-sleep: #6c5ce7;
+  --color-weight: #2fb7a8;
+  --color-train: #6c5ce7;
+
+  /* 彩虹进度（热量条） */
+  --grad-rainbow: linear-gradient(
+    90deg,
+    #ff5654 0%,
+    #ff8c3c 16%,
+    #fc9c2b 30%,
+    #ff7394 50%,
+    #eb7edb 66%,
+    #c58dfa 78%,
+    #8db0ff 90%,
+    #6ea4ff 100%
+  );
+  --grad-mask: linear-gradient(90deg, #ff5654, #ff8c3c, #fc9c2b, #ff7394, #eb7edb, #c58dfa, #8db0ff, #6ea4ff);
+
+  /* 字体 */
+  --font-display: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-num: "SF Pro Rounded", "DM Sans", "PingFang SC", system-ui, sans-serif;
+
+  --text-display: 32px;
+  --lh-display: 38px;
+  --text-h1: 26px;
+  --lh-h1: 32px;
+  --text-h2: 20px;
+  --lh-h2: 26px;
+  --text-body: 15px;
+  --lh-body: 22px;
+  --text-small: 13px;
+  --lh-small: 18px;
+  --text-caption: 12px;
+  --lh-caption: 16px;
+
+  /* 间距 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+
+  /* 形状：素材库是大圆角 + 细描边 + 几乎没有投影 */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgba(20, 22, 26, 0.04);
+  --shadow-2: 0 10px 30px rgba(20, 22, 26, 0.08);
+  --shadow-amber: 0 8px 22px rgba(240, 168, 30, 0.35);
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+
+  /* 布局 */
+  --page-pad: 18px;
+  --gap-card: 12px;
+  --tap-min: 48px;
+  --topbar-h: 56px;
+  --tabbar-h: 64px;
+  --safe-top: 36px;
+  --safe-bottom: 34px;
+  --tabbar-total: calc(var(--tabbar-h) + var(--safe-bottom));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* 大数字：素材库里都是「粗、紧、贴底」的数字 */
+.bignum {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.page {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: var(--safe-top) var(--page-pad) calc(var(--tabbar-total) + var(--sp-5));
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+}
+
+.card + .card {
+  margin-top: var(--gap-card);
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  line-height: var(--lh-h2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section-title {
+  font-size: var(--text-caption);
+  line-height: var(--lh-caption);
+  font-weight: 600;
+  color: var(--color-text-2);
+  margin: var(--sp-5) 0 var(--sp-2);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--sp-5);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.985);
+  opacity: 0.92;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--ghost {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+
+.btn--soft {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.btn--accent {
+  background: var(--color-accent);
+  color: #2a1a00;
+  box-shadow: var(--shadow-amber);
+}
+
+.btn--danger {
+  background: var(--color-surface);
+  color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+}
+
+.btn--sm {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  font-size: var(--text-small);
+  border-radius: var(--r-md);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: var(--text-caption);
+  border: 0;
+  white-space: nowrap;
+}
+
+.chip--on {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.chip--accent {
+  background: var(--color-accent-weak);
+  color: #8a5a00;
+}
+
+.chip--warn {
+  background: var(--color-warn-weak);
+  color: var(--color-warn);
+}
+
+button.chip {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+}
+
+/* 指标图标：素材库里都是「彩色圆形底 + 同色系字形」 */
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.icon-badge {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: var(--text-caption);
+  flex: 0 0 auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.row--between {
+  justify-content: space-between;
+}
+
+.muted {
+  color: var(--color-text-2);
+}
+
+.caption {
+  font-size: var(--text-caption);
+  line-height: var(--lh-caption);
+  color: var(--color-text-2);
+}
+
+.small {
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+}
+
+.stack {
+  display: grid;
+  gap: var(--gap-card);
+}
+
+.divider {
+  height: 1px;
+  background: var(--color-line);
+  margin: var(--sp-3) 0;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field label {
+  font-size: var(--text-caption);
+  color: var(--color-text-2);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface);
+  outline: none;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--color-text);
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: var(--lh-body);
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-surface-2), #fbfbfd, var(--color-surface-2));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s var(--ease-out) infinite;
+  border-radius: var(--r-sm);
+  color: transparent;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style><style>
+.topbar[data-v-0b37eb01] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 48px;
+  padding: var(--sp-2) 0 var(--sp-2);
+}
+.left[data-v-0b37eb01] {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+h1[data-v-0b37eb01] {
+  font-family: var(--font-display);
+  font-size: var(--text-h1);
+  line-height: var(--lh-h1);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.back[data-v-0b37eb01] {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: var(--text-h2);
+  line-height: 1;
+  color: var(--color-text);
+}
+.action[data-v-0b37eb01] {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--r-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+</style><style>
+.empty[data-v-f262d0f3] {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-6) var(--sp-4);
+  text-align: center;
+}
+.glyph[data-v-f262d0f3] {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text-3);
+  font-size: var(--text-h2);
+}
+h3[data-v-f262d0f3] {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+p[data-v-f262d0f3] {
+  max-width: 32ch;
+}
+</style><style>
+.nav[data-v-3a7b2d62] {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: var(--text-h2);
+}
+.period[data-v-3a7b2d62] {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.goal-text[data-v-3a7b2d62] {
+  color: var(--color-text-3);
+}
+.chart[data-v-3a7b2d62] {
+  position: relative;
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+.bars[data-v-3a7b2d62] {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--sp-2);
+  align-items: end;
+  height: 168px;
+}
+.goal[data-v-3a7b2d62] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--color-line-strong);
+  pointer-events: none;
+}
+.barwrap[data-v-3a7b2d62] {
+  display: grid;
+  grid-template-rows: 16px 1fr 16px;
+  justify-items: center;
+  gap: 2px;
+  height: 100%;
+}
+.bar-value[data-v-3a7b2d62] {
+  font-size: var(--text-caption);
+  color: var(--color-text-2);
+}
+.bar-track[data-v-3a7b2d62] {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-sm);
+  background: var(--color-surface-2);
+}
+.bar[data-v-3a7b2d62] {
+  width: 100%;
+  border-radius: var(--r-sm);
+  transition: height var(--dur-base) var(--ease-out);
+}
+.bar-label[data-v-3a7b2d62] {
+  color: var(--color-text-2);
+}
+.metrics[data-v-3a7b2d62] {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  padding-top: var(--sp-2);
+}
+.grid[data-v-3a7b2d62] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+}
+.big[data-v-3a7b2d62] {
+  font-size: var(--text-h1);
+  line-height: var(--lh-h1);
+  font-weight: 700;
+}
+.macro-list[data-v-3a7b2d62] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+.macro-item[data-v-3a7b2d62] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--color-surface-2);
+}
+</style><meta name="dsh-snapshot" content="/stats"></head>
+  <body>
+    <div id="app" data-v-app=""><div data-v-3a7b2d62="" class="page"><header data-v-0b37eb01="" data-v-3a7b2d62="" class="topbar"><div data-v-0b37eb01="" class="left"><!--v-if--><div data-v-0b37eb01=""><h1 data-v-0b37eb01="">统计</h1><p data-v-0b37eb01="" class="caption">11月30日 – 12月6日</p></div></div><!--v-if--><button data-v-3a7b2d62="" class="btn btn--soft btn--sm" type="button">周报</button></header><section data-v-3a7b2d62="" class="card"><div data-v-3a7b2d62="" class="row row--between"><button data-v-3a7b2d62="" class="nav" type="button" aria-label="上一周">‹</button><div data-v-3a7b2d62="" class="period"><strong data-v-3a7b2d62="">第 49 周</strong><span data-v-3a7b2d62="" class="caption">有记录 4 天 · 日均按有记录天数计算</span><span data-v-3a7b2d62="" class="caption goal-text">目标 1462 kcal</span></div><button data-v-3a7b2d62="" class="nav" type="button" aria-label="下一周">›</button></div><div data-v-3a7b2d62="" class="chart"><div data-v-3a7b2d62="" class="bars"><div data-v-3a7b2d62="" class="goal" style="bottom: 94%;"></div><div data-v-3a7b2d62="" class="barwrap"><span data-v-3a7b2d62="" class="bar-value num">568</span><div data-v-3a7b2d62="" class="bar-track"><div data-v-3a7b2d62="" class="bar" style="height: 92%; background: var(--color-energy);"></div></div><span data-v-3a7b2d62="" class="bar-label caption">一</span></div><div data-v-3a7b2d62="" class="barwrap"><span data-v-3a7b2d62="" class="bar-value num">416</span><div data-v-3a7b2d62="" class="bar-track"><div data-v-3a7b2d62="" class="bar" style="height: 68%; background: var(--color-energy);"></div></div><span data-v-3a7b2d62="" class="bar-label caption">二</span></div><div data-v-3a7b2d62="" class="barwrap"><span data-v-3a7b2d62="" class="bar-value num">614</span><div data-v-3a7b2d62="" class="bar-track"><div data-v-3a7b2d62="" class="bar" style="height: 100%; background: var(--color-energy);"></div></div><span data-v-3a7b2d62="" class="bar-label caption">三</span></div><div data-v-3a7b2d62="" class="barwrap"><span data-v-3a7b2d62="" class="bar-value num">552</span><div data-v-3a7b2d62="" class="bar-track"><div data-v-3a7b2d62="" class="bar" style="height: 90%; background: var(--color-energy);"></div></div><span data-v-3a7b2d62="" class="bar-label caption">四</span></div><div data-v-3a7b2d62="" class="barwrap"><span data-v-3a7b2d62="" class="bar-value num"></span><div data-v-3a7b2d62="" class="bar-track"><div data-v-3a7b2d62="" class="bar" style="height: 0%; background: var(--color-energy);"></div></div><span data-v-3a7b2d62="" class="bar-label caption">五</span></div><div data-v-3a7b2d62="" class="barwrap"><span data-v-3a7b2d62="" class="bar-value num"></span><div data-v-3a7b2d62="" class="bar-track"><div data-v-3a7b2d62="" class="bar" style="height: 0%; background: var(--color-energy);"></div></div><span data-v-3a7b2d62="" class="bar-label caption">六</span></div><div data-v-3a7b2d62="" class="barwrap"><span data-v-3a7b2d62="" class="bar-value num"></span><div data-v-3a7b2d62="" class="bar-track"><div data-v-3a7b2d62="" class="bar" style="height: 0%; background: var(--color-energy);"></div></div><span data-v-3a7b2d62="" class="bar-label caption">日</span></div></div></div><div data-v-3a7b2d62="" class="metrics"><button data-v-3a7b2d62="" class="chip chip--on" type="button">热量</button><button data-v-3a7b2d62="" class="chip" type="button">碳水</button><button data-v-3a7b2d62="" class="chip" type="button">脂肪</button><button data-v-3a7b2d62="" class="chip" type="button">蛋白质</button><button data-v-3a7b2d62="" class="chip" type="button">纤维</button><button data-v-3a7b2d62="" class="chip" type="button">糖</button><button data-v-3a7b2d62="" class="chip" type="button">盐/钠</button></div></section><section data-v-3a7b2d62="" class="card grid"><div data-v-3a7b2d62=""><div data-v-3a7b2d62="" class="caption">日均热量</div><div data-v-3a7b2d62="" class="big num">537<span data-v-3a7b2d62="" class="caption">kcal</span></div></div><div data-v-3a7b2d62=""><div data-v-3a7b2d62="" class="caption">本周合计</div><div data-v-3a7b2d62="" class="big num">2149<span data-v-3a7b2d62="" class="caption">kcal</span></div></div><div data-v-3a7b2d62=""><div data-v-3a7b2d62="" class="caption">最接近目标的一天</div><div data-v-3a7b2d62="" class="big num">614<span data-v-3a7b2d62="" class="caption"> kcal</span></div><div data-v-3a7b2d62="" class="caption">2026-12-02</div></div><div data-v-3a7b2d62=""><div data-v-3a7b2d62="" class="caption">本周训练</div><div data-v-3a7b2d62="" class="big num">4<span data-v-3a7b2d62="" class="caption"> 次</span></div></div></section><section data-v-3a7b2d62="" class="card"><h2 data-v-3a7b2d62="" class="card-title">营养素摄入（日均）</h2><div data-v-3a7b2d62="" class="macro-list"><div data-v-3a7b2d62="" class="macro-item"><span data-v-3a7b2d62="" class="caption">碳水</span><b data-v-3a7b2d62="" class="num">69 g</b></div><div data-v-3a7b2d62="" class="macro-item"><span data-v-3a7b2d62="" class="caption">脂肪</span><b data-v-3a7b2d62="" class="num">9 g</b></div><div data-v-3a7b2d62="" class="macro-item"><span data-v-3a7b2d62="" class="caption">蛋白质</span><b data-v-3a7b2d62="" class="num">42 g</b></div><div data-v-3a7b2d62="" class="macro-item"><span data-v-3a7b2d62="" class="caption">纤维</span><b data-v-3a7b2d62="" class="num">0 g</b></div><div data-v-3a7b2d62="" class="macro-item"><span data-v-3a7b2d62="" class="caption">糖</span><b data-v-3a7b2d62="" class="num">0 g</b></div><div data-v-3a7b2d62="" class="macro-item"><span data-v-3a7b2d62="" class="caption">钠</span><b data-v-3a7b2d62="" class="num">0 mg</b></div></div></section></div><nav data-v-64fe4807="" class="tabbar"><button data-v-64fe4807="" class="tab" type="button"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">首页</span></button><button data-v-64fe4807="" class="tab" type="button"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M8 3v6a2 2 0 0 0 4 0V3M10 9v12M17 3c1.8 2 1.8 5 0 7v11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">饮食</span></button><button data-v-64fe4807="" class="tab tab--add" type="button"><span data-v-64fe4807="" class="plus">＋</span></button><button data-v-64fe4807="" class="tab" type="button"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M14 4.5a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0zM12.4 8l-2.4 4 2.6 1.6L11 20M12.4 8l3 1.6 1.6 3M10 12l-3 1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">运动</span></button><button data-v-64fe4807="" class="tab tab--on" type="button"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-3.3 3.6-6 8-6s8 2.7 8 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">我的</span></button></nav></div>
+    
+  
+
+</body></html>

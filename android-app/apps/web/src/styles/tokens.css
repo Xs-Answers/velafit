@@ -1,0 +1,113 @@
+﻿/* ============================================================
+   Design tokens —「素材库」风格
+   依据：桌面/素材库 里的三套推广图（首页 / 饮食 / Liquid glass）
+   量出来的实际像素：
+     页面  #FFFFFF 卡片   · 描边 #ECEEF2 · 文字 #14161A / 灰 #8A8F98
+     彩虹条 #FF5654 → #FF8C3C → #FC9C2B → #FF7394 → #EB7EDB → #C58DFA → #8DB0FF → #6EA4FF
+     指标   热量 #FF5A3C · 碳水 #3DD598 · 脂肪 #2F80ED · 蛋白 #F0B018
+            步数 #48D040 · 饮水 #3898F0 · 睡眠 #6C5CE7
+   规矩：组件里只准引用变量，不写裸 hex。
+   ============================================================ */
+:root {
+  /* 底色与面 */
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-2: #f6f7f9;
+  --color-surface-3: #eff1f5;
+  --color-line: #eceef2;
+  --color-line-strong: #e2e5ea;
+
+  /* 文字 */
+  --color-text: #14161a;
+  --color-text-2: #8a8f98;
+  --color-text-3: #a6abb4;
+
+  /* 主色：素材库里主操作是黑字白底 + 琥珀色强调 */
+  --color-primary: #14161a;
+  --color-on-primary: #ffffff;
+  --color-primary-weak: #f1f2f5;
+  --color-accent: #f0a81e;
+  --color-accent-weak: #fdf3e0;
+  --color-success: #22a06b;
+  --color-warn: #d9821b;
+  --color-warn-weak: #fdf2e2;
+  --color-danger: #e5483d;
+
+  /* 指标色（照素材库的图标/进度环取） */
+  --color-energy: #ff5a3c;
+  --color-carb: #3dd598;
+  --color-fat: #2f80ed;
+  --color-protein: #f0b018;
+  --color-water: #3898f0;
+  --color-steps: #48d040;
+  --color-sleep: #6c5ce7;
+  --color-weight: #2fb7a8;
+  --color-train: #6c5ce7;
+
+  /* 彩虹进度（热量条） */
+  --grad-rainbow: linear-gradient(
+    90deg,
+    #ff5654 0%,
+    #ff8c3c 16%,
+    #fc9c2b 30%,
+    #ff7394 50%,
+    #eb7edb 66%,
+    #c58dfa 78%,
+    #8db0ff 90%,
+    #6ea4ff 100%
+  );
+  --grad-mask: linear-gradient(90deg, #ff5654, #ff8c3c, #fc9c2b, #ff7394, #eb7edb, #c58dfa, #8db0ff, #6ea4ff);
+
+  /* 字体 */
+  --font-display: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-num: "SF Pro Rounded", "DM Sans", "PingFang SC", system-ui, sans-serif;
+
+  --text-display: 32px;
+  --lh-display: 38px;
+  --text-h1: 26px;
+  --lh-h1: 32px;
+  --text-h2: 20px;
+  --lh-h2: 26px;
+  --text-body: 15px;
+  --lh-body: 22px;
+  --text-small: 13px;
+  --lh-small: 18px;
+  --text-caption: 12px;
+  --lh-caption: 16px;
+
+  /* 间距 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-7: 32px;
+
+  /* 形状：素材库是大圆角 + 细描边 + 几乎没有投影 */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgba(20, 22, 26, 0.04);
+  --shadow-2: 0 10px 30px rgba(20, 22, 26, 0.08);
+  --shadow-amber: 0 8px 22px rgba(240, 168, 30, 0.35);
+
+  /* 动效 */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+
+  /* 布局 */
+  --page-pad: 18px;
+  --gap-card: 12px;
+  --tap-min: 48px;
+  --topbar-h: 56px;
+  --tabbar-h: 64px;
+  --safe-top: 36px;
+  --safe-bottom: 34px;
+  --tabbar-total: calc(var(--tabbar-h) + var(--safe-bottom));
+}

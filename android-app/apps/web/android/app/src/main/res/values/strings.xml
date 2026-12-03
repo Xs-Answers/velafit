@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Orea</string>
+    <string name="title_activity_main">Orea</string>
+    <string name="package_name">com.orea.healthmerge</string>
+    <string name="custom_url_scheme">com.orea.healthmerge</string>
+</resources>

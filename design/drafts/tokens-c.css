@@ -1,0 +1,66 @@
+﻿/* 方向 C · 杂志编辑 —— tokens 草稿（候选，未定稿）
+   来自 pick_style 卡 C。大标题、黑线栅格、红色点题；几乎没有圆角与阴影。
+   注意：衬线中文需 use_fonts 装「思源宋体」，否则安卓上会掉到系统无衬线。 */
+
+:root {
+  --color-bg: #F4F1EA;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #EDE9E0;
+  --color-text: #111111;
+  --color-text-2: #555555;
+  --color-text-3: #8A8A8A;
+  --color-line: #111111;
+  --color-line-soft: #D8D2C6;
+  --color-primary: #C8231B;
+  --color-on-primary: #FFFFFF;
+  --color-primary-weak: #F3DAD7;
+  --color-accent: #111111;
+  --color-success: #1D6B4F;
+  --color-warn: #A85C10;
+  --color-danger: #C8231B;
+
+  --color-energy: #C8231B;
+  --color-carb: #1F6FA8;
+  --color-fat: #B4690E;
+  --color-protein: #1D6B4F;
+
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-num: "Noto Serif SC", "Songti SC", Georgia, serif;  /* 装了思源宋体后可换成 PT Serif / Instrument Serif */
+  --font-weight-display: 700;
+  --font-weight-body: 400;
+  --tracking-display: -0.03em;
+
+  --text-display: 40px;  --lh-display: 44px;
+  --text-h1: 28px;       --lh-h1: 34px;
+  --text-h2: 20px;       --lh-h2: 28px;
+  --text-h3: 16px;       --lh-h3: 22px;
+  --text-body: 15px;     --lh-body: 24px;
+  --text-small: 13px;    --lh-small: 19px;
+  --text-caption: 12px;  --lh-caption: 16px;
+
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-7: 32px; --sp-8: 40px;
+
+  --r-sm: 2px;
+  --r-md: 4px;
+  --r-lg: 8px;
+  --r-pill: 999px;
+  --border-width: 1px;
+  --rule-strong: 2px;     /* 用于分栏黑线 */
+
+  --shadow-1: none;
+  --shadow-2: none;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 100ms;
+  --dur-base: 180ms;
+  --dur-slow: 280ms;
+
+  --page-pad: var(--sp-4);
+  --gap-card: var(--sp-5);
+  --tap-min: 48px;
+  --safe-bottom: 34px;    /* 系统手势条预留；真代码里换 env(safe-area-inset-bottom) */
+  --tabbar-h: 60px;
+  --topbar-h: 52px;
+}

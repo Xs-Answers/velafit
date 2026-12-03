@@ -1,0 +1,29 @@
+{
+  "name": "@orea/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Orea Health 前端 — Vue3 + Vite + TS + Pinia，可直接被 Capacitor 装进 Android",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "vue-tsc --noEmit",
+    "cap:sync": "cap sync android",
+    "cap:add": "cap add android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "pinia": "^2.3.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vue-tsc": "^2.1.10"
+  }
+}

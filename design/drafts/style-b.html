@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方向 B · 极简白</title>
+<meta name="dsh-states" content="default">
+<link rel="stylesheet" href="tokens-b.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--color-bg); }
+  body {
+    font-family: var(--font-body); font-size: var(--text-body); line-height: var(--lh-body);
+    color: var(--color-text); -webkit-font-smoothing: antialiased;
+  }
+  .screen { max-width: 480px; margin: 0 auto; padding: 0 0 calc(var(--tabbar-h) + var(--safe-bottom) + var(--sp-6)); }
+
+  .topbar { padding: var(--sp-5) var(--page-pad) var(--sp-3); display: flex; align-items: flex-start; justify-content: space-between; }
+  .kicker { font-size: var(--text-caption); color: var(--color-text-2); letter-spacing: .04em; }
+  .topbar h1 { font-family: var(--font-display); font-size: var(--text-display); line-height: var(--lh-display); font-weight: var(--font-weight-display); letter-spacing: var(--tracking-display); margin: 2px 0 0; }
+  .topbar .who { width: 34px; height: 34px; border-radius: var(--r-pill); border: 1px solid var(--color-line); display: grid; place-items: center; font-size: var(--text-caption); color: var(--color-text-2); }
+
+  /* 不用卡片：靠留白与细线分层 */
+  .block { padding: var(--sp-6) var(--page-pad); border-top: 1px solid var(--color-line); }
+  .block.first { border-top: 0; padding-top: var(--sp-4); }
+
+  .hero { display: flex; align-items: flex-end; gap: var(--sp-5); }
+  .bignum { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 56px; line-height: 56px; font-weight: 600; letter-spacing: -0.03em; }
+  .bignum small { font-size: var(--text-small); font-weight: 400; color: var(--color-text-2); margin-left: 6px; letter-spacing: 0; }
+  .hero .note { font-size: var(--text-small); color: var(--color-text-2); padding-bottom: 6px; }
+  .hero .note b { color: var(--color-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); margin-top: var(--sp-5); }
+  .macro .name { font-size: var(--text-caption); color: var(--color-text-2); }
+  .macro .val { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-body); margin-top: 2px; }
+  .macro .track { height: 3px; background: var(--color-line); margin-top: var(--sp-2); position: relative; }
+  .macro .track > i { position: absolute; inset: 0 auto 0 0; }
+  .macro.carb .track > i { width: 48%; background: var(--color-carb); }
+  .macro.fat .track > i { width: 75%; background: var(--color-fat); }
+  .macro.protein .track > i { width: 71%; background: var(--color-protein); }
+
+  .rowhead { display: flex; align-items: baseline; justify-content: space-between; }
+  .rowhead h2 { font-family: var(--font-display); font-size: var(--text-body); line-height: var(--lh-body); font-weight: 600; margin: 0; }
+  .rowhead .more { font-size: var(--text-small); color: var(--color-accent); }
+  .trainmeta { margin-top: var(--sp-2); font-size: var(--text-small); color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+
+  .list { margin-top: var(--sp-4); display: grid; gap: var(--sp-4); }
+  .item { display: flex; align-items: baseline; gap: var(--sp-3); }
+  .item .n { flex: 1 1 auto; font-size: var(--text-body); }
+  .item .m { font-size: var(--text-caption); color: var(--color-text-2); font-variant-numeric: tabular-nums; }
+  .item .k { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--text-body); min-width: 44px; text-align: right; }
+
+  .cta { margin: var(--sp-6) var(--page-pad) 0; display: block; width: calc(100% - var(--page-pad) * 2); height: 52px; min-height: var(--tap-min);
+    border: 0; border-radius: var(--r-pill); background: var(--color-primary); color: var(--color-on-primary);
+    font-family: var(--font-body); font-size: var(--text-body); font-weight: 600; }
+
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--tabbar-h) + var(--safe-bottom)); max-width: 480px; margin: 0 auto; padding-bottom: var(--safe-bottom); box-sizing: border-box;
+    background: var(--color-surface); border-top: 1px solid var(--color-line); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 10; }
+  .tab { min-height: var(--tap-min); display: grid; place-items: center; gap: 2px; color: var(--color-text-3); font-size: var(--text-caption); }
+  .tab.on { color: var(--color-text); font-weight: 600; }
+  .tab .dot { width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 5px; }
+  .tab.add .plus { width: 44px; height: 44px; border-radius: var(--r-pill); background: var(--color-primary); color: var(--color-on-primary); display: grid; place-items: center; font-size: var(--text-h2); }
+</style>
+</head>
+<body>
+<div class="screen">
+  <header class="topbar">
+    <div>
+      <div class="kicker">3月14日 · 周六</div>
+      <h1>今日饮食</h1>
+    </div>
+    <div class="who">YS</div>
+  </header>
+
+  <section class="block first">
+    <div class="hero">
+      <div class="bignum">1220<small>kcal 已吃</small></div>
+      <div class="note">还可以吃 <b>580</b></div>
+    </div>
+    <div class="macros">
+      <div class="macro carb">
+        <div class="name">碳水</div>
+        <div class="val">120<span style="font-size:12px;color:var(--color-text-2)">/250g</span></div>
+        <div class="track"><i></i></div>
+      </div>
+      <div class="macro fat">
+        <div class="name">脂肪</div>
+        <div class="val">45<span style="font-size:12px;color:var(--color-text-2)">/60g</span></div>
+        <div class="track"><i></i></div>
+      </div>
+      <div class="macro protein">
+        <div class="name">蛋白质</div>
+        <div class="val">78<span style="font-size:12px;color:var(--color-text-2)">/110g</span></div>
+        <div class="track"><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="rowhead">
+      <h2>今日训练</h2>
+      <span class="more">查看计划</span>
+    </div>
+    <div class="trainmeta">胸部训练日 · 4 个动作 · 约 48 分钟</div>
+  </section>
+
+  <section class="block">
+    <div class="rowhead">
+      <h2>今天吃了</h2>
+      <span class="more">全部</span>
+    </div>
+    <div class="list">
+      <div class="item">
+        <div>
+          <div class="n">鸡胸肉沙拉</div>
+          <div class="m">午餐 · 320 g</div>
+        </div>
+        <div class="k">362</div>
+      </div>
+      <div class="item">
+        <div>
+          <div class="n">生椰拿铁</div>
+          <div class="m">加餐 · 350 ml</div>
+        </div>
+        <div class="k">240</div>
+      </div>
+    </div>
+  </section>
+
+  <button class="cta">记点吃的</button>
+</div>
+
+<nav class="tabbar">
+  <div class="tab on"><span class="dot"></span>首页</div>
+  <div class="tab"><span class="dot"></span>日历</div>
+  <div class="tab add"><span class="plus">+</span></div>
+  <div class="tab"><span class="dot"></span>统计</div>
+  <div class="tab"><span class="dot"></span>我的</div>
+</nav>
+</body>
+</html>

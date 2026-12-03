@@ -1,0 +1,38 @@
+﻿# ── 依赖与构建产物 ──
+node_modules/
+.pnpm-store/
+android-app/node_modules/
+android-app/apps/web/dist/
+android-app/apps/web/android/app/build/
+android-app/apps/web/android/build/
+android-app/apps/web/android/.gradle/
+android-app/apps/web/android/local.properties
+android-app/dist-apk/
+*.tsbuildinfo
+
+# ── 数据库与日志 ──
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# ── 第三方二进制 / 版权素材：不进公开仓库 ──
+# 三份 iOS 安装包（原始应用，版权归各自作者）
+*.ipa
+# 素材库里的推广图（别人家的图）
+素材库/
+# 从 IPA 里抽出来的资源与文案（版权内容）
+ipa解压文件/
+_try.json
+ai_workspace/orea_assets/
+ai_workspace/_ipa/
+# 从原始 App 里提取或第三方下载的数据集（体积大 / 需按各自许可自行获取）
+android-app/apps/api/data/raw/exercises-dataset.json
+android-app/apps/api/data/raw/BreakdownData.json
+android-app/apps/api/data/raw/repdb-exercise-list.json
+android-app/apps/api/data/raw/_probe.cjs
+
+# ── 环境变量 ──
+.env
+.env.local
+.env.*.local

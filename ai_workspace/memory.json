@@ -1,0 +1,58 @@
+{
+  "session": "orea-android",
+  "updatedAt": "2026-12-03",
+  "round": 3,
+  "phase": "apk-built-and-verified",
+  "toolchainInstalled": {
+    "root": "C:\\Users\\Answers\\android-toolchain",
+    "jdk": "Temurin 17.0.21.1+2 (清华镜像下载)",
+    "androidSdk": "platform-tools 37.0.3 / platforms;android-34 / build-tools;34.0.0 / emulator",
+    "gradle": "8.2.1（腾讯镜像预置 wrapper 缓存）",
+    "agp": "8.2.1",
+    "avd": "orea34 (Pixel 5 / android-34 / google_apis / x86_64 / WHPX)"
+  },
+  "apk": {
+    "path": "android-app/dist-apk/orea-debug-2026-12-03.apk",
+    "sizeMB": 4.21,
+    "package": "com.orea.healthmerge",
+    "versionName": "1.0",
+    "versionCode": 1,
+    "minSdk": 22,
+    "targetSdk": 34,
+    "signature": "debug (v1+v2 verified)"
+  },
+  "buildTimes": { "firstBuild": "4m09s", "incremental": "17s" },
+  "deviceVerification": {
+    "method": "Chrome DevTools Protocol 驱动真实 WebView（scripts/e2e-android.mjs）",
+    "result": "9/9 passed",
+    "chain": "首页 → 记一餐(搜索 chicken → 150g 入账) → 首页刷新 2365→2612 → 统计 7 天 → 周报 ready → 训练 7 天 → 动作库 468",
+    "screenshots": "docs/screenshots/android-*.png（6 张，WebView 实际渲染）"
+  },
+  "fixesDuringAndroidWork": [
+    "targetSdk34 默认禁明文：首页 Failed to fetch → AndroidManifest 加 usesCleartextTraffic（发布前移除）",
+    "/api 打到 https://localhost → VITE_API_BASE + App 内「我的→开发连接」+ 客户端自动尝试 localhost/10.0.2.2",
+    "adb input 不支持中文 → 改用 CDP 操作 DOM 做 E2E 与截图",
+    "Adoptium/services.gradle.org 速度 0.03MB/s → 清华/腾讯镜像绕过"
+  ],
+  "verified": {
+    "unitTests": "44/44",
+    "apiSmoke": "25/25",
+    "androidE2E": "9/9",
+    "typecheck": "api tsc 0 / web vue-tsc 0",
+    "build": "vite build ok",
+    "designCheck": "8 routes x 3 sizes -> 0 issues",
+    "apkManifest": "aapt2 dump badging + apksigner verify 均通过"
+  },
+  "notDone": [
+    "release 签名包（需自己的 keystore；release 要去 cleartext + HTTPS）",
+    "真机（非模拟器）安装验证（无设备）",
+    "拍照识图 / OCR / Health Connect / 蓝牙秤 / 小组件",
+    "USDA 批量灌库",
+    "应用图标与启动图仍是 Capacitor 默认"
+  ],
+  "servers": {
+    "api": "http://127.0.0.1:8787（仍在运行）",
+    "web": "http://localhost:5173（Vite dev，仍在运行）",
+    "emulator": "已关闭（adb emu kill）"
+  }
+}

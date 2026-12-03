@@ -1,0 +1,71 @@
+﻿/* 方向 A · 专业科技 —— tokens 草稿（候选，未定稿）
+   来自 pick_style 卡 A。所有下游只准引用变量，不准写裸值。 */
+
+:root {
+  /* ── 颜色 ───────────────────────────────── */
+  --color-bg: #F5F7FB;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #EEF2F9;      /* 次级块、输入框底 */
+  --color-text: #0F172A;
+  --color-text-2: #55657D;
+  --color-text-3: #5E6B7F;         /* 占位、极次要；对白底 5.4:1，可读 */
+  --color-line: #E2E8F0;
+  --color-primary: #2457F5;
+  --color-on-primary: #FFFFFF;
+  --color-primary-weak: #E4EBFE;   /* 选中底、标签底 */
+  --color-accent: #0B7A74;         /* 图形与大字点缀；白底 5.2:1 */
+  --color-success: #12876A;
+  --color-warn: #C2721A;
+  --color-danger: #C0392B;
+
+  /* 数据色（四营养素，跨方向保持一致；属数据语义，不是品牌色） */
+  --color-energy: #2457F5;
+  --color-carb: #56AFFF;
+  --color-fat: #FFA247;
+  --color-protein: #60D0B0;
+
+  /* ── 字体 ───────────────────────────────── */
+  --font-display: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-num: "DM Sans", "SF Compact Rounded", system-ui, sans-serif; /* 数字：等宽风格 */
+  --font-weight-display: 700;
+  --font-weight-body: 400;
+  --tracking-display: -0.01em;
+
+  --text-display: 30px;  --lh-display: 36px;
+  --text-h1: 24px;       --lh-h1: 30px;
+  --text-h2: 19px;       --lh-h2: 26px;
+  --text-h3: 16px;       --lh-h3: 22px;
+  --text-body: 15px;     --lh-body: 22px;
+  --text-small: 13px;    --lh-small: 18px;
+  --text-caption: 12px;  --lh-caption: 16px;
+
+  /* ── 间距（4 的倍数） ───────────────────── */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-7: 32px; --sp-8: 40px;
+
+  /* ── 形状 ───────────────────────────────── */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+  --border-width: 1px;
+
+  /* ── 阴影 ───────────────────────────────── */
+  --shadow-1: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-2: 0 8px 24px rgba(15, 23, 42, 0.10);
+
+  /* ── 动效 ───────────────────────────────── */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+
+  /* ── 布局 ───────────────────────────────── */
+  --page-pad: var(--sp-4);
+  --gap-card: var(--sp-3);
+  --tap-min: 48px;        /* Android 触控下限；低于此值 check_design 会报 */
+  --safe-bottom: 34px;    /* 系统手势条预留；真代码里换 env(safe-area-inset-bottom) */
+  --tabbar-h: 64px;
+  --topbar-h: 56px;
+}

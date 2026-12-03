@@ -1,0 +1,63 @@
+﻿/* 方向 B · 极简白 —— tokens 草稿（候选，未定稿）
+   来自 pick_style 卡 B。靠字号与留白分层，不靠色块。 */
+
+:root {
+  --color-bg: #FAFAF9;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F2F2F0;
+  --color-text: #18181B;
+  --color-text-2: #6B6B73;
+  --color-text-3: #6E6E76;
+  --color-line: #E4E4E7;
+  --color-primary: #18181B;
+  --color-on-primary: #FFFFFF;
+  --color-primary-weak: #EFEFED;
+  --color-accent: #2563EB;
+  --color-success: #12876A;
+  --color-warn: #B26B12;
+  --color-danger: #C0392B;
+
+  --color-energy: #18181B;
+  --color-carb: #56AFFF;
+  --color-fat: #FFA247;
+  --color-protein: #60D0B0;
+
+  --font-display: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-num: "DM Sans", system-ui, sans-serif;
+  --font-weight-display: 600;
+  --font-weight-body: 400;
+  --tracking-display: -0.02em;
+
+  --text-display: 32px;  --lh-display: 38px;
+  --text-h1: 24px;       --lh-h1: 30px;
+  --text-h2: 19px;       --lh-h2: 26px;
+  --text-h3: 16px;       --lh-h3: 22px;
+  --text-body: 15px;     --lh-body: 23px;
+  --text-small: 13px;    --lh-small: 19px;
+  --text-caption: 12px;  --lh-caption: 16px;
+
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-7: 32px; --sp-8: 40px;
+
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+  --border-width: 1px;
+
+  --shadow-1: 0 1px 2px rgba(24, 24, 27, 0.06);
+  --shadow-2: 0 10px 30px rgba(24, 24, 27, 0.08);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+
+  --page-pad: var(--sp-5);
+  --gap-card: var(--sp-4);
+  --tap-min: 48px;
+  --safe-bottom: 34px;    /* 系统手势条预留；真代码里换 env(safe-area-inset-bottom) */
+  --tabbar-h: 64px;
+  --topbar-h: 56px;
+}
