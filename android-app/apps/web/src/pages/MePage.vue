@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import TopBar from '../components/TopBar.vue';
@@ -148,9 +148,19 @@ async function testApi() {
       <div class="links">
         <button class="link" type="button" @click="router.push('/workout')">训练计划与记录</button>
         <button class="link" type="button" @click="router.push('/library')">动作库（<span class="num">{{ health.exercises ?? 0 }}</span> 个）</button>
+        <button class="link" type="button" @click="router.push('/meals-calendar')">饮食日历</button>
         <button class="link" type="button" @click="router.push('/report')">AI 周报</button>
         <button class="link" type="button" @click="router.push('/stats')">统计</button>
       </div>
+    </section>
+
+    <section class="card vip" @click="router.push('/paywall')">
+      <div class="vip-left">
+        <span class="vip-badge">高级版</span>
+        <b>解锁完整体验</b>
+        <span class="caption">无限次 AI 识别 · 历史趋势 · 不限计划数 · 饮食日历与计划</span>
+      </div>
+      <span class="chev">›</span>
     </section>
 
     <section class="card">
@@ -305,5 +315,40 @@ async function testApi() {
 .version {
   text-align: center;
   margin-top: var(--sp-5);
+}
+.vip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  background: linear-gradient(135deg, #f3f5ff, #fbf7ff 70%, #f7f9ff);
+  box-shadow: inset 0 0 0 1px rgba(107, 133, 248, 0.16);
+  cursor: pointer;
+}
+
+.vip-left {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vip-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-primary-deep);
+  background: #fff;
+  border-radius: var(--r-pill);
+  padding: 2px 7px;
+  width: fit-content;
+  box-shadow: 0 2px 6px rgba(74, 99, 216, 0.12);
+}
+
+.vip-left b {
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.chev {
+  color: var(--color-text-3);
 }
 </style>

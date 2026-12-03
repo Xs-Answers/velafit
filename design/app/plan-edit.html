@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-Hans"><head>
     
 
@@ -13,121 +13,158 @@
   right: 0;
   bottom: 0;
   z-index: 20;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: center;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2px;
   height: var(--tabbar-total);
-  padding-bottom: var(--safe-bottom);
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-line);
+  padding: 10px var(--page-pad) var(--safe-bottom);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-top: 0.5px solid var(--color-line);
   max-width: 520px;
   margin: 0 auto;
 }
 .tab[data-v-64fe4807] {
-  display: grid;
-  place-items: center;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 3px;
-  min-height: var(--tap-min);
+  padding-top: 5px;
   border: 0;
   background: none;
   color: var(--color-text-3);
   font-size: var(--text-caption);
-  line-height: 1;
+  transition: color var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.tab[data-v-64fe4807]:active {
+  transform: scale(0.94);
 }
 .tab--on[data-v-64fe4807] {
   color: var(--color-text);
   font-weight: 600;
 }
 .icon[data-v-64fe4807] {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 .label[data-v-64fe4807] {
   font-size: var(--text-caption);
   letter-spacing: 0.01em;
 }
-.tab--add .plus[data-v-64fe4807] {
+.tab--add[data-v-64fe4807] {
+  flex: 0 0 52px;
+  padding-top: 0;
+}
+.add[data-v-64fe4807] {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-text);
-  border: 1px solid var(--color-line-strong);
-  font-size: 22px;
-  font-weight: 600;
-  box-shadow: 0 4px 14px rgba(20, 22, 26, 0.08);
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-pill);
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px rgba(11, 26, 51, 0.85);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.add svg[data-v-64fe4807] {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+.tab--add:active .add[data-v-64fe4807] {
+  transform: scale(0.92);
 }
 </style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/android-app/apps/web/src/styles/base.css">/* ============================================================
-   Design tokens —「素材库」风格
-   依据：桌面/素材库 里的三套推广图（首页 / 饮食 / Liquid glass）
-   量出来的实际像素：
-     页面  #FFFFFF 卡片   · 描边 #ECEEF2 · 文字 #14161A / 灰 #8A8F98
-     彩虹条 #FF5654 → #FF8C3C → #FC9C2B → #FF7394 → #EB7EDB → #C58DFA → #8DB0FF → #6EA4FF
-     指标   热量 #FF5A3C · 碳水 #3DD598 · 脂肪 #2F80ED · 蛋白 #F0B018
-            步数 #48D040 · 饮水 #3898F0 · 睡眠 #6C5CE7
-   规矩：组件里只准引用变量，不写裸 hex。
+   Design tokens —— 以 OREA（IPA 还原稿 orea-app）的风格为准
+   来源：C:\Users\Answers\Desktop\OREA-ipa\orea-app\tokens.css + app.css
+     · 底 #F5F6FA / 面 #FFF / 文字 #0B1A33 / 灰 #5B6577
+     · 主色靛蓝 #6B85F8，主按钮是深海军蓝 #0B1A33
+     · 数据色：消耗 #F87050 · 运动 #2FD167 · 饮食 #14CFC4 · 饮水 #54A8F8 · 睡眠 #A18CF8 · 餐 #F8A848
+     · 卡片：白面 + 22px 圆角 + 两级柔和阴影（没有描边）
+     · 数字：圆体 + tabular-nums，标题用重字重
+   组件里只引用变量，不写裸 hex。
    ============================================================ */
 :root {
-  /* 底色与面 */
-  --color-bg: #ffffff;
+  /* 底与面 */
+  --color-bg: #f5f6fa;
   --color-surface: #ffffff;
-  --color-surface-2: #f6f7f9;
-  --color-surface-3: #eff1f5;
-  --color-line: #eceef2;
-  --color-line-strong: #e2e5ea;
+  --color-surface-2: #fbfcfe;
+  --color-surface-3: #f2f4f9;
+  --color-line: rgba(11, 26, 51, 0.075);
+  --color-line-strong: rgba(11, 26, 51, 0.14);
 
   /* 文字 */
-  --color-text: #14161a;
-  --color-text-2: #8a8f98;
-  --color-text-3: #a6abb4;
+  --color-text: #0b1a33;
+  --color-text-2: #5b6577;
+  --color-text-3: #8a93a3;
+  --color-ink-soft: #24334d;
 
-  /* 主色：素材库里主操作是黑字白底 + 琥珀色强调 */
-  --color-primary: #14161a;
+  /* 主色 */
+  --color-primary: #6b85f8;
+  --color-primary-deep: #4a63d8;
+  --color-primary-weak: #eef1fe;
   --color-on-primary: #ffffff;
-  --color-primary-weak: #f1f2f5;
-  --color-accent: #f0a81e;
-  --color-accent-weak: #fdf3e0;
-  --color-success: #22a06b;
-  --color-warn: #d9821b;
-  --color-warn-weak: #fdf2e2;
-  --color-danger: #e5483d;
+  /* 主按钮 = 深海军蓝（orea 的 btn-primary） */
+  --color-accent: #0b1a33;
+  --color-accent-weak: #eef1fe;
+  --color-success: #1ea952;
+  --color-warn: #c0741c;
+  --color-warn-weak: #fef2e2;
+  --color-danger: #c33a26;
+  --color-danger-weak: #fdeceb;
 
-  /* 指标色（照素材库的图标/进度环取） */
-  --color-energy: #ff5a3c;
-  --color-carb: #3dd598;
-  --color-fat: #2f80ed;
-  --color-protein: #f0b018;
-  --color-water: #3898f0;
-  --color-steps: #48d040;
-  --color-sleep: #6c5ce7;
-  --color-weight: #2fb7a8;
-  --color-train: #6c5ce7;
+  /* 指标色（orea 数据色） */
+  --color-energy: #f87050;
+  --color-burn: #f87050;
+  --color-run: #2fd167;
+  --color-food: #14cfc4;
+  --color-water: #54a8f8;
+  --color-sleep: #a18cf8;
+  --color-meal: #f8a848;
+  --color-heart: #f4436b;
 
-  /* 彩虹进度（热量条） */
-  --grad-rainbow: linear-gradient(
-    90deg,
-    #ff5654 0%,
-    #ff8c3c 16%,
-    #fc9c2b 30%,
-    #ff7394 50%,
-    #eb7edb 66%,
-    #c58dfa 78%,
-    #8db0ff 90%,
-    #6ea4ff 100%
-  );
-  --grad-mask: linear-gradient(90deg, #ff5654, #ff8c3c, #fc9c2b, #ff7394, #eb7edb, #c58dfa, #8db0ff, #6ea4ff);
+  /* 三大营养素：碳水=餐色 · 蛋白=饮食色 · 脂肪=睡眠色 */
+  --color-carb: #f8a848;
+  --color-protein: #14cfc4;
+  --color-fat: #a18cf8;
+  --color-steps: #2fd167;
+  --color-weight: #f87050;
+  --color-train: #a18cf8;
 
-  /* 字体 */
+  /* 浅染底（图标底、标签底） */
+  --tint-burn: #ffede7;
+  --tint-run: #e5fbec;
+  --tint-food: #dffaf7;
+  --tint-water: #e6f3fe;
+  --tint-sleep: #efebfe;
+  --tint-meal: #fef2e2;
+  --tint-primary: #eef1fe;
+
+  /* 训练强度 1–5 */
+  --i1: #70e0a0;
+  --i2: #80b8f8;
+  --i3: #c088f8;
+  --i4: #f880c0;
+  --i5: #f86060;
+
+  /* 兼容旧引用：热量条不再是彩虹，改成单一的靛蓝→深靛蓝 */
+  --grad-rainbow: linear-gradient(90deg, #8fa5ff 0%, #6b85f8 60%, #4a63d8 100%);
+  --grad-mask: linear-gradient(90deg, #8fa5ff, #4a63d8);
+
+  /* 字体：数字用圆体栈（SF Rounded 授权风险，Android 上退到系统圆角/常规），标题重字重 */
   --font-display: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
   --font-body: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
-  --font-num: "SF Pro Rounded", "DM Sans", "PingFang SC", system-ui, sans-serif;
+  --font-num: "SF Pro Rounded", ui-rounded, "Nunito", "PingFang SC", system-ui, sans-serif;
 
-  --text-display: 32px;
+  --text-display: 34px;
   --lh-display: 38px;
   --text-h1: 26px;
-  --lh-h1: 32px;
+  --lh-h1: 31px;
   --text-h2: 20px;
   --lh-h2: 26px;
   --text-body: 15px;
@@ -146,28 +183,31 @@
   --sp-6: 24px;
   --sp-7: 32px;
 
-  /* 形状：素材库是大圆角 + 细描边 + 几乎没有投影 */
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-xl: 26px;
+  /* 形状 */
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
   --r-pill: 999px;
 
-  --shadow-1: 0 1px 2px rgba(20, 22, 26, 0.04);
-  --shadow-2: 0 10px 30px rgba(20, 22, 26, 0.08);
-  --shadow-amber: 0 8px 22px rgba(240, 168, 30, 0.35);
+  /* 阴影：一层贴地 + 一层环境 */
+  --shadow-1: 0 1px 2px rgba(11, 26, 51, 0.05), 0 2px 8px -2px rgba(11, 26, 51, 0.06);
+  --shadow-2: 0 2px 4px rgba(11, 26, 51, 0.04), 0 12px 24px -12px rgba(11, 26, 51, 0.14);
+  --shadow-3: 0 4px 8px rgba(11, 26, 51, 0.05), 0 24px 48px -24px rgba(11, 26, 51, 0.22);
+  --shadow-amber: 0 10px 22px -12px rgba(11, 26, 51, 0.85);
 
   /* 动效 */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-fast: 120ms;
-  --dur-base: 200ms;
+  --dur-base: 220ms;
 
   /* 布局 */
-  --page-pad: 18px;
-  --gap-card: 12px;
-  --tap-min: 48px;
-  --topbar-h: 56px;
-  --tabbar-h: 64px;
+  --page-pad: 20px;
+  --gap-card: 16px;
+  --tap-min: 44px;
+  --topbar-h: 52px;
+  --tabbar-h: 72px;
   --safe-top: 36px;
   --safe-bottom: 34px;
   --tabbar-total: calc(var(--tabbar-h) + var(--safe-bottom));
@@ -225,12 +265,12 @@ p {
   letter-spacing: -0.01em;
 }
 
-/* 大数字：素材库里都是「粗、紧、贴底」的数字 */
+/* 大数字：orea 是圆体 + tabular-nums，字重 700 */
 .bignum {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1;
 }
 
@@ -242,9 +282,9 @@ p {
 
 .card {
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
   border-radius: var(--r-lg);
   padding: var(--sp-4);
+  box-shadow: var(--shadow-1);
 }
 
 .card + .card {
@@ -276,8 +316,9 @@ p {
   padding: 0 var(--sp-5);
   border: 0;
   border-radius: var(--r-md);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 8px 20px -12px rgba(11, 26, 51, 0.7);
   font-weight: 600;
   white-space: nowrap;
   flex: 0 0 auto;
@@ -311,8 +352,8 @@ p {
 
 .btn--accent {
   background: var(--color-accent);
-  color: #2a1a00;
-  box-shadow: var(--shadow-amber);
+  color: #fff;
+  box-shadow: 0 8px 20px -12px rgba(11, 26, 51, 0.7);
 }
 
 .btn--danger {
@@ -343,13 +384,14 @@ p {
 }
 
 .chip--on {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 8px 20px -12px rgba(11, 26, 51, 0.7);
 }
 
 .chip--accent {
-  background: var(--color-accent-weak);
-  color: #8a5a00;
+  background: var(--color-primary-weak);
+  color: var(--color-primary-deep);
 }
 
 .chip--warn {
@@ -476,7 +518,12 @@ button.chip {
 .fade-leave-to {
   opacity: 0;
 }
-</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/android-app/apps/web/src/components/TopBar.vue?vue&amp;type=style&amp;index=0&amp;scoped=0b37eb01&amp;lang.css">
+
+/* 滚动条不显示（App 里不该看到灰条） */
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/android-app/apps/web/src/components/TopBar.vue?vue&amp;type=style&amp;index=0&amp;scoped=0b37eb01&amp;lang.css">
 .topbar[data-v-0b37eb01] {
   display: flex;
   align-items: center;
@@ -637,9 +684,9 @@ h1[data-v-0b37eb01] {
 .name[data-v-674f7630] {
   font-size: var(--text-body);
 }
-</style><style>.snap-index-chip{position:fixed;left:10px;bottom:calc(var(--tabbar-total,90px) + 10px);z-index:50;font:11px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#8a8f98;background:rgba(255,255,255,.92);border:1px solid #eceef2;border-radius:999px;padding:5px 9px;text-decoration:none;box-shadow:0 2px 8px rgba(20,22,26,.06)}.snap-index-chip:hover{color:#14161a}</style><base href="http://localhost:5173/"></head>
+</style><style>.snap-index-chip{position:fixed;right:10px;bottom:calc(var(--tabbar-total,90px) + 10px);z-index:50;font:11px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#8a8f98;background:rgba(255,255,255,.92);border:1px solid #eceef2;border-radius:999px;padding:5px 9px;text-decoration:none;box-shadow:0 2px 8px rgba(20,22,26,.06)}.snap-index-chip:hover{color:#14161a}</style></head>
   <body>
-    <div id="app" data-v-app=""><div data-v-674f7630="" class="page"><header data-v-0b37eb01="" data-v-674f7630="" class="topbar"><div data-v-0b37eb01="" class="left"><a data-v-0b37eb01="" class="back" type="button" aria-label="返回" href="plan.html" style="text-decoration: none; color: inherit;">‹</a><div data-v-0b37eb01=""><h1 data-v-0b37eb01="">编辑计划</h1><p data-v-0b37eb01="" class="caption">3 个训练日 · 0 个动作</p></div></div><!--v-if--></header><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="field"><label data-v-674f7630="">计划名称</label><input data-v-674f7630="" class="input" placeholder="我的训练计划"></div></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周一</span><input data-v-674f7630="" class="title-input"></div><button data-v-674f7630="" class="chip" type="button">训练</button></div><a data-v-674f7630="" class="add-ex" type="button" href="library.html" style="text-decoration: none; color: inherit;">＋ 添加动作</a></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周二</span><input data-v-674f7630="" class="title-input"></div><button data-v-674f7630="" class="chip" type="button">训练</button></div><a data-v-674f7630="" class="add-ex" type="button" href="library.html" style="text-decoration: none; color: inherit;">＋ 添加动作</a></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周三</span><input data-v-674f7630="" class="title-input"></div><button data-v-674f7630="" class="chip" type="button">训练</button></div><a data-v-674f7630="" class="add-ex" type="button" href="library.html" style="text-decoration: none; color: inherit;">＋ 添加动作</a></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周四</span><input data-v-674f7630="" class="title-input" disabled=""></div><button data-v-674f7630="" class="chip chip--on" type="button">休息</button></div><p data-v-674f7630="" class="caption">休息日，不用排动作。</p></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周五</span><input data-v-674f7630="" class="title-input" disabled=""></div><button data-v-674f7630="" class="chip chip--on" type="button">休息</button></div><p data-v-674f7630="" class="caption">休息日，不用排动作。</p></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周六</span><input data-v-674f7630="" class="title-input" disabled=""></div><button data-v-674f7630="" class="chip chip--on" type="button">休息</button></div><p data-v-674f7630="" class="caption">休息日，不用排动作。</p></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周日</span><input data-v-674f7630="" class="title-input" disabled=""></div><button data-v-674f7630="" class="chip chip--on" type="button">休息</button></div><p data-v-674f7630="" class="caption">休息日，不用排动作。</p></section><a data-v-674f7630="" class="btn btn--block btn--accent" type="button" href="plan.html" style="text-decoration: none; color: inherit;">保存并设为当前计划</a><!--v-if--></div><nav data-v-64fe4807="" class="tabbar"><a data-v-64fe4807="" class="tab" type="button" href="home.html" style="text-decoration: none; color: inherit;"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">首页</span></a><a data-v-64fe4807="" class="tab" type="button" href="log.html" style="text-decoration: none; color: inherit;"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M8 3v6a2 2 0 0 0 4 0V3M10 9v12M17 3c1.8 2 1.8 5 0 7v11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">饮食</span></a><a data-v-64fe4807="" class="tab tab--add" type="button" href="capture.html" style="text-decoration: none; color: inherit;"><span data-v-64fe4807="" class="plus">＋</span></a><a data-v-64fe4807="" class="tab tab--on" type="button" href="workout.html" style="text-decoration: none; color: inherit;"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M14 4.5a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0zM12.4 8l-2.4 4 2.6 1.6L11 20M12.4 8l3 1.6 1.6 3M10 12l-3 1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">运动</span></a><a data-v-64fe4807="" class="tab" type="button" href="me.html" style="text-decoration: none; color: inherit;"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-3.3 3.6-6 8-6s8 2.7 8 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">我的</span></a></nav></div>
+    <div id="app" data-v-app=""><div data-v-674f7630="" class="page"><header data-v-0b37eb01="" data-v-674f7630="" class="topbar"><div data-v-0b37eb01="" class="left"><a data-v-0b37eb01="" class="back" type="button" aria-label="返回" href="plan.html" style="text-decoration: none; color: inherit;">‹</a><div data-v-0b37eb01=""><h1 data-v-0b37eb01="">编辑计划</h1><p data-v-0b37eb01="" class="caption">3 个训练日 · 0 个动作</p></div></div><!--v-if--></header><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="field"><label data-v-674f7630="">计划名称</label><input data-v-674f7630="" class="input" placeholder="我的训练计划"></div></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周一</span><input data-v-674f7630="" class="title-input"></div><button data-v-674f7630="" class="chip" type="button">训练</button></div><a data-v-674f7630="" class="add-ex" type="button" href="library.html" style="text-decoration: none; color: inherit;">＋ 添加动作</a></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周二</span><input data-v-674f7630="" class="title-input"></div><button data-v-674f7630="" class="chip" type="button">训练</button></div><a data-v-674f7630="" class="add-ex" type="button" href="library.html" style="text-decoration: none; color: inherit;">＋ 添加动作</a></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周三</span><input data-v-674f7630="" class="title-input"></div><button data-v-674f7630="" class="chip" type="button">训练</button></div><a data-v-674f7630="" class="add-ex" type="button" href="library.html" style="text-decoration: none; color: inherit;">＋ 添加动作</a></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周四</span><input data-v-674f7630="" class="title-input" disabled=""></div><button data-v-674f7630="" class="chip chip--on" type="button">休息</button></div><p data-v-674f7630="" class="caption">休息日，不用排动作。</p></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周五</span><input data-v-674f7630="" class="title-input" disabled=""></div><button data-v-674f7630="" class="chip chip--on" type="button">休息</button></div><p data-v-674f7630="" class="caption">休息日，不用排动作。</p></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周六</span><input data-v-674f7630="" class="title-input" disabled=""></div><button data-v-674f7630="" class="chip chip--on" type="button">休息</button></div><p data-v-674f7630="" class="caption">休息日，不用排动作。</p></section><section data-v-674f7630="" class="card"><div data-v-674f7630="" class="row row--between"><div data-v-674f7630="" class="day-head"><span data-v-674f7630="" class="dow">周日</span><input data-v-674f7630="" class="title-input" disabled=""></div><button data-v-674f7630="" class="chip chip--on" type="button">休息</button></div><p data-v-674f7630="" class="caption">休息日，不用排动作。</p></section><a data-v-674f7630="" class="btn btn--block btn--accent" type="button" href="plan.html" style="text-decoration: none; color: inherit;">保存并设为当前计划</a><!--v-if--></div><nav data-v-64fe4807="" class="tabbar"><a data-v-64fe4807="" class="tab" type="button" href="home.html" style="text-decoration: none; color: inherit;"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M3.2 10.9 12 4l8.8 6.9V19a1.2 1.2 0 0 1-1.2 1.2h-4.9v-5.6H9.3v5.6H4.4A1.2 1.2 0 0 1 3.2 19z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">首页</span></a><a data-v-64fe4807="" class="tab" type="button" href="log.html" style="text-decoration: none; color: inherit;"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M7.8 3v6.2a2.1 2.1 0 0 0 4.2 0V3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><path data-v-64fe4807="" d="M9.9 9.2V21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><path data-v-64fe4807="" d="M17.4 3c1.9 2.1 1.9 5.2 0 7.2V21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">饮食</span></a><a data-v-64fe4807="" class="tab tab--add" type="button" href="capture.html" style="text-decoration: none; color: inherit;"><span data-v-64fe4807="" class="add" aria-label="添加记录"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true"><path data-v-64fe4807="" d="M12 5.2v13.6M5.2 12h13.6"></path></svg></span></a><a data-v-64fe4807="" class="tab tab--on" type="button" href="workout.html" style="text-decoration: none; color: inherit;"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M6.4 9.2v5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><path data-v-64fe4807="" d="M17.6 9.2v5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><path data-v-64fe4807="" d="M3.6 10.6v2.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><path data-v-64fe4807="" d="M20.4 10.6v2.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><path data-v-64fe4807="" d="M6.4 12h11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">训练</span></a><a data-v-64fe4807="" class="tab" type="button" href="me.html" style="text-decoration: none; color: inherit;"><svg data-v-64fe4807="" viewBox="0 0 24 24" aria-hidden="true" class="icon"><path data-v-64fe4807="" d="M12 12.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path><path data-v-64fe4807="" d="M4.4 21c0-3.4 3.4-5.8 7.6-5.8s7.6 2.4 7.6 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg><span data-v-64fe4807="" class="label">我的</span></a></nav></div>
     
   
 

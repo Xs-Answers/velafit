@@ -101,6 +101,7 @@ async function remove(id: number) {
   <div class="page">
     <TopBar title="饮食" :subtitle="dayLabel">
       <template #right>
+        <button class="btn btn--soft btn--sm" type="button" @click="router.push('/meals-calendar')">日历</button>
         <button class="btn btn--soft btn--sm" type="button" @click="router.push('/capture')">记一餐</button>
       </template>
     </TopBar>
@@ -196,18 +197,17 @@ async function remove(id: number) {
 }
 
 .days {
-  display: flex;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
   flex: 1 1 auto;
   min-width: 0;
-  overflow-x: auto;
-  padding-bottom: 2px;
 }
 
 .nav {
-  width: 44px;
+  width: 28px;
   height: 48px;
-  min-width: 44px;
+  min-width: 28px;
   border: 0;
   background: none;
   color: var(--color-text-2);
@@ -218,10 +218,8 @@ async function remove(id: number) {
   display: grid;
   justify-items: center;
   gap: 2px;
-  flex: 1 0 44px;
-  min-width: 44px;
-  padding: var(--sp-2) 0;
-  min-height: 80px;
+  padding: var(--sp-2) 1px;
+  min-height: 74px;
   border: 1px solid transparent;
   border-radius: var(--r-md);
   background: var(--color-surface);

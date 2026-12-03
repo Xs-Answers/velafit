@@ -76,7 +76,18 @@ const SCREENS = [
     linkAll('.hit', 'library-detail.html');
   `],
   ['library-new', '/library/new', '添加动作', '自己的动作 + 图片/GIF/视频，存在本机', ``],
+  ['meals-calendar', '/meals-calendar', '饮食日历', '整月日历 + 当天明细 + 日均/最高', `
+    linkAll('.cell--has', 'meals-calendar.html');
+    linkText('返回饮食', 'log.html');
+    linkText('创建训练计划', 'plan.html');
+  `],
+  ['paywall', '/paywall', '高级版', '七项权益 + 三档价格（示例）', `
+    linkText('开启 3 天免费试用', 'me.html');
+    linkText('以后再说', 'me.html');
+  `],
   ['me', '/me', '我的', '档案、快捷入口、开发连接', `
+    linkText('高级版', 'paywall.html');
+    linkText('饮食日历', 'meals-calendar.html');
     linkText('统计', 'stats.html');
     linkText('训练计划', 'plan.html');
     linkText('动作库', 'library.html');
@@ -127,7 +138,7 @@ const CHIP = `
   a.textContent = '屏目录';
   a.className = 'snap-index-chip';
   const s = document.createElement('style');
-  s.textContent = '.snap-index-chip{position:fixed;left:10px;bottom:calc(var(--tabbar-total,90px) + 10px);z-index:50;' +
+  s.textContent = '.snap-index-chip{position:fixed;right:10px;bottom:calc(var(--tabbar-total,90px) + 10px);z-index:50;' +
     'font:11px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#8a8f98;background:rgba(255,255,255,.92);' +
     'border:1px solid #eceef2;border-radius:999px;padding:5px 9px;text-decoration:none;box-shadow:0 2px 8px rgba(20,22,26,.06)}' +
     '.snap-index-chip:hover{color:#14161a}';
@@ -271,7 +282,7 @@ for (const [name, route, title, desc, links] of SCREENS) {
     }
   }
 
-  const html = await evalJs(SERIALIZE);
+  const html = (await evalJs(SERIALIZE)).replace(/<base[^>]*>/, '');
   writeFileSync(join(OUT, `${name}.html`), html, 'utf8');
   settings[`${name}.html`] = { original: { kind: 'app', size: '390x844' } };
 

@@ -1,4 +1,4 @@
-@import "./tokens.css";
+﻿@import "./tokens.css";
 
 * {
   box-sizing: border-box;
@@ -52,12 +52,12 @@ p {
   letter-spacing: -0.01em;
 }
 
-/* 大数字：素材库里都是「粗、紧、贴底」的数字 */
+/* 大数字：orea 是圆体 + tabular-nums，字重 700 */
 .bignum {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1;
 }
 
@@ -69,9 +69,9 @@ p {
 
 .card {
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
   border-radius: var(--r-lg);
   padding: var(--sp-4);
+  box-shadow: var(--shadow-1);
 }
 
 .card + .card {
@@ -103,8 +103,9 @@ p {
   padding: 0 var(--sp-5);
   border: 0;
   border-radius: var(--r-md);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 8px 20px -12px rgba(11, 26, 51, 0.7);
   font-weight: 600;
   white-space: nowrap;
   flex: 0 0 auto;
@@ -138,8 +139,8 @@ p {
 
 .btn--accent {
   background: var(--color-accent);
-  color: #2a1a00;
-  box-shadow: var(--shadow-amber);
+  color: #fff;
+  box-shadow: 0 8px 20px -12px rgba(11, 26, 51, 0.7);
 }
 
 .btn--danger {
@@ -170,13 +171,14 @@ p {
 }
 
 .chip--on {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-accent);
+  color: #fff;
+  box-shadow: 0 8px 20px -12px rgba(11, 26, 51, 0.7);
 }
 
 .chip--accent {
-  background: var(--color-accent-weak);
-  color: #8a5a00;
+  background: var(--color-primary-weak);
+  color: var(--color-primary-deep);
 }
 
 .chip--warn {
@@ -302,4 +304,10 @@ button.chip {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+/* 滚动条不显示（App 里不该看到灰条） */
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }

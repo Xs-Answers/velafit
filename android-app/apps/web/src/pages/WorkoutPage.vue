@@ -276,8 +276,8 @@ async function removeActivity(id: number) {
         <div class="mini-value">{{ durationText }}</div>
       </section>
       <section class="card mini">
-        <div class="label"><span>🔥</span> 运动次数</div>
-        <div class="mini-value">{{ totals.count }} <span class="unit">次</span></div>
+        <div class="label"><span>💪</span> 平均强度</div>
+        <div class="mini-value">{{ totals.avgIntensity ? totals.avgIntensity.toFixed(1) : '—' }} <span class="unit">/ 5</span></div>
       </section>
     </div>
 
