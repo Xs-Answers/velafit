@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="app">
+<title>创建训练计划 · Orea</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.p-plan-editor .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-plan-editor .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-plan-editor .nav-act{ font-size: var(--fs-15); font-weight: 600; color: var(--primary-deep); padding: 12px 0 12px 14px; min-width: 44px; text-align: right; }
+.p-plan-editor .nav-act.mute{ color: var(--muted); font-weight: 500; padding: 12px 14px 12px 0; text-align: left; }
+.p-plan-editor .field{ padding: var(--s4); display: flex; flex-direction: column; gap: 9px; }
+.p-plan-editor .field-k{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-plan-editor .field-in{
+    width: 100%; border: 0; background: transparent; font-family: inherit;
+    font-size: var(--fs-20); font-weight: 700; letter-spacing: -.01em; color: var(--ink);
+    padding: 0; min-height: 44px;
+  }
+.p-plan-editor .field-in::placeholder{ color: var(--muted-2); font-weight: 600; }
+.p-plan-editor .field-in:focus{ outline: none; }
+.p-plan-editor .mode{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-plan-editor .mode-top{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-plan-editor .mode-top b{ font-size: var(--fs-15); font-weight: 600; }
+.p-plan-editor .mode .segmented{ width: 100%; }
+.p-plan-editor .mode .segmented a{ flex: 1; text-align: center; }
+.p-plan-editor .mode p{ margin: 0; font-size: var(--fs-12); line-height: 1.6; color: var(--muted); }
+.p-plan-editor .sched{ padding: 2px var(--s4) var(--s4); }
+.p-plan-editor .sched-head{ display: flex; align-items: center; justify-content: space-between; padding: var(--s3) 0 var(--s2); }
+.p-plan-editor .sched-head b{ font-size: var(--fs-15); font-weight: 700; }
+.p-plan-editor .sched-head span{ font-size: var(--fs-12); color: var(--muted); }
+.p-plan-editor .srow{ display: flex; align-items: center; gap: var(--s3); padding: 10px 0; border-top: 1px solid var(--line); }
+.p-plan-editor .srow:first-of-type{ border-top: 0; }
+.p-plan-editor .sday{
+    width: 38px; height: 38px; border-radius: var(--r-sm); flex: 0 0 38px;
+    display: grid; place-items: center;
+    font-size: var(--fs-12); font-weight: 600; color: var(--muted);
+    background: var(--surface-3);
+  }
+.p-plan-editor .srow.on .sday{ background: var(--ink); color: #fff; }
+.p-plan-editor .sbody{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.p-plan-editor .sbody b{ font-size: var(--fs-15); font-weight: 600; }
+.p-plan-editor .sbody span{ font-size: var(--fs-12); color: var(--muted); }
+.p-plan-editor .sw{
+    width: 44px; height: 26px; border-radius: var(--r-pill); flex: 0 0 44px;
+    background: var(--surface-3); position: relative;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+.p-plan-editor .sw::after{
+    content: ""; position: absolute; left: 3px; top: 3px;
+    width: 20px; height: 20px; border-radius: var(--r-pill); background: #fff;
+    box-shadow: 0 1px 3px rgba(11,26,51,.24);
+  }
+.p-plan-editor .srow.on .sw{ background: var(--c-run); box-shadow: none; }
+.p-plan-editor .srow.on .sw::after{ left: auto; right: 3px; }
+.p-plan-editor .picked{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-plan-editor .picked-top{ display: flex; align-items: center; justify-content: space-between; }
+.p-plan-editor .picked-top b{ font-size: var(--fs-15); font-weight: 700; }
+.p-plan-editor .picked-top a{ font-size: var(--fs-12); font-weight: 600; color: var(--primary-deep); display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-left: 12px; }
+.p-plan-editor .chips{ display: flex; flex-wrap: wrap; gap: 6px; }
+.p-plan-editor .rest-row{ padding: var(--s4); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-plan-editor .rest-row b{ font-size: var(--fs-15); font-weight: 600; }
+.p-plan-editor .stepper{ display: flex; align-items: center; gap: 10px; }
+.p-plan-editor .stepper span{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+.p-plan-editor .st-btn{ width: 30px; height: 30px; border-radius: 9px; background: var(--surface-3); display: grid; place-items: center; color: var(--ink); font-weight: 700; }
+.p-plan-editor .note-in{
+    width: 100%; border: 0; resize: none; font-family: inherit; background: transparent;
+    font-size: var(--fs-15); color: var(--ink); line-height: 1.6; padding: 14px var(--s4) var(--s4);
+    min-height: 78px;
+  }
+.p-plan-editor .note-in::placeholder{ color: var(--muted-2); }
+.p-plan-editor .note-in:focus{ outline: none; }
+</style>
+</head>
+<body>
+<div class="screen p-plan-editor"><div class="statusbar" role="presentation"><span class="num sb-time">9:41</span><span class="sb-right" aria-hidden="true"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"></rect><rect x="4.5" y="5" width="3" height="6" rx="1"></rect><rect x="9" y="2.5" width="3" height="8.5" rx="1"></rect><rect x="13.5" y="0" width="3" height="11" rx="1"></rect></svg><svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.2a9 9 0 0 1 12 0"></path><path d="M4.6 6.7a5.6 5.6 0 0 1 6.8 0"></path><circle cx="8" cy="9.4" r=".9" fill="currentColor" stroke="none"></circle></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20.5" height="10.8" rx="3.2" stroke="currentColor" stroke-opacity=".38"></rect><rect x="2.2" y="2.2" width="15.6" height="7.6" rx="2" fill="currentColor"></rect><path d="M22.8 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" fill-opacity=".5"></path></svg></span></div><div class="topbar"><div class="nav"><a class="nav-act mute" href="workout.html">取消</a><span class="nav-title">创建训练计划</span><a class="nav-act" href="workout.html">保存</a></div></div><main class="content has-footer"><section class="card field"><span class="field-k">计划名称</span><input class="field-in" type="text" aria-label="计划名称" value="三分化训练"></section><section class="card mode"><div class="mode-top"><b>训练模式</b></div><div class="segmented" role="tablist" aria-label="训练模式"><a aria-current="true" href="plan-editor.html">固定周期</a><a href="plan-editor.html">循环训练</a></div><p>为周一至周日分别安排训练或休息，每周按相同安排重复。</p></section><section class="card sched"><div class="sched-head"><b>每周安排</b><span>4 个训练日 · 3 个休息日</span></div><div class="srow on"><span class="sday">周一</span><span class="sbody"><b>背部训练日</b><span>4 个动作 · 约 65 分钟</span></span><span class="sw" role="switch" aria-checked="true" aria-label="周一训练"></span></div><div class="srow"><span class="sday">周二</span><span class="sbody"><b>休息日</b><span>好好休息，给肌肉恢复的时间</span></span><span class="sw" role="switch" aria-checked="false" aria-label="周二训练"></span></div><div class="srow on"><span class="sday">周三</span><span class="sbody"><b>腿部训练日</b><span>4 个动作 · 约 70 分钟</span></span><span class="sw" role="switch" aria-checked="true" aria-label="周三训练"></span></div><div class="srow"><span class="sday">周四</span><span class="sbody"><b>休息日</b><span>今天不赶进度，留点时间给自己</span></span><span class="sw" role="switch" aria-checked="false" aria-label="周四训练"></span></div><div class="srow on"><span class="sday">周五</span><span class="sbody"><b>胸部训练日</b><span>4 个动作 · 约 60 分钟</span></span><span class="sw" role="switch" aria-checked="true" aria-label="周五训练"></span></div><div class="srow on"><span class="sday">周六</span><span class="sbody"><b>肩臂训练日</b><span>3 个动作 · 约 50 分钟</span></span><span class="sw" role="switch" aria-checked="true" aria-label="周六训练"></span></div><div class="srow"><span class="sday">周日</span><span class="sbody"><b>休息日</b><span>休息也是计划的一部分</span></span><span class="sw" role="switch" aria-checked="false" aria-label="周日训练"></span></div></section><section class="card picked"><div class="picked-top"><b>动作安排</b><a href="workout.html">选择动作<svg width="13" height="13" aria-hidden="true"><use href="icons.svg#chev"></use></svg></a></div><div class="chips"><span class="chip">杠铃划船 4×10</span><span class="chip">高位下拉 4×12</span><span class="chip">单臂哑铃划船 4×10</span><span class="chip">面拉 4×15</span></div></section><section class="card rest-row"><b>默认休息时间</b><div class="stepper"><span class="st-btn" aria-hidden="true">−</span><span>90 秒</span><span class="st-btn" aria-hidden="true">+</span></div></section><section class="card"><textarea class="note-in" placeholder="可以在这里写下你的训练目标、计划说明或需要记住的事项（选填）…"></textarea></section><p class="ob-note"><svg aria-hidden="true"><use href="icons.svg#info"></use></svg>每个训练计划最多可添加 7 天，训练日和休息日可以随意安排。</p></main><div class="screen-footer"><a class="btn btn-primary btn-block" href="workout.html">保存计划</a></div></div>
+</body>
+</html>

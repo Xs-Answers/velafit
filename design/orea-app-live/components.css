@@ -1,0 +1,81 @@
+/* ===== statusbar.html ===== */
+.statusbar .sb-time { font-size: var(--fs-15); font-weight: 700; letter-spacing: .01em; }
+
+/* ===== tabbar.html ===== */
+.tabbar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: 390px;
+    height: 106px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 10px 14px 42px;
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-top: .5px solid var(--line);
+    z-index: 40;
+  }
+  .tabbar .tb-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding-top: 4px;
+    color: var(--muted-2);
+    font-size: var(--fs-12);
+    font-weight: 500;
+    transition: color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+  .tabbar .tb-item:active { transform: scale(.94); }
+  .tabbar .tb-add {
+    width: 52px;
+    flex: 0 0 52px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-3);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: transform var(--dur-fast) var(--ease), background var(--dur) var(--ease);
+  }
+  .tabbar .tb-add:active { transform: scale(.92); background: var(--surface-4, #e9edf0); }
+  .tabbar.is-home .tb-home,
+  .tabbar.is-nutrition .tb-nutrition,
+  .tabbar.is-workout .tb-workout,
+  .tabbar.is-me .tb-me { color: var(--ink); font-weight: 600; }
+  .tabbar.is-home .tb-home svg,
+  .tabbar.is-nutrition .tb-nutrition svg,
+  .tabbar.is-workout .tb-workout svg,
+  .tabbar.is-me .tb-me svg { stroke-width: 2.1; }
+
+/* ===== section-head.html ===== */
+.sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    margin-top: var(--s2);
+  }
+  .sec-head .sec-title {
+    margin: 0;
+    font-size: var(--fs-17);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }  .sec-head .sec-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: var(--fs-12);
+    font-weight: 500;
+    color: var(--muted);
+    min-height: 44px;
+    padding-left: var(--s3);
+  }
+  .sec-head .sec-more svg { stroke-width: 2.2; opacity: .7; }

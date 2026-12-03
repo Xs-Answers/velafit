@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="app">
+<title>身高 · Orea</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.p-onboarding-height .ob-step{
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    border-radius: 8px; background: var(--surface-3); color: var(--muted);
+    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 600;
+  }
+.p-onboarding-height .ob-head-top{ display: flex; align-items: center; justify-content: space-between; }
+.p-onboarding-height .hbody{ flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.p-onboarding-height .hunit{ margin-bottom: 26px; }
+.p-onboarding-height .hunit .segmented a{ min-width: 66px; text-align: center; }
+.p-onboarding-height .hbig{ display: flex; align-items: flex-end; gap: 8px; }
+.p-onboarding-height .hbig b{ font-family: var(--font-num); font-size: 64px; font-weight: 700; line-height: .9; letter-spacing: -.04em; }
+.p-onboarding-height .hbig span{ font-family: var(--font-num); font-size: var(--fs-17); font-weight: 700; color: var(--muted); padding-bottom: 5px; }
+.p-onboarding-height .hstage{ position: relative; flex: 1; width: 100%; display: flex; justify-content: center; margin-top: 8px; }
+.p-onboarding-height .vruler{ position: relative; width: 74px; height: 100%; min-height: 300px; margin-left: auto; margin-right: 4px; }
+.p-onboarding-height .vr-ticks{
+    position: absolute; inset: 0 0 0 auto; width: 34px; right: 0;
+    background-image: repeating-linear-gradient(to bottom, var(--line-strong) 0 1.5px, transparent 1.5px 8px);
+  }
+.p-onboarding-height .vr-lab{
+    position: absolute; right: 42px; transform: translateY(-50%);
+    font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted-2);
+  }
+.p-onboarding-height .vr-lab.on{ color: var(--ink); font-weight: 700; }
+.p-onboarding-height .vr-cur{ position: absolute; left: 0; right: 0; transform: translateY(-50%); display: flex; align-items: center; justify-content: flex-end; }
+.p-onboarding-height .vr-cur::after{ content: ""; height: 2px; flex: 1; background: var(--primary); border-radius: 2px; }
+.p-onboarding-height .vr-cur i{ width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--primary); margin-right: -4px; }
+</style>
+</head>
+<body>
+<div class="ob p-onboarding-height"><div class="statusbar" role="presentation"><span class="num sb-time">9:41</span><span class="sb-right" aria-hidden="true"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"></rect><rect x="4.5" y="5" width="3" height="6" rx="1"></rect><rect x="9" y="2.5" width="3" height="8.5" rx="1"></rect><rect x="13.5" y="0" width="3" height="11" rx="1"></rect></svg><svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.2a9 9 0 0 1 12 0"></path><path d="M4.6 6.7a5.6 5.6 0 0 1 6.8 0"></path><circle cx="8" cy="9.4" r=".9" fill="currentColor" stroke="none"></circle></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20.5" height="10.8" rx="3.2" stroke="currentColor" stroke-opacity=".38"></rect><rect x="2.2" y="2.2" width="15.6" height="7.6" rx="2" fill="currentColor"></rect><path d="M22.8 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" fill-opacity=".5"></path></svg></span></div><div class="ob-head"><div class="ob-head-top"><a class="dot-btn" aria-label="返回" data-back="" href="onboarding-gender.html"><svg width="19" height="19" aria-hidden="true"><use href="icons.svg#back"></use></svg></a><span class="ob-step">3/9</span></div></div><div class="hbody"><h1 class="ob-q" style="text-align: center; font-size: var(--fs-20); margin: 0px 0px 18px;">你的身高是多少？</h1><div class="hunit"><div class="segmented" role="tablist" aria-label="单位"><a aria-current="true" href="onboarding-height.html">厘米</a><a href="onboarding-height.html">英寸</a></div></div><div class="hbig"><b>175</b><span>厘米</span></div><div class="hstage"><div class="vruler" aria-hidden="true"><div class="vr-ticks"></div><span class="vr-lab" style="top: 0px;">190</span><span class="vr-lab" style="top: 20%;">180</span><span class="vr-lab on" style="top: 30%;">175</span><span class="vr-lab" style="top: 40%;">170</span><span class="vr-lab" style="top: 60%;">160</span><span class="vr-lab" style="top: 80%;">150</span><span class="vr-lab" style="top: 100%;">140</span><span class="vr-cur" style="top: 30%;"><i></i></span></div></div></div><div class="ob-foot"><a class="btn btn-primary" href="onboarding-goalweight.html">确定</a><span class="ob-skip">身高会参与 BMI 与基础代谢的计算</span></div></div>
+</body>
+</html>

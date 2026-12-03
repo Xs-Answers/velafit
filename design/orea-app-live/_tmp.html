@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+    <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f6fa">
+    <title>Orea · 吃与练</title>
+  <style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/home.css">.p-home .greet{ display: flex; flex-direction: column; gap: 2px; }
+.p-home .greet .date{ font-size: var(--fs-12); font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+.p-home .top-actions{ display: flex; align-items: center; gap: var(--s2); }
+.p-home .avatar{
+    width: 44px; height: 44px; border-radius: var(--r-pill);
+    background: linear-gradient(150deg, #dfe6ff, #eef1fe 60%, #f6f7ff);
+    display: grid; place-items: center;
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 700; color: var(--primary-deep);
+  }
+.p-home /* —— 能量环 —— */
+  .wk{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.p-home .wk-d{
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 7px 0 6px; border-radius: 11px;
+    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  }
+.p-home .wk-d b{ font-size: var(--fs-12); font-weight: 500; color: var(--muted-2); }
+.p-home .wk-d span{ font-family: var(--font-num); font-size: var(--fs-13); font-weight: 700; color: var(--ink-soft); }
+.p-home .wk-d.today{ background: var(--ink); box-shadow: none; }
+.p-home .wk-d.today b{ color: rgba(255,255,255,.7); }
+.p-home .wk-d.today span{ color: #fff; }
+.p-home .hero{ padding: var(--s5) var(--s4) var(--s4); display: flex; flex-direction: column; gap: var(--s4); }
+.p-home .hero-top{ display: flex; align-items: center; gap: var(--s4); }
+.p-home .ring-wrap{ position: relative; width: 152px; height: 152px; flex: 0 0 152px; }
+.p-home .ring-wrap svg{ width: 152px; height: 152px; display: block; }
+.p-home .ring-track{ fill: none; stroke: var(--surface-3); stroke-width: 11; }
+.p-home .ring-val{
+    fill: none; stroke: url(#ringgrad); stroke-width: 11; stroke-linecap: round;
+    transform: rotate(-90deg); transform-origin: 80px 80px;
+  }
+.p-home .ring-center{
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1px;
+  }
+.p-home .ring-center .lbl{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-home .ring-center .val{ font-size: var(--fs-34); font-weight: 700; line-height: 1; color: var(--ink); }
+.p-home .ring-center .unit{ font-size: var(--fs-12); color: var(--muted); font-family: var(--font-num); }
+.p-home .hero-stats{ flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.p-home .hs{ display: flex; flex-direction: column; gap: 6px; }
+.p-home .hs-lbl{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-home .hs-line{ display: flex; align-items: baseline; gap: 4px; }
+.p-home .hs-val{ font-size: var(--fs-20); font-weight: 700; line-height: 1; }
+.p-home .hs-unit{ font-size: var(--fs-12); color: var(--muted); font-family: var(--font-num); }
+.p-home .hs .bar > i.burn{ background: var(--c-burn); }
+.p-home .hero-foot{
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: var(--s3); border-top: 1px solid var(--line);
+    font-size: var(--fs-12); color: var(--muted);
+  }
+.p-home .hero-foot b{ font-family: var(--font-num); font-weight: 700; color: var(--ink-soft); }
+.p-home /* —— 宏量营养素 —— */
+  .macros{ display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); padding: var(--s4); }
+.p-home .m{ display: flex; flex-direction: column; gap: 7px; }
+.p-home .m-name{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-home .m-top{ display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+.p-home .m-val{ font-size: var(--fs-17); font-weight: 700; line-height: 1; }
+.p-home .m-max{ font-size: var(--fs-12); color: var(--muted-2); font-family: var(--font-num); }
+.p-home .m .bar{ height: 5px; }
+.p-home .m .bar > i.carb{ background: var(--c-meal); }
+.p-home .m .bar > i.pro{ background: var(--c-food); }
+.p-home .m .bar > i.fat{ background: var(--c-sleep); }
+.p-home /* —— 今日训练 —— */
+  .train{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s4); }
+.p-home .train-main{ display: flex; align-items: center; gap: var(--s3); }
+.p-home .train-img{ width: 62px; height: 62px; object-fit: contain; flex: 0 0 62px; }
+.p-home .train-body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.p-home .train-body h3{ margin: 0; font-size: var(--fs-17); font-weight: 700; letter-spacing: -.01em; }
+.p-home .train-meta{ font-size: var(--fs-12); color: var(--muted); }
+.p-home .train-next{ font-size: var(--fs-12); color: var(--muted-2); }
+.p-home .train .btn{ height: 46px; font-size: var(--fs-15); }
+.p-home /* —— 今日进度 指标网格 —— */
+  .metrics{ display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.p-home .metric{
+    background: var(--surface); border-radius: var(--r-md); padding: 13px 14px;
+    box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 9px;
+  }
+.p-home .metric-head{ display: flex; align-items: center; gap: var(--s2); }
+.p-home .metric-ic{
+    width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: 0 0 30px;
+  }
+.p-home .metric-ic svg{ width: 17px; height: 17px; }
+.p-home .metric-name{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-home .metric-val{ display: flex; align-items: baseline; gap: 3px; }
+.p-home .metric-val b{ font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; line-height: 1; }
+.p-home .metric-val span{ font-size: var(--fs-12); color: var(--muted-2); }
+.p-home .metric .bar{ height: 4px; }
+.p-home .ic-run{ background: var(--c-run-soft); color: #1ea952; }
+.p-home .ic-water{ background: var(--c-water-soft); color: #2a87e0; }
+.p-home .ic-sleep{ background: var(--c-sleep-soft); color: #7a63e8; }
+.p-home .ic-weight{ background: var(--c-burn-soft); color: #e0552f; }
+.p-home .bar > i.run{ background: var(--c-run); }
+.p-home .bar > i.water{ background: var(--c-water); }
+.p-home .bar > i.sleep{ background: var(--c-sleep); }
+.p-home .bar > i.weight{ background: var(--c-burn); }
+.p-home /* —— 运动记录 —— */
+  .acts{ padding: 4px var(--s4); }
+.p-home .act{ display: flex; align-items: center; gap: var(--s3); padding: 13px 0; border-top: 1px solid var(--line); }
+.p-home .act:first-child{ border-top: 0; }
+.p-home .act-ic{
+    width: 42px; height: 42px; border-radius: var(--r-pill); flex: 0 0 42px;
+    display: grid; place-items: center;
+  }
+.p-home .act-ic svg{ width: 21px; height: 21px; }
+.p-home .act-ic.walk{ background: var(--primary-soft); color: var(--primary); }
+.p-home .act-ic.strength{ background: var(--c-run-soft); color: #1ea952; }
+.p-home .act-body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.p-home .act-name{ font-size: var(--fs-15); font-weight: 600; letter-spacing: -.01em; }
+.p-home .act-meta{ display: flex; align-items: center; gap: 6px; font-size: var(--fs-12); color: var(--muted); }
+.p-home .act-meta i{ width: 1px; height: 9px; background: var(--line-strong); display: block; }
+.p-home .act-kcal{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; text-align: right; }
+.p-home .act-kcal span{ display: block; font-size: var(--fs-12); color: var(--muted-2); font-weight: 500; }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/nutrition.css">.p-nutrition .week{ display: flex; justify-content: space-between; gap: 4px; padding: 0 2px; }
+.p-nutrition .day{ flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 7px 0 6px; border-radius: var(--r-sm); }
+.p-nutrition .day-w{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-nutrition .day-n{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; color: var(--ink-soft); }
+.p-nutrition .day-d{ width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--line-strong); }
+.p-nutrition .day.has .day-d{ background: var(--c-food); }
+.p-nutrition .day.on{ background: var(--ink); }
+.p-nutrition .day.on .day-w, .p-nutrition .day.on .day-n{ color: #fff; }
+.p-nutrition .day.on .day-d{ background: rgba(255,255,255,.55); }
+.p-nutrition .budget{ display: flex; flex-direction: column; gap: var(--s3); }
+.p-nutrition .budget-top{ display: flex; align-items: flex-end; justify-content: space-between; }
+.p-nutrition .budget-main{ display: flex; align-items: baseline; gap: 5px; }
+.p-nutrition .budget-main b{ font-family: var(--font-num); font-size: var(--fs-34); font-weight: 700; line-height: 1; }
+.p-nutrition .budget-main i{ font-style: normal; font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted); }
+.p-nutrition .budget-cap{ font-size: var(--fs-12); color: var(--muted); text-align: right; line-height: 1.5; }
+.p-nutrition .stack{ display: flex; height: 8px; border-radius: var(--r-pill); overflow: hidden; background: var(--surface-3); gap: 2px; }
+.p-nutrition .stack > i{ display: block; height: 100%; }
+.p-nutrition .stack .s1{ background: var(--c-meal); }
+.p-nutrition .stack .s2{ background: var(--c-food); }
+.p-nutrition .stack .s3{ background: var(--c-water); }
+.p-nutrition .stack .s4{ background: var(--c-sleep); }
+.p-nutrition .legend{ display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-12); color: var(--muted); }
+.p-nutrition .legend span{ display: inline-flex; align-items: center; gap: 5px; }
+.p-nutrition .legend em{ width: 7px; height: 7px; border-radius: 2px; display: block; }
+.p-nutrition .quick{ display: flex; gap: var(--s2); }
+.p-nutrition .quick a{ flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-sm); }
+.p-nutrition .quick b{ font-size: var(--fs-12); font-weight: 600; }
+.p-nutrition .quick span{ font-size: var(--fs-12); color: var(--muted); }
+.p-nutrition .meal{ padding: var(--s4); display: flex; flex-direction: column; gap: 2px; }
+.p-nutrition .meal-head{ display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; }
+.p-nutrition .meal-name{ display: flex; align-items: center; gap: 7px; font-size: var(--fs-15); font-weight: 700; }
+.p-nutrition .meal-time{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-nutrition .meal-kcal{ font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted); }
+.p-nutrition .food{ display: flex; align-items: center; gap: var(--s3); padding: 9px 0; border-top: 1px solid var(--line); }
+.p-nutrition .food-img{ width: 46px; height: 46px; border-radius: var(--r-sm); object-fit: cover; flex: 0 0 46px; box-shadow: inset 0 0 0 1px rgba(11,26,51,.06); }
+.p-nutrition .food-body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.p-nutrition .food-name{ font-size: var(--fs-15); font-weight: 600; letter-spacing: -.01em; }
+.p-nutrition .food-meta{ font-size: var(--fs-12); color: var(--muted); }
+.p-nutrition .food-kcal{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+.p-nutrition .food-kcal span{ font-size: var(--fs-12); font-weight: 500; color: var(--muted-2); }
+.p-nutrition .add-line{ display: flex; align-items: center; gap: 6px; padding: 12px 0 2px; border-top: 1px solid var(--line); font-size: var(--fs-12); color: var(--muted); }
+.p-nutrition .add-line svg{ width: 14px; height: 14px; }
+.p-nutrition .actions{ display: flex; gap: var(--s2); }
+.p-nutrition .actions .btn{ flex: 1; }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/scan.css">.p-scan .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-scan .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-scan .shot{ position: relative; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-md); }
+.p-scan .shot img{ width: 100%; height: 232px; object-fit: cover; }
+.p-scan .shot::after{ content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(11,26,51,.08); pointer-events: none; }
+.p-scan .shot-badge{
+    position: absolute; left: 12px; top: 12px;
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 28px; padding: 0 11px; border-radius: var(--r-pill);
+    background: rgba(11, 26, 51, .62); backdrop-filter: blur(8px);
+    color: #fff; font-size: var(--fs-12); font-weight: 600;
+  }
+.p-scan .shot-badge svg{ width: 14px; height: 14px; }
+.p-scan .shot-tag{
+    position: absolute; right: 12px; bottom: 12px;
+    height: 28px; padding: 0 11px; border-radius: var(--r-pill);
+    display: inline-flex; align-items: center;
+    background: rgba(255,255,255,.92); color: var(--ink);
+    font-size: var(--fs-12); font-weight: 600;
+  }
+.p-scan .chips{ display: flex; gap: 8px; overflow: hidden; }
+.p-scan .chips img{ height: 44px; width: auto; flex: 0 0 auto; }
+.p-scan .macros{ display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+.p-scan .macros img{ width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.p-scan .detail{ padding: 2px var(--s4); }
+.p-scan .dr{ display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: 13px 0; border-top: 1px solid var(--line); }
+.p-scan .dr:first-child{ border-top: 0; }
+.p-scan .dr-k{ font-size: var(--fs-15); color: var(--ink-soft); }
+.p-scan .dr-v{ display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-15); font-weight: 600; }
+.p-scan .dr-v svg{ width: 15px; height: 15px; color: var(--muted-2); }
+.p-scan .note{
+    width: 100%; border: 0; resize: none; font-family: inherit;
+    font-size: var(--fs-15); color: var(--ink); line-height: 1.6;
+    background: transparent; padding: 14px var(--s4); min-height: 76px;
+    border-top: 1px solid var(--line);
+  }
+.p-scan .note::placeholder{ color: var(--muted-2); }
+.p-scan .note:focus{ outline: none; }
+.p-scan .hint{ display: flex; align-items: flex-start; gap: 7px; font-size: var(--fs-12); color: var(--muted); line-height: 1.6; }
+.p-scan .hint svg{ width: 15px; height: 15px; flex: 0 0 15px; margin-top: 1px; }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/workout.css">.p-workout .tabs{ display: flex; gap: var(--s5); padding: 0 2px; }
+.p-workout .tabs a{
+    position: relative; padding: 12px 0 12px; font-size: var(--fs-15); font-weight: 500;
+    color: var(--muted);
+  }
+.p-workout .tabs a[aria-current="page"]{ color: var(--ink); font-weight: 700; }
+.p-workout .tabs a[aria-current="page"]::after{
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+    height: 2.5px; border-radius: 2px; background: var(--ink);
+  }
+.p-workout .plan{ display: flex; flex-direction: column; gap: var(--s3); }
+.p-workout .plan-top{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.p-workout .plan-name{ display: flex; flex-direction: column; gap: 3px; }
+.p-workout .plan-name b{ font-size: var(--fs-17); font-weight: 700; letter-spacing: -.01em; }
+.p-workout .plan-name span{ font-size: var(--fs-12); color: var(--muted); }
+.p-workout .plan-progress{ display: flex; align-items: baseline; gap: 3px; font-family: var(--font-num); }
+.p-workout .plan-progress b{ font-size: var(--fs-20); font-weight: 700; line-height: 1; }
+.p-workout .plan-progress span{ font-size: var(--fs-12); color: var(--muted); }
+.p-workout .today{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s4); background: linear-gradient(160deg, #ffffff, #f7f9ff 78%, #eef2ff); }
+.p-workout .hero-main{ display: flex; align-items: center; gap: var(--s3); }
+.p-workout .hero-img{ width: 66px; height: 66px; object-fit: contain; flex: 0 0 66px; }
+.p-workout .hero-body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.p-workout .hero-body h3{ margin: 0; font-size: var(--fs-20); font-weight: 700; letter-spacing: -.02em; }
+.p-workout .hero-meta{ font-size: var(--fs-12); color: var(--muted); }
+.p-workout .hero-tags{ display: flex; gap: 6px; margin-top: 2px; }
+.p-workout .ex-list{ padding: 4px var(--s4); }
+.p-workout .ex{ display: flex; align-items: center; gap: var(--s3); padding: 11px 0; border-top: 1px solid var(--line); }
+.p-workout .ex:first-child{ border-top: 0; }
+.p-workout .ex-thumb{
+    width: 52px; height: 52px; flex: 0 0 52px; border-radius: var(--r-sm);
+    background: var(--surface-3); display: grid; place-items: center; overflow: hidden;
+  }
+.p-workout .ex-thumb img{ width: 44px; height: 44px; object-fit: contain; }
+.p-workout .ex-body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.p-workout .ex-name{ font-size: var(--fs-15); font-weight: 600; letter-spacing: -.01em; }
+.p-workout .ex-meta{ display: flex; align-items: center; gap: 6px; font-size: var(--fs-12); color: var(--muted); }
+.p-workout .ex-meta i{ width: 1px; height: 9px; background: var(--line-strong); display: block; }
+.p-workout .ex-no{ font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted-2); font-weight: 700; }
+.p-workout .ex > svg{ width: 15px; height: 15px; color: var(--muted-2); flex: 0 0 15px; }
+.p-workout .stats{ display: grid; grid-template-columns: repeat(3, 1fr); padding: var(--s3) var(--s4); }
+.p-workout .stat{ display: flex; flex-direction: column; gap: 5px; align-items: center; position: relative; }
+.p-workout .stat + .stat::before{ content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+.p-workout .stat b{ font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; line-height: 1; }
+.p-workout .stat span{ font-size: var(--fs-12); color: var(--muted); }
+.p-workout .next{ display: flex; align-items: center; gap: var(--s3); padding: var(--s4); }
+.p-workout .next-ic{ width: 38px; height: 38px; border-radius: var(--r-sm); background: var(--c-meal-soft); display: grid; place-items: center; color: #b9722a; flex: 0 0 38px; }
+.p-workout .next-ic svg{ width: 19px; height: 19px; }
+.p-workout .next-body{ flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.p-workout .next-body b{ font-size: var(--fs-15); font-weight: 600; }
+.p-workout .next-body span{ font-size: var(--fs-12); color: var(--muted); }
+.p-workout .links{ padding: 2px var(--s4); }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/session.css">.p-session .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-session .nav-mid{ display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.p-session .nav-title-sm{ font-size: var(--fs-15); font-weight: 700; }
+.p-session .nav-sub{ font-size: var(--fs-12); color: var(--muted); }
+.p-session .steps{ display: flex; align-items: center; gap: 5px; }
+.p-session .steps i{ height: 3px; flex: 1; border-radius: 2px; background: var(--line-strong); display: block; }
+.p-session .steps i.on{ background: var(--ink); }
+.p-session .p-work{ display: flex; flex-direction: column; gap: var(--s4); }
+.p-session /* 训练中主卡 */
+  .work{ padding: var(--s4) var(--s4) var(--s5); display: flex; flex-direction: column; gap: var(--s4); background: linear-gradient(168deg, #f4f9ff, #ffffff 46%, #fbfcff); }
+.p-session .work-top{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.p-session .work-name{ display: flex; align-items: baseline; gap: 6px; }
+.p-session .work-name b{ font-size: var(--fs-20); font-weight: 700; letter-spacing: -.02em; }
+.p-session .work-name span{ font-size: var(--fs-15); color: var(--muted-2); font-weight: 500; }
+.p-session .work-total{ text-align: right; font-family: var(--font-num); }
+.p-session .work-total b{ display: block; font-size: var(--fs-15); font-weight: 700; line-height: 1.2; }
+.p-session .work-total span{ font-size: var(--fs-12); color: var(--muted); }
+.p-session .timer{ display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); }
+.p-session .timer-num{ font-family: var(--font-num); font-size: var(--fs-44); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.p-session .timer-cap{ font-size: var(--fs-12); color: var(--muted); padding-bottom: 4px; }
+.p-session .work-actions{ display: flex; align-items: center; gap: 8px; }
+.p-session .wa{ width: 46px; height: 46px; border-radius: var(--r-pill); display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line-strong); background: #fff; color: var(--ink); transition: transform var(--dur-fast) var(--ease); }
+.p-session .wa:active{ transform: scale(.93); }
+.p-session .wa svg{ width: 19px; height: 19px; }
+.p-session .wa.done{ background: var(--ink); color: #fff; box-shadow: 0 10px 22px -14px rgba(11,26,51,.9); }
+.p-session .sets{ display: flex; align-items: center; gap: 8px; }
+.p-session .set{
+    width: 34px; height: 34px; border-radius: var(--r-pill);
+    display: grid; place-items: center;
+    font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700;
+    background: var(--surface-3); color: var(--muted);
+  }
+.p-session .set.done{ background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.p-session .set.done svg{ width: 16px; height: 16px; }
+.p-session .set.now{ background: linear-gradient(150deg, #57c8f5, #2fa9ee); color: #fff; box-shadow: 0 8px 16px -8px rgba(47,169,238,.9); }
+.p-session .sets-hint{ margin-left: auto; font-size: var(--fs-12); color: var(--muted); }
+.p-session /* 本组参数 */
+  .params{ display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.p-session .param{ background: var(--surface); border-radius: var(--r-md); box-shadow: var(--shadow-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+.p-session .param-k{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-session .stepper{ display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.p-session .stepper b{ font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; line-height: 1; }
+.p-session .stepper b span{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; margin-left: 2px; }
+.p-session .st-btn{ width: 28px; height: 28px; border-radius: 9px; background: var(--surface-3); display: grid; place-items: center; color: var(--ink); font-size: var(--fs-17); font-weight: 700; }
+.p-session /* 休息面板 */
+  .rest{ padding: var(--s5) var(--s4); display: none; flex-direction: column; align-items: center; gap: var(--s4); background: linear-gradient(170deg, #f3f8ff, #ffffff 60%); }
+.p-session .rest-label{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-session .rest-num{ font-family: var(--font-num); font-size: 72px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.p-session .rest-next{ display: flex; align-items: center; gap: var(--s3); width: 100%; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-sm); }
+.p-session .rest-next img{ width: 40px; height: 40px; object-fit: contain; }
+.p-session .rest-next .rn-body{ display: flex; flex-direction: column; gap: 2px; }
+.p-session .rest-next b{ font-size: var(--fs-15); font-weight: 600; }
+.p-session .rest-next span{ font-size: var(--fs-12); color: var(--muted); }
+.p-session /* 完成面板 */
+  .finish{ display: none; flex-direction: column; gap: var(--s4); }
+.p-session .done-hero{ padding: var(--s6) var(--s4) var(--s5); display: flex; flex-direction: column; align-items: center; gap: 6px; background: linear-gradient(165deg, #eef2ff, #ffffff 72%); }
+.p-session .done-hero h2{ margin: 0; font-family: var(--font-display); font-size: var(--fs-26); letter-spacing: .01em; }
+.p-session .done-hero p{ margin: 0; font-size: var(--fs-12); color: var(--muted); }
+.p-session .done-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s3); padding: 0 var(--s4); }
+.p-session .dg{ background: var(--surface); border-radius: var(--r-md); box-shadow: var(--shadow-sm); padding: 13px 14px; display: flex; flex-direction: column; gap: 5px; }
+.p-session .dg b{ font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; line-height: 1; }
+.p-session .dg span{ font-size: var(--fs-12); color: var(--muted); }
+.p-session .intensity{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-session .int-row{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.p-session .int-c{ display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; }
+.p-session .int-c img{ width: 44px; height: 44px; object-fit: contain; opacity: .38; }
+.p-session .int-c.on img{ opacity: 1; transform: scale(1.06); }
+.p-session .int-c span{ font-size: var(--fs-12); color: var(--muted-2); text-align: center; }
+.p-session .int-c.on span{ color: var(--ink); font-weight: 600; }
+.p-session .int-pick{ text-align: center; font-size: var(--fs-12); color: var(--muted); }
+.p-session[data-state="rest"] .p-work{ display: none; }
+.p-session[data-state="rest"] .p-rest{ display: flex; }
+.p-session[data-state="done"] .p-work{ display: none; }
+.p-session[data-state="done"] .p-done{ display: flex; }
+.p-session[data-state="done"] .foot-work{ display: none; }
+.p-session[data-state="rest"] .foot-work{ display: none; }
+.p-session .foot-rest, .p-session .foot-done{ display: none; }
+.p-session[data-state="rest"] .foot-rest{ display: flex; }
+.p-session[data-state="done"] .foot-done{ display: flex; }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/exercise.css">.p-exercise .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-exercise .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-exercise .demo{
+    position: relative; height: 208px; border-radius: var(--r-lg); overflow: hidden;
+    background: radial-gradient(120% 100% at 30% 0%, #2a3a5c 0%, #16233c 46%, #0b1a33 100%);
+    display: grid; place-items: center;
+  }
+.p-exercise .demo img{ width: 152px; height: 152px; object-fit: contain; filter: drop-shadow(0 16px 30px rgba(0,0,0,.45)) }
+.p-exercise .play{
+    position: absolute; bottom: 14px; left: 14px;
+    display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 15px 0 12px;
+    border-radius: var(--r-pill); background: rgba(255,255,255,.94); color: var(--ink);
+    font-size: var(--fs-12); font-weight: 600;
+  }
+.p-exercise .play svg{ width: 15px; height: 15px; }
+.p-exercise .head{ display: flex; flex-direction: column; gap: 7px; }
+.p-exercise .head h2{ margin: 0; font-size: var(--fs-26); font-weight: 700; letter-spacing: -.02em; }
+.p-exercise .head-meta{ display: flex; align-items: center; gap: 6px; font-size: var(--fs-12); color: var(--muted); }
+.p-exercise .head-meta i{ width: 1px; height: 9px; background: var(--line-strong); display: block; }
+.p-exercise .muscles{ display: flex; flex-direction: column; gap: var(--s3); padding: var(--s4); }
+.p-exercise .mrow{ display: flex; flex-direction: column; gap: 7px; }
+.p-exercise .mrow-k{ font-size: var(--fs-12); color: var(--muted); white-space: nowrap; }
+.p-exercise .mrow-v{ display: flex; flex-wrap: wrap; gap: 6px; }
+.p-exercise .mrow-v .chip.on{ background: var(--primary-soft); color: var(--primary-deep); font-weight: 600; }
+.p-exercise .steps{ padding: 2px var(--s4); }
+.p-exercise .step{ display: flex; gap: var(--s3); padding: 12px 0; border-top: 1px solid var(--line); }
+.p-exercise .step:first-child{ border-top: 0; }
+.p-exercise .step-n{ font-family: var(--font-num); font-size: var(--fs-12); font-weight: 700; color: var(--primary-deep); width: 20px; flex: 0 0 20px; padding-top: 2px; }
+.p-exercise .step p{ margin: 0; font-size: var(--fs-15); line-height: 1.6; color: var(--ink-soft); }
+.p-exercise .warn{ display: flex; gap: var(--s3); padding: var(--s4); background: var(--c-meal-soft); border-radius: var(--r-lg); }
+.p-exercise .warn svg{ width: 17px; height: 17px; color: #b9722a; flex: 0 0 17px; margin-top: 2px; }
+.p-exercise .warn ul{ margin: 0; padding-left: 15px; display: flex; flex-direction: column; gap: 5px; }
+.p-exercise .warn li{ font-size: var(--fs-12); line-height: 1.6; color: #7a4a12; }
+.p-exercise .last{ display: flex; align-items: center; justify-content: space-between; padding: var(--s4); }
+.p-exercise .last b{ font-size: var(--fs-15); font-weight: 600; }
+.p-exercise .last span{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+/* —— 数据驱动后补的样式 —— */
+.p-exercise .demo .play { cursor: default; text-decoration: none; }
+.p-exercise .demo img { max-width: 86%; max-height: 86%; }
+</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/library.css">.p-library .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-library .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-library .search{
+    display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 var(--s4);
+    border-radius: var(--r-pill); background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--muted-2); font-size: var(--fs-13);
+  }
+.p-library .search svg{ width: 17px; height: 17px; color: var(--muted-2); flex: 0 0 17px; }
+.p-library .chips-row{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.p-library .chip-f{
+    height: 44px; padding: 0 4px; border-radius: var(--r-pill);
+    justify-content: center; white-space: nowrap;
+    display: inline-flex; align-items: center; flex: 0 0 auto;
+    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+    font-size: var(--fs-13); font-weight: 500; color: var(--muted);
+  }
+.p-library .chip-f.on{ background: var(--ink); color: #fff; box-shadow: none; font-weight: 600; }
+.p-library .lib-head{ display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 0; }
+.p-library .lib-head b{ font-size: var(--fs-15); font-weight: 700; }
+.p-library .lib-head span{ font-size: var(--fs-12); color: var(--muted); }
+.p-library .grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.p-library .ex-card{
+    display: flex; flex-direction: column; padding: 8px 8px 11px;
+    background: var(--surface); border-radius: var(--r-md);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--dur-fast) var(--ease);
+  }
+.p-library .ex-card:active{ transform: scale(.985); }
+.p-library .ex-thumb{
+    width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden;
+    background: var(--surface-3); display: grid; place-items: center;
+  }
+.p-library .ex-thumb img{ width: 74%; height: 74%; object-fit: contain; }
+.p-library .ex-body{ padding: 9px 4px 0; display: flex; flex-direction: column; gap: 4px; }
+.p-library .ex-name{ font-size: var(--fs-13); font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
+.p-library .ex-meta{ font-size: var(--fs-12); color: var(--muted); }
+.p-library .ex-tags{ display: flex; gap: 5px; margin-top: 2px; }
+.p-library .ex-tags span{
+    font-size: var(--fs-12); color: var(--muted); background: var(--surface-3);
+    padding: 2px 7px; border-radius: var(--r-pill);
+  }
+.p-library .more{ display: flex; justify-content: center; padding: 6px 0 0; }
+.p-library .more a{
+    height: 44px; padding: 0 18px; white-space: nowrap; border-radius: var(--r-pill);
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong);
+    font-size: var(--fs-13); font-weight: 600;
+  }
+.p-library .src{ font-size: var(--fs-12); color: var(--muted); line-height: 1.6; text-align: center; }
+/* —— 数据驱动后补的样式 —— */
+.p-library .chip-f { border: 0; cursor: pointer; font: inherit; }
+.p-library .search input { font-size: var(--fs-13); }
+.p-library .search input::placeholder { color: var(--muted-2); }
+.p-library .ex-thumb img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.p-library .more-btn {
+  height: 44px; padding: 0 18px; border-radius: var(--r-pill);
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: var(--fs-13); font-weight: 600; color: var(--ink); cursor: pointer;
+}
+</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/insights.css">.p-insights .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-insights .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-insights .period{ display: flex; justify-content: space-between; gap: var(--s2); }
+.p-insights .trend{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-insights .trend-top{ display: flex; align-items: flex-start; justify-content: space-between; }
+.p-insights .trend-k{ display: flex; flex-direction: column; gap: 5px; }
+.p-insights .trend-k span{ font-size: var(--fs-12); color: var(--muted); }
+.p-insights .trend-v{ display: flex; align-items: baseline; gap: 4px; }
+.p-insights .trend-v b{ font-family: var(--font-num); font-size: var(--fs-34); font-weight: 700; line-height: 1; }
+.p-insights .trend-v i{ font-style: normal; font-size: var(--fs-12); color: var(--muted); font-family: var(--font-num); }
+.p-insights .delta{ display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 9px; border-radius: var(--r-pill); background: var(--c-run-soft); color: var(--c-ok-deep); font-size: var(--fs-12); font-weight: 600; }
+.p-insights .chart{ width: 100%; height: 116px; display: block; }
+.p-insights .axis{ display: flex; justify-content: space-between; font-size: var(--fs-12); color: var(--muted-2); font-family: var(--font-num); }
+.p-insights .kcal{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-insights .kcal-head{ display: flex; align-items: center; justify-content: space-between; }
+.p-insights .kcal-head b{ font-size: var(--fs-15); font-weight: 700; }
+.p-insights .kcal-head span{ font-size: var(--fs-12); color: var(--muted); }
+.p-insights .bars{ display: flex; align-items: flex-end; gap: 10px; height: 104px; }
+.p-insights .bg{ flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.p-insights .bg .pair{ display: flex; align-items: flex-end; gap: 3px; height: 100%; }
+.p-insights .bg .pair i{ width: 9px; border-radius: 3px 3px 2px 2px; display: block; }
+.p-insights .bg .pair .in{ background: var(--c-food); }
+.p-insights .bg .pair .out{ background: var(--primary); }
+.p-insights .bg em{ font-style: normal; font-size: var(--fs-12); color: var(--muted-2); font-family: var(--font-num); }
+.p-insights .kcal-legend{ display: flex; gap: var(--s4); font-size: var(--fs-12); color: var(--muted); }
+.p-insights .kcal-legend span{ display: inline-flex; align-items: center; gap: 5px; }
+.p-insights .kcal-legend em{ width: 8px; height: 8px; border-radius: 2px; display: block; }
+.p-insights .dist{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-insights .drow{ display: flex; align-items: center; gap: var(--s3); }
+.p-insights .drow-k{ font-size: var(--fs-12); color: var(--ink-soft); width: 48px; flex: 0 0 48px; }
+.p-insights .drow .bar{ flex: 1; height: 8px; }
+.p-insights .drow-n{ font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted); width: 34px; text-align: right; flex: 0 0 34px; }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/me.css">.p-me .profile{ display: flex; align-items: center; gap: var(--s3); padding: var(--s4); }
+.p-me .avatar-lg{
+    width: 56px; height: 56px; border-radius: var(--r-pill); flex: 0 0 56px;
+    background: linear-gradient(150deg, #dfe6ff, #eef1fe 60%, #f6f7ff);
+    display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line);
+    font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; color: var(--primary-deep);
+  }
+.p-me .profile-body{ flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.p-me .profile-name{ font-size: var(--fs-17); font-weight: 700; letter-spacing: -.01em; }
+.p-me .badge{
+    display: inline-flex; align-items: center; gap: 4px; align-self: flex-start;
+    height: 22px; padding: 0 8px; border-radius: var(--r-pill);
+    background: var(--surface-3); color: var(--muted); font-size: var(--fs-12); font-weight: 600;
+  }
+.p-me .badge.pro{ background: linear-gradient(120deg, #eef1fe, #f6efff); color: var(--primary-deep); }
+.p-me .goal{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-me .goal-top{ display: flex; align-items: center; justify-content: space-between; }
+.p-me .goal-top b{ font-size: var(--fs-15); font-weight: 700; }
+.p-me .goal-top span{ font-size: var(--fs-12); color: var(--muted); }
+.p-me .goal-line{ display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+.p-me .gl{ display: flex; flex-direction: column; gap: 3px; }
+.p-me .gl-k{ font-size: var(--fs-12); color: var(--muted); }
+.p-me .gl-v{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+.p-me .gl.mid{ align-items: center; }
+.p-me .gl.mid .gl-v{ font-size: var(--fs-20); }
+.p-me .goal-track{ position: relative; height: 8px; border-radius: var(--r-pill); background: var(--surface-3); }
+.p-me .goal-track > i{ position: absolute; left: 0; top: 0; bottom: 0; width: 51%; border-radius: var(--r-pill); background: linear-gradient(90deg, #a8b9ff, var(--primary)); }
+.p-me .goal-track > em{
+    position: absolute; left: 51%; top: 50%; transform: translate(-50%, -50%);
+    width: 14px; height: 14px; border-radius: var(--r-pill); background: #fff;
+    box-shadow: 0 0 0 2.5px var(--primary), 0 2px 6px rgba(11,26,51,.2);
+  }
+.p-me .vip{ display: flex; align-items: center; gap: var(--s3); padding: var(--s4); background: linear-gradient(120deg, #eef1fe, #fbf7ff 62%, #f4f8ff); box-shadow: inset 0 0 0 1px rgba(107,133,248,.16); border-radius: var(--r-lg); }
+.p-me .vip-body{ flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.p-me .vip-body b{ font-size: var(--fs-15); font-weight: 700; }
+.p-me .vip-body span{ font-size: var(--fs-12); color: var(--muted); }
+.p-me .vip-ic{ width: 34px; height: 34px; border-radius: 11px; background: #fff; color: var(--primary-deep); display: grid; place-items: center; flex: 0 0 34px; box-shadow: 0 2px 6px rgba(74,99,216,.14); }
+.p-me .vip-ic svg{ width: 18px; height: 18px; }
+.p-me .vip .btn{ height: 44px; padding: 0 var(--s4); font-size: var(--fs-12); border-radius: var(--r-sm); }
+.p-me .icons-row{ display: flex; gap: 9px; padding: 4px 0 14px; }
+.p-me .ico{
+    width: 30px; height: 30px; border-radius: 9px; flex: 0 0 30px;
+    box-shadow: inset 0 0 0 1px rgba(11,26,51,.1);
+  }
+.p-me .ico.on{ box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink); }
+.p-me .ver{ text-align: center; font-size: var(--fs-12); color: var(--muted); font-family: var(--font-num); padding: var(--s2) 0 var(--s1); }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/meals-calendar.css">.p-meals-calendar .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-meals-calendar .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-meals-calendar .month{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 2px 2px 0; }
+.p-meals-calendar .month b{ font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; letter-spacing: -.01em; }
+.p-meals-calendar .month-nav{ display: flex; gap: var(--s2); }
+.p-meals-calendar .wday{ display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 0 2px; }
+.p-meals-calendar .wday span{ text-align: center; font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-meals-calendar .cal{ display: grid; grid-template-columns: repeat(7, 1fr); }
+.p-meals-calendar .day{
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 5px; padding: 8px 0 7px; border-radius: var(--r-sm); min-height: 46px;
+  }
+.p-meals-calendar .day b{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 600; color: var(--ink-soft); line-height: 1; }
+.p-meals-calendar .day.out b{ color: var(--muted-2); font-weight: 500; }
+.p-meals-calendar .day .dots{ display: flex; gap: 2px; height: 4px; align-items: center; }
+.p-meals-calendar .day .dots i{ width: 4px; height: 4px; border-radius: var(--r-pill); display: block; }
+.p-meals-calendar .day.today{ background: var(--ink); }
+.p-meals-calendar .day.today b{ color: #fff; }
+.p-meals-calendar .day.sel{ box-shadow: inset 0 0 0 1.5px var(--ink); }
+.p-meals-calendar .d1{ background: var(--c-meal); }
+.p-meals-calendar .d2{ background: var(--c-food); }
+.p-meals-calendar .d3{ background: var(--c-water); }
+.p-meals-calendar .d4{ background: var(--c-sleep); }
+.p-meals-calendar .legend{ display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-12); color: var(--muted); padding-top: 2px; }
+.p-meals-calendar .legend span{ display: inline-flex; align-items: center; gap: 5px; }
+.p-meals-calendar .legend em{ width: 7px; height: 7px; border-radius: 2px; display: block; }
+.p-meals-calendar .sum{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-meals-calendar .sum-top{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.p-meals-calendar .sum-day{ display: flex; flex-direction: column; gap: 4px; }
+.p-meals-calendar .sum-day b{ font-size: var(--fs-15); font-weight: 700; }
+.p-meals-calendar .sum-day span{ font-size: var(--fs-12); color: var(--muted); }
+.p-meals-calendar .sum-kcal{ text-align: right; display: flex; flex-direction: column; gap: 3px; }
+.p-meals-calendar .sum-kcal b{ font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; line-height: 1; }
+.p-meals-calendar .sum-kcal span{ font-size: var(--fs-12); color: var(--muted); }
+.p-meals-calendar .mrow{ display: flex; align-items: center; gap: var(--s3); padding: 9px 0; border-top: 1px solid var(--line); }
+.p-meals-calendar .mrow img{ width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex: 0 0 38px; box-shadow: inset 0 0 0 1px rgba(11,26,51,.06); }
+.p-meals-calendar .mrow-body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.p-meals-calendar .mrow-body b{ font-size: var(--fs-15); font-weight: 600; }
+.p-meals-calendar .mrow-body span{ font-size: var(--fs-12); color: var(--muted); }
+.p-meals-calendar .mrow-k{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+.p-meals-calendar .stats{ display: grid; grid-template-columns: repeat(3, 1fr); padding: var(--s3) var(--s4); }
+.p-meals-calendar .stat{ display: flex; flex-direction: column; align-items: center; gap: 5px; position: relative; }
+.p-meals-calendar .stat + .stat::before{ content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+.p-meals-calendar .stat b{ font-family: var(--font-num); font-size: var(--fs-17); font-weight: 700; line-height: 1; }
+.p-meals-calendar .stat span{ font-size: var(--fs-12); color: var(--muted); }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/plan-editor.css">.p-plan-editor .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-plan-editor .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-plan-editor .nav-act{ font-size: var(--fs-15); font-weight: 600; color: var(--primary-deep); padding: 12px 0 12px 14px; min-width: 44px; text-align: right; }
+.p-plan-editor .nav-act.mute{ color: var(--muted); font-weight: 500; padding: 12px 14px 12px 0; text-align: left; }
+.p-plan-editor .field{ padding: var(--s4); display: flex; flex-direction: column; gap: 9px; }
+.p-plan-editor .field-k{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-plan-editor .field-in{
+    width: 100%; border: 0; background: transparent; font-family: inherit;
+    font-size: var(--fs-20); font-weight: 700; letter-spacing: -.01em; color: var(--ink);
+    padding: 0; min-height: 44px;
+  }
+.p-plan-editor .field-in::placeholder{ color: var(--muted-2); font-weight: 600; }
+.p-plan-editor .field-in:focus{ outline: none; }
+.p-plan-editor .mode{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-plan-editor .mode-top{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-plan-editor .mode-top b{ font-size: var(--fs-15); font-weight: 600; }
+.p-plan-editor .mode .segmented{ width: 100%; }
+.p-plan-editor .mode .segmented a{ flex: 1; text-align: center; }
+.p-plan-editor .mode p{ margin: 0; font-size: var(--fs-12); line-height: 1.6; color: var(--muted); }
+.p-plan-editor .sched{ padding: 2px var(--s4) var(--s4); }
+.p-plan-editor .sched-head{ display: flex; align-items: center; justify-content: space-between; padding: var(--s3) 0 var(--s2); }
+.p-plan-editor .sched-head b{ font-size: var(--fs-15); font-weight: 700; }
+.p-plan-editor .sched-head span{ font-size: var(--fs-12); color: var(--muted); }
+.p-plan-editor .srow{ display: flex; align-items: center; gap: var(--s3); padding: 10px 0; border-top: 1px solid var(--line); }
+.p-plan-editor .srow:first-of-type{ border-top: 0; }
+.p-plan-editor .sday{
+    width: 38px; height: 38px; border-radius: var(--r-sm); flex: 0 0 38px;
+    display: grid; place-items: center;
+    font-size: var(--fs-12); font-weight: 600; color: var(--muted);
+    background: var(--surface-3);
+  }
+.p-plan-editor .srow.on .sday{ background: var(--ink); color: #fff; }
+.p-plan-editor .sbody{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.p-plan-editor .sbody b{ font-size: var(--fs-15); font-weight: 600; }
+.p-plan-editor .sbody span{ font-size: var(--fs-12); color: var(--muted); }
+.p-plan-editor .sw{
+    width: 44px; height: 26px; border-radius: var(--r-pill); flex: 0 0 44px;
+    background: var(--surface-3); position: relative;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+.p-plan-editor .sw::after{
+    content: ""; position: absolute; left: 3px; top: 3px;
+    width: 20px; height: 20px; border-radius: var(--r-pill); background: #fff;
+    box-shadow: 0 1px 3px rgba(11,26,51,.24);
+  }
+.p-plan-editor .srow.on .sw{ background: var(--c-run); box-shadow: none; }
+.p-plan-editor .srow.on .sw::after{ left: auto; right: 3px; }
+.p-plan-editor .picked{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-plan-editor .picked-top{ display: flex; align-items: center; justify-content: space-between; }
+.p-plan-editor .picked-top b{ font-size: var(--fs-15); font-weight: 700; }
+.p-plan-editor .picked-top a{ font-size: var(--fs-12); font-weight: 600; color: var(--primary-deep); display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-left: 12px; }
+.p-plan-editor .chips{ display: flex; flex-wrap: wrap; gap: 6px; }
+.p-plan-editor .rest-row{ padding: var(--s4); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-plan-editor .rest-row b{ font-size: var(--fs-15); font-weight: 600; }
+.p-plan-editor .stepper{ display: flex; align-items: center; gap: 10px; }
+.p-plan-editor .stepper span{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+.p-plan-editor .st-btn{ width: 30px; height: 30px; border-radius: 9px; background: var(--surface-3); display: grid; place-items: center; color: var(--ink); font-weight: 700; }
+.p-plan-editor .note-in{
+    width: 100%; border: 0; resize: none; font-family: inherit; background: transparent;
+    font-size: var(--fs-15); color: var(--ink); line-height: 1.6; padding: 14px var(--s4) var(--s4);
+    min-height: 78px;
+  }
+.p-plan-editor .note-in::placeholder{ color: var(--muted-2); }
+.p-plan-editor .note-in:focus{ outline: none; }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/onboarding-gender.css">.p-onboarding-gender .ob-step{
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    border-radius: 8px; background: var(--surface-3); color: var(--muted);
+    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 600;
+  }
+.p-onboarding-gender .ob-head-top{ display: flex; align-items: center; justify-content: space-between; }
+.p-onboarding-gender .people{ flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.p-onboarding-gender .person{
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    width: 100%; padding: 6px 0 10px; border-radius: 28px;
+    transition: transform var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+.p-onboarding-gender .person svg{ width: 168px; height: 168px; }
+.p-onboarding-gender .person b{ font-size: var(--fs-15); font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+.p-onboarding-gender .person.pick b{ color: var(--c-heart); }
+.p-onboarding-gender .person.on svg{ filter: drop-shadow(0 10px 22px rgba(11, 26, 51, .12)); }
+.p-onboarding-gender .person.on b{ color: var(--ink); }
+.p-onboarding-gender .person:active{ transform: scale(.97); }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/onboarding-height.css">.p-onboarding-height .ob-step{
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    border-radius: 8px; background: var(--surface-3); color: var(--muted);
+    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 600;
+  }
+.p-onboarding-height .ob-head-top{ display: flex; align-items: center; justify-content: space-between; }
+.p-onboarding-height .hbody{ flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.p-onboarding-height .hunit{ margin-bottom: 26px; }
+.p-onboarding-height .hunit .segmented a{ min-width: 66px; text-align: center; }
+.p-onboarding-height .hbig{ display: flex; align-items: flex-end; gap: 8px; }
+.p-onboarding-height .hbig b{ font-family: var(--font-num); font-size: 64px; font-weight: 700; line-height: .9; letter-spacing: -.04em; }
+.p-onboarding-height .hbig span{ font-family: var(--font-num); font-size: var(--fs-17); font-weight: 700; color: var(--muted); padding-bottom: 5px; }
+.p-onboarding-height .hstage{ position: relative; flex: 1; width: 100%; display: flex; justify-content: center; margin-top: 8px; }
+.p-onboarding-height .vruler{ position: relative; width: 74px; height: 100%; min-height: 300px; margin-left: auto; margin-right: 4px; }
+.p-onboarding-height .vr-ticks{
+    position: absolute; inset: 0 0 0 auto; width: 34px; right: 0;
+    background-image: repeating-linear-gradient(to bottom, var(--line-strong) 0 1.5px, transparent 1.5px 8px);
+  }
+.p-onboarding-height .vr-lab{
+    position: absolute; right: 42px; transform: translateY(-50%);
+    font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted-2);
+  }
+.p-onboarding-height .vr-lab.on{ color: var(--ink); font-weight: 700; }
+.p-onboarding-height .vr-cur{ position: absolute; left: 0; right: 0; transform: translateY(-50%); display: flex; align-items: center; justify-content: flex-end; }
+.p-onboarding-height .vr-cur::after{ content: ""; height: 2px; flex: 1; background: var(--primary); border-radius: 2px; }
+.p-onboarding-height .vr-cur i{ width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--primary); margin-right: -4px; }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/onboarding-goalweight.css">.p-onboarding-goalweight .ob-step{
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    border-radius: 8px; background: var(--surface-3); color: var(--muted);
+    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 600;
+  }
+.p-onboarding-goalweight .ob-head-top{ display: flex; align-items: center; justify-content: space-between; }
+.p-onboarding-goalweight .gbody{ flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.p-onboarding-goalweight .gbig{ display: flex; align-items: flex-end; gap: 8px; margin: 26px 0 0; }
+.p-onboarding-goalweight .gbig b{ font-family: var(--font-num); font-size: 64px; font-weight: 700; line-height: .9; letter-spacing: -.04em; }
+.p-onboarding-goalweight .gbig span{ font-family: var(--font-num); font-size: var(--fs-17); font-weight: 700; color: var(--muted); padding-bottom: 5px; }
+.p-onboarding-goalweight .hrule{ position: relative; width: 100%; height: 78px; margin-top: 18px; }
+.p-onboarding-goalweight .hr-ticks{
+    position: absolute; left: 0; right: 0; bottom: 30px; height: 22px;
+    background-image: repeating-linear-gradient(to right, var(--line-strong) 0 1.5px, transparent 1.5px 9px);
+  }
+.p-onboarding-goalweight .hr-num{
+    position: absolute; bottom: 2px; transform: translateX(-50%);
+    font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted-2);
+  }
+.p-onboarding-goalweight .hr-num.on{ color: var(--ink); font-weight: 700; }
+.p-onboarding-goalweight .hr-cur{ position: absolute; bottom: 24px; top: 0; width: 2px; background: var(--primary); border-radius: 2px; transform: translateX(-50%); }
+.p-onboarding-goalweight .hr-pill{
+    position: absolute; bottom: 52px; transform: translateX(-50%);
+    height: 24px; padding: 0 9px; border-radius: var(--r-pill);
+    background: var(--primary-soft); color: var(--primary-deep);
+    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 700;
+    display: inline-flex; align-items: center; white-space: nowrap;
+  }
+.p-onboarding-goalweight .suggest{
+    width: 100%; margin-top: 10px; padding: 14px var(--s4);
+    border-radius: var(--r-md); background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+.p-onboarding-goalweight .suggest-k{ font-size: var(--fs-12); color: var(--muted); }
+.p-onboarding-goalweight .suggest-v{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+.p-onboarding-goalweight .suggest p{ margin: 2px 0 0; font-size: var(--fs-12); line-height: 1.6; color: var(--muted); }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/pages/onboarding-activity.css">.p-onboarding-activity .opts{ display: flex; flex-direction: column; gap: 10px; }
+.p-onboarding-activity .step-foot{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-onboarding-activity .mini{ display: flex; align-items: center; gap: 6px; font-size: var(--fs-12); color: var(--muted); }
+.p-onboarding-activity .mini em{ font-family: var(--font-num); font-weight: 700; color: var(--ink-soft); font-style: normal; }</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/styles/tokens.css">/* OREA · 设计变量（从 ipa 内 assets / Lottie / nib 还原） */
+
+@font-face { font-family: "SFRounded"; src: url("/assets/fonts/SF-Compact-Rounded-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "SFRounded"; src: url("/assets/fonts/SF-Compact-Rounded-Medium.otf") format("opentype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "SFRounded"; src: url("/assets/fonts/SF-Compact-Rounded-Semibold.otf") format("opentype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "SFRounded"; src: url("/assets/fonts/SF-Compact-Rounded-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "SFRounded"; src: url("/assets/fonts/SF-Compact-Rounded-Heavy.otf") format("opentype"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "SFRounded"; src: url("/assets/fonts/SF-Compact-Rounded-Black.otf") format("opentype"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "JinBuTi"; src: url("/assets/fonts/DingTalk-JinBuTi.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+:root {
+  /* 文字与线 */
+  --ink: #0b1a33;
+  --ink-soft: #24334d;
+  --muted: #5b6577;
+  --muted-2: #687384;
+  --line: rgba(11, 26, 51, .075);
+  --line-strong: rgba(11, 26, 51, .14);
+
+  /* 底与面 */
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #fbfcfe;
+  --surface-3: #f2f4f9;
+
+  /* 主色（活动图标 / 选中态，取自 Lottie 与截图采样 #6B85F8） */
+  --primary: #6b85f8;
+  --primary-deep: #4a63d8;
+  --primary-soft: #eef1fe;
+
+  /* 数据色（从 6 个 144px 图标底采样） */
+  --c-burn: #f87050;   --c-burn-soft: #ffede7;
+  --c-run: #2fd167;    --c-run-soft: #e5fbec;
+  --c-food: #14cfc4;   --c-food-soft: #dffaf7;
+  --c-water: #54a8f8;  --c-water-soft: #e6f3fe;
+  --c-sleep: #a18cf8;  --c-sleep-soft: #efebfe;
+  --c-meal: #f8a848;   --c-meal-soft: #fef2e2;
+  --c-heart: #f4436b;
+  --c-alert: #f4533e;
+  --c-alert-deep: #c33a26;
+  --c-ok-deep: #146c36;
+
+  /* 训练强度 1–5 */
+  --i1: #70e0a0; --i2: #80b8f8; --i3: #c088f8; --i4: #f880c0; --i5: #f86060;
+
+  /* 字体 */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-num: "SFRounded", -apple-system, "SF Pro Rounded", system-ui, sans-serif;
+  --font-display: "JinBuTi", "PingFang SC", system-ui, sans-serif;
+
+  /* 字号阶梯 */
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-15: 15px;
+  --fs-17: 17px;
+  --fs-20: 20px;
+  --fs-26: 26px;
+  --fs-34: 34px;
+  --fs-44: 44px;
+
+  /* 间距 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+
+  /* 圆角 */
+  --r-xs: 8px; --r-sm: 12px; --r-md: 16px; --r-lg: 22px; --r-xl: 28px; --r-pill: 999px;
+
+  /* 阴影：一层贴地 + 一层环境 */
+  --shadow-sm: 0 1px 2px rgba(11, 26, 51, .05), 0 2px 8px -2px rgba(11, 26, 51, .06);
+  --shadow-md: 0 2px 4px rgba(11, 26, 51, .04), 0 12px 24px -12px rgba(11, 26, 51, .14);
+  --shadow-lg: 0 4px 8px rgba(11, 26, 51, .05), 0 24px 48px -24px rgba(11, 26, 51, .22);
+
+  /* 动效 */
+  --dur-fast: 120ms; --dur: 220ms; --dur-sheet: 320ms;
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  --ease-sheet: cubic-bezier(.22, .9, .12, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-sheet: 0ms; }
+}
+</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/styles/app.css">/* OREA · 全局与共用部件 */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  font-family: var(--font-ui);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html { max-width: 100%; overflow-x: hidden; }
+
+body {
+  width: 100%;
+  max-width: 390px;
+  min-height: 844px;
+  margin: 0 auto;
+  position: relative;
+  overflow-x: hidden;
+}
+
+#root { width: 100%; max-width: 390px; overflow-x: clip; }
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+img { display: block; }
+
+/* 数字统一等宽，避免跳动 */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+}
+
+/* 状态栏 */
+.statusbar {
+  height: 54px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 var(--s5) 6px;
+  font-family: var(--font-num);
+  font-size: var(--fs-15);
+  font-weight: 600;
+  color: var(--ink);
+  position: relative;
+  z-index: 30;
+}
+.statusbar .sb-right { display: flex; align-items: center; gap: 5px; }
+.statusbar svg { display: block; }
+
+/* 页面骨架：顶栏固定、内容可滚、底栏固定 */
+.screen {
+  min-height: 844px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 0 var(--s5) var(--s3);
+  background: linear-gradient(to bottom, var(--bg) 62%, rgba(245, 246, 250, 0));
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+.topbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 40px;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-26);
+  line-height: 1.15;
+  letter-spacing: .01em;
+  margin: 0;
+}
+
+.content {
+  flex: 1;
+  padding: 0 var(--s5) 124px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+/* 分段控件 */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface-3);
+  border-radius: var(--r-pill);
+}
+.segmented a {
+  padding: 16px 15px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-12);
+  line-height: 1;
+  font-weight: 500;
+  color: var(--muted);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  white-space: nowrap;
+}
+.segmented a[aria-current="true"],
+.segmented a.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(11, 26, 51, .08);
+}
+
+/* 卡片 */
+.card {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: var(--s4);
+  box-shadow: var(--shadow-sm);
+}
+.card-flat {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: var(--s4);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* 圆形浅染图标底 */
+.dot-btn {
+  width: 44px; height: 44px;
+  border-radius: var(--r-pill);
+  display: grid; place-items: center;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-soft);
+  transition: transform var(--dur-fast) var(--ease), background var(--dur) var(--ease);
+}
+.dot-btn:active { transform: scale(.93); }
+
+/* 顶栏右侧动作组（多屏共用） */
+.top-actions { display: flex; align-items: center; gap: var(--s2); }
+
+/* 主按钮 / 次按钮 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  height: 50px;
+  padding: 0 var(--s5);
+  border-radius: var(--r-md);
+  font-size: var(--fs-15);
+  font-weight: 600;
+  transition: transform var(--dur-fast) var(--ease), opacity var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.btn:active { transform: scale(.975); }
+.btn-primary { background: var(--ink); color: #fff; box-shadow: 0 8px 20px -12px rgba(11, 26, 51, .7); }
+.btn-primary:hover { background: #16294a; }
+.btn-soft { background: var(--primary-soft); color: var(--primary-deep); }
+.btn-ghost { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); }
+.btn-block { width: 100%; }
+
+/* 进度条 */
+.bar {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--primary);
+}
+
+/* 小标签 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-13);
+  font-weight: 500;
+  background: var(--surface-3);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* 列表行 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+}
+.row:first-child { border-top: 0; }
+
+/* 图标按钮的 44px 点击区 */
+.tap { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* 设置类列表行（多屏共用） */
+.links { padding: 2px var(--s4); }
+.link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 50px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-15);
+  font-weight: 500;
+}
+.links .link-row:first-child { border-top: 0; }
+.link-row > span:first-child { flex: 1 1 auto; min-width: 0; }
+.link-row svg { width: 15px; height: 15px; flex: 0 0 15px; color: var(--muted-2); }
+.link-row .lr-v { flex: 0 0 auto; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.link-row.danger { color: var(--c-alert-deep); }
+
+/* 固定底栏（多屏共用） */
+.screen-footer {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 390px;
+  padding: 12px 20px 34px;
+  background: rgba(245, 246, 250, .9);
+  backdrop-filter: blur(18px) saturate(170%);
+  border-top: .5px solid var(--line);
+  display: flex;
+  gap: var(--s2);
+  z-index: 40;
+}
+.screen-footer .btn { flex: 1; }
+.screen-footer.col { flex-direction: column; gap: 8px; }
+.screen-footer.col .btn { flex: 0 0 auto; }
+.content.has-footer { padding-bottom: 132px; }
+.content.has-footer-lg { padding-bottom: 168px; }
+
+/* AI 提示块（饮食 / 洞察共用） */.ai {
+  display: flex;
+  gap: var(--s3);
+  padding: var(--s4);
+  background: linear-gradient(135deg, #f3f5ff, #fbf7ff 70%, #f7f9ff);
+  box-shadow: inset 0 0 0 1px rgba(107, 133, 248, .14);
+  border-radius: var(--r-lg);
+}
+.ai-ic {
+  width: 30px; height: 30px; border-radius: 10px; background: #fff;
+  display: grid; place-items: center; color: var(--primary-deep); flex: 0 0 30px;
+  box-shadow: 0 2px 6px rgba(74, 99, 216, .14);
+}
+.ai-ic svg { width: 17px; height: 17px; }
+.ai-body h4 { margin: 0 0 5px; font-size: var(--fs-15); font-weight: 700; }
+.ai-body p { margin: 0; font-size: var(--fs-12); line-height: 1.65; color: var(--ink-soft); }
+
+/* 引导流程骨架（性别 / 身高 / 目标体重 / 活动量 共用） */
+.ob {
+  min-height: 844px;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 60% at 50% 0%, #eef1fe 0%, rgba(238, 241, 254, 0) 62%),
+    var(--bg);
+}
+.ob-head { padding: 0 20px; }
+.ob-bar { display: flex; gap: 4px; margin-top: 8px; }
+.ob-bar i { height: 4px; flex: 1 1 0; min-width: 0; border-radius: 2px; background: var(--line-strong); display: block; }
+.ob-bar i.on { background: var(--ink); }
+.ob-body {
+  flex: 1;
+  padding: 26px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.ob-q {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-26);
+  line-height: 1.32;
+  letter-spacing: .01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.ob-sub { margin: 0; font-size: var(--fs-12); line-height: 1.7; color: var(--muted); }
+.ob-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: var(--fs-12);
+  line-height: 1.65;
+  color: var(--muted);
+}
+.ob-note svg { width: 15px; height: 15px; flex: 0 0 15px; margin-top: 2px; color: var(--muted-2); }
+
+.ob-opt {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  padding: 15px var(--s4);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: left;
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.ob-opt:active { transform: scale(.985); }
+.ob-opt.on { box-shadow: inset 0 0 0 2px var(--ink); }
+.ob-opt-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ob-opt-body b { font-size: var(--fs-15); font-weight: 600; letter-spacing: -.01em; }
+.ob-opt-body span { font-size: var(--fs-12); line-height: 1.55; color: var(--muted); }
+.ob-check {
+  width: 22px; height: 22px; border-radius: var(--r-pill); flex: 0 0 22px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  display: grid; place-items: center; color: #fff;
+}
+.ob-check svg { width: 13px; height: 13px; opacity: 0; }
+.ob-opt.on .ob-check { background: var(--ink); box-shadow: none; }
+.ob-opt.on .ob-check svg { opacity: 1; }
+
+.ob-foot { padding: 8px 20px 34px; display: flex; flex-direction: column; gap: 10px; }
+.ob-foot .btn { width: 100%; height: 52px; }
+.ob-skip { text-align: center; font-size: var(--fs-12); color: var(--muted); padding: 4px 0; }
+
+/* 滚动区隐藏滚动条 */
+.content::-webkit-scrollbar { width: 0; }
+
+/* 深色浅染类名（数据色） */
+.t-burn { color: var(--c-burn); }
+.t-run { color: var(--c-run); }
+.t-food { color: var(--c-food); }
+.t-water { color: var(--c-water); }
+.t-sleep { color: var(--c-sleep); }
+.t-muted { color: var(--muted); }
+</style><style type="text/css" data-vite-dev-id="C:/Users/Answers/Desktop/Orea/design/orea-fitness-app/src/styles/components.css">/* ===== statusbar.html ===== */
+.statusbar .sb-time { font-size: var(--fs-15); font-weight: 700; letter-spacing: .01em; }
+
+/* ===== tabbar.html ===== */
+.tabbar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: 390px;
+    height: 106px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 10px 14px 42px;
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-top: .5px solid var(--line);
+    z-index: 40;
+  }
+  .tabbar .tb-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding-top: 4px;
+    color: var(--muted-2);
+    font-size: var(--fs-12);
+    font-weight: 500;
+    transition: color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+  .tabbar .tb-item:active { transform: scale(.94); }
+  .tabbar .tb-add {
+    width: 52px;
+    flex: 0 0 52px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-3);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: transform var(--dur-fast) var(--ease), background var(--dur) var(--ease);
+  }
+  .tabbar .tb-add:active { transform: scale(.92); background: var(--surface-4, #e9edf0); }
+  .tabbar.is-home .tb-home,
+  .tabbar.is-nutrition .tb-nutrition,
+  .tabbar.is-workout .tb-workout,
+  .tabbar.is-me .tb-me { color: var(--ink); font-weight: 600; }
+  .tabbar.is-home .tb-home svg,
+  .tabbar.is-nutrition .tb-nutrition svg,
+  .tabbar.is-workout .tb-workout svg,
+  .tabbar.is-me .tb-me svg { stroke-width: 2.1; }
+
+/* ===== section-head.html ===== */
+.sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    margin-top: var(--s2);
+  }
+  .sec-head .sec-title {
+    margin: 0;
+    font-size: var(--fs-17);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }  .sec-head .sec-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: var(--fs-12);
+    font-weight: 500;
+    color: var(--muted);
+    min-height: 44px;
+    padding-left: var(--s3);
+  }
+  .sec-head .sec-more svg { stroke-width: 2.2; opacity: .7; }
+</style></head>
+  <body>
+    <div id="root"><div class="screen p-home"><div class="statusbar" role="presentation"><span class="num sb-time">9:41</span><span class="sb-right" aria-hidden="true"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"></rect><rect x="4.5" y="5" width="3" height="6" rx="1"></rect><rect x="9" y="2.5" width="3" height="8.5" rx="1"></rect><rect x="13.5" y="0" width="3" height="11" rx="1"></rect></svg><svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.2a9 9 0 0 1 12 0"></path><path d="M4.6 6.7a5.6 5.6 0 0 1 6.8 0"></path><circle cx="8" cy="9.4" r=".9" fill="currentColor" stroke="none"></circle></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20.5" height="10.8" rx="3.2" stroke="currentColor" stroke-opacity=".38"></rect><rect x="2.2" y="2.2" width="15.6" height="7.6" rx="2" fill="currentColor"></rect><path d="M22.8 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" fill-opacity=".5"></path></svg></span></div><div class="topbar"><div class="topbar-row"><div class="greet"><span class="date">9 月 18 日 周五</span><h1 class="page-title">今天</h1></div><div class="top-actions"><a class="dot-btn" aria-label="数据趋势" href="/insights"><svg width="18" height="18" aria-hidden="true"><use href="/icons.svg#trend"></use></svg></a><a class="avatar" aria-label="我的" href="/me">YS</a></div></div><div class="segmented" role="tablist" aria-label="周期"><a aria-current="true" href="/">按天</a><a href="/insights">按周</a><a href="/insights">按月</a></div></div><main class="content"><div class="wk" aria-label="本周"><a class="wk-d" href="/nutrition"><b>一</b><span>14</span></a><a class="wk-d" href="/nutrition"><b>二</b><span>15</span></a><a class="wk-d" href="/nutrition"><b>三</b><span>16</span></a><a class="wk-d" href="/nutrition"><b>四</b><span>17</span></a><a class="wk-d today" aria-current="date" href="/nutrition"><b>五</b><span>18</span></a><a class="wk-d" href="/nutrition"><b>六</b><span>19</span></a><a class="wk-d" href="/nutrition"><b>日</b><span>20</span></a></div><section class="card hero"><div class="hero-top"><div class="ring-wrap"><svg viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="ringgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8fa5ff"></stop><stop offset="60%" stop-color="#6b85f8"></stop><stop offset="100%" stop-color="#4a63d8"></stop></linearGradient></defs><circle class="ring-track" cx="80" cy="80" r="66"></circle><circle class="ring-val" cx="80" cy="80" r="66" stroke-dasharray="414.7" stroke-dashoffset="57.4"></circle></svg><div class="ring-center"><span class="lbl">还可以吃</span><span class="val num">270</span><span class="unit">kcal</span></div></div><div class="hero-stats"><div class="hs"><span class="hs-lbl">摄入热量</span><span class="hs-line"><span class="hs-val num">1,680</span><span class="hs-unit">kcal</span></span><div class="bar"><i style="width: 86%;"></i></div></div><div class="hs"><span class="hs-lbl">热量消耗</span><span class="hs-line"><span class="hs-val num">720</span><span class="hs-unit">kcal</span></span><div class="bar"><i class="burn" style="width: 52%;"></i></div></div></div></div><div class="hero-foot"><span>热量摄入（上限 <b>1,950</b> kcal）</span><span>今日目标 <b>1,380</b> kcal</span></div></section><section class="card macros" aria-label="每日营养预算"><div class="m"><span class="m-name">碳水</span><div class="m-top"><span class="m-val num">186</span><span class="m-max">/ 220 g</span></div><div class="bar"><i class="carb" style="width: 85%;"></i></div></div><div class="m"><span class="m-name">蛋白质</span><div class="m-top"><span class="m-val num">108</span><span class="m-max">/ 120 g</span></div><div class="bar"><i class="pro" style="width: 90%;"></i></div></div><div class="m"><span class="m-name">脂肪</span><div class="m-top"><span class="m-val num">56</span><span class="m-max">/ 60 g</span></div><div class="bar"><i class="fat" style="width: 93%;"></i></div></div></section><div class="sec-head"><h2 class="sec-title">今日训练</h2><a class="sec-more" href="/workout.html">查看计划<svg width="14" height="14" aria-hidden="true"><use href="/icons.svg#chev"></use></svg></a></div><section class="card train"><div class="train-main"><img class="train-img" src="/assets/ex-barbell.png" alt="杠铃"><div class="train-body"><h3>背部训练日</h3><span class="train-meta">4 个动作 · 16 组 · 约 65 分钟</span><span class="train-next">下个训练日：明天 · 第三天：练胸日</span></div></div><a class="btn btn-primary btn-block" href="/workout"><svg width="17" height="17" aria-hidden="true"><use href="/icons.svg#play"></use></svg>开始训练</a></section><div class="sec-head"><h2 class="sec-title">今日进度</h2><a class="sec-more" href="/insights.html">全部数据<svg width="14" height="14" aria-hidden="true"><use href="/icons.svg#chev"></use></svg></a></div><section class="metrics"><a class="metric" href="/insights"><div class="metric-head"><span class="metric-ic ic-run"><svg aria-hidden="true"><use href="/icons.svg#steps"></use></svg></span><span class="metric-name">步数</span></div><div class="metric-val"><b>6,842</b><span>/ 8,000 步</span></div><div class="bar"><i class="run" style="width: 86%;"></i></div></a><a class="metric" href="/insights"><div class="metric-head"><span class="metric-ic ic-water"><svg aria-hidden="true"><use href="/icons.svg#water"></use></svg></span><span class="metric-name">饮水</span></div><div class="metric-val"><b>1.4</b><span>/ 2.0 L</span></div><div class="bar"><i class="water" style="width: 70%;"></i></div></a><a class="metric" href="/insights"><div class="metric-head"><span class="metric-ic ic-sleep"><svg aria-hidden="true"><use href="/icons.svg#sleep"></use></svg></span><span class="metric-name">睡眠</span></div><div class="metric-val"><b>7<small style="font-size: var(--fs-12);">h</small>12<small style="font-size: var(--fs-12);">m</small></b><span>/ 8 小时</span></div><div class="bar"><i class="sleep" style="width: 90%;"></i></div></a><a class="metric" href="/insights"><div class="metric-head"><span class="metric-ic ic-weight"><svg aria-hidden="true"><use href="/icons.svg#weight"></use></svg></span><span class="metric-name">体重</span></div><div class="metric-val"><b>68.4</b><span>/ 目标 65.0 kg</span></div><div class="bar"><i class="weight" style="width: 64%;"></i></div></a></section><div class="sec-head"><h2 class="sec-title">运动记录</h2><a class="sec-more" href="/workout.html">全部<svg width="14" height="14" aria-hidden="true"><use href="/icons.svg#chev"></use></svg></a></div><section class="card acts"><div class="act"><span class="act-ic walk"><svg aria-hidden="true"><use href="/icons.svg#steps"></use></svg></span><div class="act-body"><span class="act-name">室外步行</span><span class="act-meta">周四<i></i>24 分钟<i></i>2.73 km</span></div><div class="act-kcal">136<span>kcal</span></div></div><div class="act"><span class="act-ic strength"><svg aria-hidden="true"><use href="/icons.svg#dumbbell"></use></svg></span><div class="act-body"><span class="act-name">传统力量训练</span><span class="act-meta">周三<i></i>52 分钟<i></i>3,240 kg 总容量</span></div><div class="act-kcal">486<span>kcal</span></div></div></section></main><nav class="tabbar is-home" aria-label="主导航"><a class="tb-item tb-home" href="/"><svg width="23" height="23" aria-hidden="true"><use href="/icons.svg#home"></use></svg><span>首页</span></a><a class="tb-item tb-nutrition" href="/nutrition"><svg width="23" height="23" aria-hidden="true"><use href="/icons.svg#meal"></use></svg><span>饮食</span></a><a class="tb-item tb-workout" href="/workout"><svg width="23" height="23" aria-hidden="true"><use href="/icons.svg#figure"></use></svg><span>运动</span></a><a class="tb-item tb-me" href="/me"><svg width="23" height="23" aria-hidden="true"><use href="/icons.svg#gear"></use></svg><span>设置</span></a><a class="tb-add" aria-label="记录" href="/scan"><svg width="20" height="20" aria-hidden="true"><use href="/icons.svg#plus"></use></svg></a></nav></div></div>
+    <script type="module" src="/src/main.tsx?t=1796307317980"></script>
+  
+
+</body></html>

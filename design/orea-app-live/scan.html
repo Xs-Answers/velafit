@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="app">
+<title>拍照识别 · Orea</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.p-scan .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-scan .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-scan .shot{ position: relative; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-md); }
+.p-scan .shot img{ width: 100%; height: 232px; object-fit: cover; }
+.p-scan .shot::after{ content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(11,26,51,.08); pointer-events: none; }
+.p-scan .shot-badge{
+    position: absolute; left: 12px; top: 12px;
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 28px; padding: 0 11px; border-radius: var(--r-pill);
+    background: rgba(11, 26, 51, .62); backdrop-filter: blur(8px);
+    color: #fff; font-size: var(--fs-12); font-weight: 600;
+  }
+.p-scan .shot-badge svg{ width: 14px; height: 14px; }
+.p-scan .shot-tag{
+    position: absolute; right: 12px; bottom: 12px;
+    height: 28px; padding: 0 11px; border-radius: var(--r-pill);
+    display: inline-flex; align-items: center;
+    background: rgba(255,255,255,.92); color: var(--ink);
+    font-size: var(--fs-12); font-weight: 600;
+  }
+.p-scan .chips{ display: flex; gap: 8px; overflow: hidden; }
+.p-scan .chips img{ height: 44px; width: auto; flex: 0 0 auto; }
+.p-scan .macros{ display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+.p-scan .macros img{ width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.p-scan .detail{ padding: 2px var(--s4); }
+.p-scan .dr{ display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: 13px 0; border-top: 1px solid var(--line); }
+.p-scan .dr:first-child{ border-top: 0; }
+.p-scan .dr-k{ font-size: var(--fs-15); color: var(--ink-soft); }
+.p-scan .dr-v{ display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-15); font-weight: 600; }
+.p-scan .dr-v svg{ width: 15px; height: 15px; color: var(--muted-2); }
+.p-scan .note{
+    width: 100%; border: 0; resize: none; font-family: inherit;
+    font-size: var(--fs-15); color: var(--ink); line-height: 1.6;
+    background: transparent; padding: 14px var(--s4); min-height: 76px;
+    border-top: 1px solid var(--line);
+  }
+.p-scan .note::placeholder{ color: var(--muted-2); }
+.p-scan .note:focus{ outline: none; }
+.p-scan .hint{ display: flex; align-items: flex-start; gap: 7px; font-size: var(--fs-12); color: var(--muted); line-height: 1.6; }
+.p-scan .hint svg{ width: 15px; height: 15px; flex: 0 0 15px; margin-top: 1px; }
+</style>
+</head>
+<body>
+<div class="screen p-scan"><div class="statusbar" role="presentation"><span class="num sb-time">9:41</span><span class="sb-right" aria-hidden="true"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"></rect><rect x="4.5" y="5" width="3" height="6" rx="1"></rect><rect x="9" y="2.5" width="3" height="8.5" rx="1"></rect><rect x="13.5" y="0" width="3" height="11" rx="1"></rect></svg><svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.2a9 9 0 0 1 12 0"></path><path d="M4.6 6.7a5.6 5.6 0 0 1 6.8 0"></path><circle cx="8" cy="9.4" r=".9" fill="currentColor" stroke="none"></circle></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20.5" height="10.8" rx="3.2" stroke="currentColor" stroke-opacity=".38"></rect><rect x="2.2" y="2.2" width="15.6" height="7.6" rx="2" fill="currentColor"></rect><path d="M22.8 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" fill-opacity=".5"></path></svg></span></div><div class="topbar"><div class="nav"><a class="dot-btn" aria-label="返回" data-back="" href="nutrition.html"><svg width="19" height="19" aria-hidden="true"><use href="icons.svg#back"></use></svg></a><span class="nav-title">识别结果</span><a class="dot-btn" aria-label="关闭" href="nutrition.html"><svg width="18" height="18" aria-hidden="true"><use href="icons.svg#close"></use></svg></a></div></div><main class="content has-footer"><div class="shot"><img src="assets/food-hero.png" alt="鸡胸肉谷物沙拉"><span class="shot-badge"><svg aria-hidden="true"><use href="icons.svg#spark"></use></svg>AI 识别 · 4 种食材</span><span class="shot-tag">午餐 · 12:15</span></div><div class="chips" aria-label="识别到的食材"><img src="assets/chip-chicken.png" alt="鸡胸肉"><img src="assets/chip-broccoli.png" alt="西兰花"><img src="assets/chip-tomato.png" alt="西红柿"></div><section class="card" style="padding: var(--s3) var(--s2);"><div class="macros"><img src="assets/kcal-circle.png" alt="341 卡路里"><img src="assets/macro-carb.png" alt="22 克碳水"><img src="assets/macro-protein.png" alt="46.5 克蛋白质"><img src="assets/macro-fat.png" alt="8.5 克脂肪"></div></section><section class="card detail"><div class="dr"><span class="dr-k">食物名称</span><span class="dr-v">鸡胸肉谷物沙拉<svg aria-hidden="true"><use href="icons.svg#chev"></use></svg></span></div><div class="dr"><span class="dr-k">食用份量</span><span class="dr-v">1 份 · 320 g<svg aria-hidden="true"><use href="icons.svg#chev"></use></svg></span></div><div class="dr"><span class="dr-k">餐别</span><span class="dr-v">午餐<svg aria-hidden="true"><use href="icons.svg#chev"></use></svg></span></div><textarea class="note" placeholder="可以在这里写下关于这顿饭你想说的…"></textarea></section><p class="hint"><svg aria-hidden="true"><use href="icons.svg#info"></use></svg>如果对识别结果不满意，可以在此处手动调整 AI 识别的内容，也可在其他区域编辑食用份量等信息，获取更精准的识别结果。</p></main><div class="screen-footer"><a class="btn btn-ghost" data-back="" href="scan.html"><svg width="17" height="17" aria-hidden="true"><use href="icons.svg#camera"></use></svg>重新拍摄</a><a class="btn btn-primary" href="nutrition.html">保存到午餐</a></div></div>
+</body>
+</html>

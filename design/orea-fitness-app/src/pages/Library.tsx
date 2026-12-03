@@ -69,6 +69,7 @@ export default function Library() {
               outline: 'none',
               flex: 1,
               minWidth: 0,
+              minHeight: 44,
               font: 'inherit',
               color: 'var(--ink)'
             }}
