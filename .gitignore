@@ -1,4 +1,4 @@
-﻿# ── 依赖与构建产物 ──
+# ── 依赖与构建产物 ──
 node_modules/
 .pnpm-store/
 android-app/node_modules/
@@ -36,3 +36,7 @@ android-app/apps/api/data/raw/_probe.cjs
 .env
 .env.local
 .env.*.local
+
+# 归档目录里的字体（Apple / 钉钉，版权归原作者）
+design/_archive/**/assets/fonts/
+design/*/assets/fonts/

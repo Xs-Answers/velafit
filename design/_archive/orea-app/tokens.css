@@ -1,0 +1,82 @@
+/* OREA · 设计变量（从 ipa 内 assets / Lottie / nib 还原） */
+
+@font-face { font-family: "SFRounded"; src: url("assets/fonts/SF-Compact-Rounded-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "SFRounded"; src: url("assets/fonts/SF-Compact-Rounded-Medium.otf") format("opentype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "SFRounded"; src: url("assets/fonts/SF-Compact-Rounded-Semibold.otf") format("opentype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "SFRounded"; src: url("assets/fonts/SF-Compact-Rounded-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "SFRounded"; src: url("assets/fonts/SF-Compact-Rounded-Heavy.otf") format("opentype"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "SFRounded"; src: url("assets/fonts/SF-Compact-Rounded-Black.otf") format("opentype"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "JinBuTi"; src: url("assets/fonts/DingTalk-JinBuTi.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+:root {
+  /* 文字与线 */
+  --ink: #0b1a33;
+  --ink-soft: #24334d;
+  --muted: #5b6577;
+  --muted-2: #687384;
+  --line: rgba(11, 26, 51, .075);
+  --line-strong: rgba(11, 26, 51, .14);
+
+  /* 底与面 */
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #fbfcfe;
+  --surface-3: #f2f4f9;
+
+  /* 主色（活动图标 / 选中态，取自 Lottie 与截图采样 #6B85F8） */
+  --primary: #6b85f8;
+  --primary-deep: #4a63d8;
+  --primary-soft: #eef1fe;
+
+  /* 数据色（从 6 个 144px 图标底采样） */
+  --c-burn: #f87050;   --c-burn-soft: #ffede7;
+  --c-run: #2fd167;    --c-run-soft: #e5fbec;
+  --c-food: #14cfc4;   --c-food-soft: #dffaf7;
+  --c-water: #54a8f8;  --c-water-soft: #e6f3fe;
+  --c-sleep: #a18cf8;  --c-sleep-soft: #efebfe;
+  --c-meal: #f8a848;   --c-meal-soft: #fef2e2;
+  --c-heart: #f4436b;
+  --c-alert: #f4533e;
+  --c-alert-deep: #c33a26;
+  --c-ok-deep: #146c36;
+
+  /* 训练强度 1–5 */
+  --i1: #70e0a0; --i2: #80b8f8; --i3: #c088f8; --i4: #f880c0; --i5: #f86060;
+
+  /* 字体 */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-num: "SFRounded", -apple-system, "SF Pro Rounded", system-ui, sans-serif;
+  --font-display: "JinBuTi", "PingFang SC", system-ui, sans-serif;
+
+  /* 字号阶梯 */
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-15: 15px;
+  --fs-17: 17px;
+  --fs-20: 20px;
+  --fs-26: 26px;
+  --fs-34: 34px;
+  --fs-44: 44px;
+
+  /* 间距 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+
+  /* 圆角 */
+  --r-xs: 8px; --r-sm: 12px; --r-md: 16px; --r-lg: 22px; --r-xl: 28px; --r-pill: 999px;
+
+  /* 阴影：一层贴地 + 一层环境 */
+  --shadow-sm: 0 1px 2px rgba(11, 26, 51, .05), 0 2px 8px -2px rgba(11, 26, 51, .06);
+  --shadow-md: 0 2px 4px rgba(11, 26, 51, .04), 0 12px 24px -12px rgba(11, 26, 51, .14);
+  --shadow-lg: 0 4px 8px rgba(11, 26, 51, .05), 0 24px 48px -24px rgba(11, 26, 51, .22);
+
+  /* 动效 */
+  --dur-fast: 120ms; --dur: 220ms; --dur-sheet: 320ms;
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  --ease-sheet: cubic-bezier(.22, .9, .12, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-sheet: 0ms; }
+}

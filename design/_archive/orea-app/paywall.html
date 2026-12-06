@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="app">
+<title>高级版 · Orea</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 4px var(--s5) 0; }
+  .brand { display: flex; flex-direction: column; gap: var(--s3); }
+  .brand img { width: 56px; height: 56px; }
+  .brand h1 { margin: 0; font-family: var(--font-display); font-size: var(--fs-26); line-height: 1.25; letter-spacing: .01em; }
+  .brand p { margin: 0; font-size: var(--fs-12); line-height: 1.65; color: var(--muted); }
+
+  .perks { padding: 2px var(--s4); display: flex; flex-direction: column; }
+  .perk { display: flex; align-items: center; gap: var(--s3); padding: 11px 0; border-top: 1px solid var(--line); }
+  .perk:first-child { border-top: 0; }
+  .perk-ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: 0 0 34px; }
+  .perk-ic svg { width: 18px; height: 18px; }
+  .perk-body { display: flex; flex-direction: column; gap: 2px; }
+  .perk-body b { font-size: var(--fs-15); font-weight: 600; letter-spacing: -.01em; }
+  .perk-body span { font-size: var(--fs-12); color: var(--muted); }
+  .p1 { background: var(--c-food-soft); color: #0d9d94; }
+  .p2 { background: var(--c-water-soft); color: #2a87e0; }
+  .p3 { background: var(--primary-soft); color: var(--primary-deep); }
+  .p4 { background: var(--c-sleep-soft); color: #7a63e8; }
+  .p5 { background: var(--c-run-soft); color: #1ea952; }
+  .p6 { background: var(--c-meal-soft); color: #b9722a; }
+  .p7 { background: var(--c-burn-soft); color: #e0552f; }
+
+  .plans { display: flex; flex-direction: column; gap: var(--s2); }
+  .plan-opt {
+    position: relative; display: flex; align-items: center; gap: var(--s3);
+    padding: 15px var(--s4); border-radius: var(--r-md); background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  }
+  .plan-opt.on { box-shadow: inset 0 0 0 2px var(--ink); }
+  .radio { width: 20px; height: 20px; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1.5px var(--line-strong); flex: 0 0 20px; display: grid; place-items: center; }
+  .plan-opt.on .radio { background: var(--ink); box-shadow: none; }
+  .plan-opt.on .radio::after { content: ""; width: 7px; height: 7px; border-radius: var(--r-pill); background: #fff; }
+  .po-body { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .po-title { display: flex; align-items: center; gap: 6px; font-size: var(--fs-15); font-weight: 700; }
+  .po-title em { font-style: normal; font-size: var(--fs-12); font-weight: 600; color: #fff; background: #b8431f; padding: 2px 7px; border-radius: var(--r-pill); }
+  .po-sub { font-size: var(--fs-12); color: var(--muted); }
+  .po-price { text-align: right; display: flex; flex-direction: column; gap: 2px; }
+  .po-price b { font-family: var(--font-num); font-size: var(--fs-17); font-weight: 700; line-height: 1.1; }
+  .po-price span { font-size: var(--fs-12); color: var(--muted-2); font-family: var(--font-num); }
+
+  .fine { font-size: var(--fs-12); color: var(--muted); line-height: 1.65; text-align: center; }
+  .legal { display: flex; align-items: center; justify-content: center; gap: var(--s2); font-size: var(--fs-12); color: var(--muted); }
+  .legal a { padding: 14px 8px; }
+  .legal i { width: 1px; height: 10px; background: var(--line-strong); display: block; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <c-statusbar></c-statusbar>
+
+  <div class="topbar" style="padding-bottom:0">
+    <div class="topbar-row" style="justify-content:flex-end">
+      <a class="dot-btn" href="home.html" aria-label="关闭">
+        <svg width="18" height="18" aria-hidden="true"><use href="icons.svg#close"></use></svg>
+      </a>
+    </div>
+  </div>
+
+  <main class="content has-footer-lg">
+    <div class="sheet-head">
+      <div class="brand">
+        <img src="assets/logo.png" alt="Orea">
+        <h1>解锁 Orea 高级版<br>获得完整体验</h1>
+        <p>无限次 AI 拍照识别、完整动作指导、历史趋势与数据洞察，为你准备的全部高级功能。</p>
+      </div>
+    </div>
+
+    <section class="card perks">
+      <div class="perk">
+        <span class="perk-ic p1"><svg aria-hidden="true"><use href="icons.svg#camera"></use></svg></span>
+        <div class="perk-body"><b>无限次 AI 识别</b><span>拍照或文字记录，自动识别热量与营养</span></div>
+      </div>
+      <div class="perk">
+        <span class="perk-ic p2"><svg aria-hidden="true"><use href="icons.svg#trend"></use></svg></span>
+        <div class="perk-body"><b>历史数据与趋势分析</b><span>解锁全部历史记录与长期变化洞察</span></div>
+      </div>
+      <div class="perk">
+        <span class="perk-ic p3"><svg aria-hidden="true"><use href="icons.svg#video"></use></svg></span>
+        <div class="perk-body"><b>动作指导视频</b><span>高清演示、分步教学与注意事项</span></div>
+      </div>
+      <div class="perk">
+        <span class="perk-ic p4"><svg aria-hidden="true"><use href="icons.svg#heart"></use></svg></span>
+        <div class="perk-body"><b>身体健康状态追踪</b><span>心率、睡眠、步数、饮水与体重</span></div>
+      </div>
+      <div class="perk">
+        <span class="perk-ic p5"><svg aria-hidden="true"><use href="icons.svg#dumbbell"></use></svg></span>
+        <div class="perk-body"><b>不限数量的训练计划</b><span>免费用户仅可保存 1 个计划</span></div>
+      </div>
+      <div class="perk">
+        <span class="perk-ic p6"><svg aria-hidden="true"><use href="icons.svg#calendar"></use></svg></span>
+        <div class="perk-body"><b>饮食日历与计划</b><span>提前安排体重管理期的每一餐</span></div>
+      </div>
+      <div class="perk">
+        <span class="perk-ic p7"><svg aria-hidden="true"><use href="icons.svg#star"></use></svg></span>
+        <div class="perk-body"><b>勋章与激励体系</b><span>完成目标获得徽章，记录长期坚持</span></div>
+      </div>
+    </section>
+
+    <div class="plans">
+      <div class="plan-opt on">
+        <span class="radio" aria-hidden="true"></span>
+        <div class="po-body">
+          <span class="po-title">年费会员 <em>更多人选择</em></span>
+          <span class="po-sub">免费试用 3 天，之后每年自动续费</span>
+        </div>
+        <div class="po-price"><b>¥198</b><span>¥16.5 / 月</span></div>
+      </div>
+      <div class="plan-opt">
+        <span class="radio" aria-hidden="true"></span>
+        <div class="po-body">
+          <span class="po-title">永久会员</span>
+          <span class="po-sub">一次付费，购买后可永久使用全部高级功能</span>
+        </div>
+        <div class="po-price"><b>¥328</b><span>一次付费</span></div>
+      </div>
+    </div>
+
+    <p class="fine">购买确认后，付款将从你的 Apple ID 账户中扣除，你可以随时在 App Store 账户设置中管理或关闭自动续费。如不打算续订，请在当前计费周期结束 24 小时前手动关闭。</p>
+
+    <div class="legal">
+      <a href="paywall.html">恢复购买</a><i></i>
+      <a href="paywall.html">用户协议</a><i></i>
+      <a href="paywall.html">隐私政策</a>
+    </div>
+  </main>
+
+  <div class="screen-footer col">
+    <a class="btn btn-primary btn-block" href="home.html">开启 3 天免费试用</a>
+    <span class="fine" style="font-size:var(--fs-12)">免费试用 3 天，试用结束后开始按年订阅，可随时取消</span>
+  </div>
+</div>
+</body>
+</html>

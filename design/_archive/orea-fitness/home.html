@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="app">
+<title>健身 · Orea</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .week { display: flex; flex-direction: column; gap: 8px; }
+  .week-top { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+  .week-range { font-size: var(--fs-15); font-weight: 600; letter-spacing: -.01em; }
+  .wk-nav {
+    width: 34px; height: 34px; border-radius: var(--r-pill);
+    display: grid; place-items: center; color: var(--ink-soft);
+    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .week-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .wd { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .wd-label { font-size: var(--fs-11); color: var(--muted-2); }
+  .wd-cell {
+    width: 100%; height: 52px; border-radius: var(--r-sm);
+    display: grid; place-items: center;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-family: var(--font-num); font-variant-numeric: tabular-nums;
+    font-size: var(--fs-17); font-weight: 600; color: var(--ink-soft);
+  }
+  .wd.is-future .wd-cell { color: var(--muted-3); }
+  .wd.is-today .wd-cell {
+    color: var(--primary-deep);
+    box-shadow: inset 0 0 0 1.5px rgba(107, 133, 248, .55);
+    background: var(--primary-soft);
+  }
+  .wd-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--c-run); }
+
+  /* 今日计划卡：点阵底 */
+  .plan {
+    position: relative;
+    padding: 18px 16px 16px;
+    text-align: center;
+    border-radius: var(--r-lg);
+    background-color: var(--surface);
+    background-image: radial-gradient(rgba(35, 35, 35, .13) 1px, transparent 1.1px);
+    background-size: 13px 13px;
+    background-position: 6px 6px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+  }
+  .plan::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(252, 253, 253, .55), rgba(252, 253, 253, .96) 62%);
+    pointer-events: none;
+  }
+  .plan > * { position: relative; }
+  .plan-x {
+    position: absolute; top: 10px; right: 10px;
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--surface-3); color: var(--muted-2);
+  }
+  .plan-thumbs { display: flex; justify-content: center; gap: 7px; margin-bottom: 10px; }
+  .plan-thumbs .ex-thumb { width: 54px; height: 54px; border-radius: 14px; }
+  .plan h2 { font-size: var(--fs-17); font-weight: 700; letter-spacing: -.01em; }
+  .plan p { margin: 6px 0 14px; font-size: var(--fs-12); line-height: 1.6; color: var(--muted); }
+  .plan .btn { height: 48px; width: 100%; }
+
+  /* 能量卡 */
+  .energy-head { display: flex; align-items: center; gap: 8px; font-size: var(--fs-13); font-weight: 600; color: var(--ink-soft); }
+  .energy-head .ic { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: var(--c-burn-soft); color: var(--c-burn); }
+  .energy-big { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; }
+  .energy-big b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--fs-34); font-weight: 800; letter-spacing: -.03em; }
+  .energy-big span { font-size: var(--fs-13); color: var(--muted); font-weight: 500; }
+  .energy-sub { margin-top: 4px; font-size: var(--fs-12); color: var(--muted); }
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 46px; margin-top: 14px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar-col i {
+    width: 100%; border-radius: 4px;
+    background: var(--surface-4);
+    display: block;
+  }
+  .bar-col.on i { background: linear-gradient(to top, #ffb4a6, var(--c-burn)); }
+  .bar-col.today i { background: linear-gradient(to top, #f2543d, #d63a22); }
+  .bar-col small { font-size: 9px; color: var(--muted-3); }
+  .bar-col.is-empty i { background: repeating-linear-gradient(to top, var(--line-faint) 0 3px, transparent 3px 7px); }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { padding: 14px 16px 16px; }
+  .stat .lb { display: flex; align-items: center; gap: 7px; font-size: var(--fs-12); color: var(--ink-soft); font-weight: 500; }
+  .stat .ic { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; }
+  .stat b { display: block; margin-top: 8px; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--fs-24); font-weight: 700; letter-spacing: -.03em; }
+  .stat b em { font-style: normal; font-size: var(--fs-12); font-weight: 500; color: var(--muted); margin-left: 2px; }
+
+  /* 训练分布 */
+  .split { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  .split-row { display: grid; grid-template-columns: 46px 1fr 34px; align-items: center; gap: 10px; }
+  .split-row .nm { font-size: var(--fs-13); font-weight: 500; color: var(--ink-soft); }
+  .split-row .pc { font-size: var(--fs-12); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .split-row .track { height: 6px; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <c-statusbar></c-statusbar>
+
+  <div class="page-head">
+    <div class="ph-left">
+      <span class="page-kicker">运动</span>
+      <h1 class="page-title">健身
+        <svg class="swash" viewBox="0 0 12 16" fill="none" aria-hidden="true"><path d="M2 13.4C4.2 9.2 7 5.2 10 2.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </h1>
+    </div>
+    <a class="icon-btn" href="library.html" aria-label="添加运动记录">
+      <svg width="20" height="20" aria-hidden="true"><use href="icons.svg#plus"></use></svg>
+    </a>
+  </div>
+
+  <div class="content">
+    <div class="segmented">
+      <span class="is-active">按周查看</span>
+      <span>按月查看</span>
+    </div>
+
+    <div class="week">
+      <div class="week-top">
+        <a class="wk-nav" href="#" aria-label="上一周"><svg width="16" height="16" aria-hidden="true"><use href="icons.svg#chevron-left"></use></svg></a>
+        <span class="week-range">11月30日 - 12月6日</span>
+        <a class="wk-nav" href="#" aria-label="下一周"><svg width="16" height="16" aria-hidden="true"><use href="icons.svg#chevron-right"></use></svg></a>
+      </div>
+      <div class="week-days">
+        <div class="wd"><span class="wd-label">周一</span><span class="wd-cell">30</span></div>
+        <div class="wd"><span class="wd-label">周二</span><span class="wd-cell">01</span></div>
+        <div class="wd"><span class="wd-label">周三</span><span class="wd-cell">02</span></div>
+        <div class="wd is-today"><span class="wd-label">周四</span><span class="wd-cell">03</span></div>
+        <div class="wd is-future"><span class="wd-label">周五</span><span class="wd-cell">04</span></div>
+        <div class="wd is-future"><span class="wd-label">周六</span><span class="wd-cell">05</span></div>
+        <div class="wd is-future"><span class="wd-label">周日</span><span class="wd-cell">06</span></div>
+      </div>
+    </div>
+
+    <section class="plan">
+      <button class="plan-x" aria-label="收起"><svg width="12" height="12" aria-hidden="true"><use href="icons.svg#close"></use></svg></button>
+      <div class="plan-thumbs">
+        <span class="ex-thumb"><img src="assets/ex/bench.png" alt="史密斯机窄距卧推"></span>
+        <span class="ex-thumb"><img src="assets/ex/pulldown.png" alt="挂片式高位下拉"></span>
+        <span class="ex-thumb"><img src="assets/ex/shoulder.png" alt="肩推"></span>
+        <span class="ex-thumb"><img src="assets/ex/row.png" alt="史密斯划船"></span>
+        <span class="ex-thumb"><img src="assets/ex/lateral.png" alt="侧平举"></span>
+      </div>
+      <h2>今日计划 · 胸 + 背</h2>
+      <p>5 个动作 · 预计 48 分钟 · 上次容量 3,280 kg<br>练完直接记，重量和次数都帮你记住</p>
+      <a class="btn btn-primary" href="session.html">
+        <svg width="17" height="17" aria-hidden="true"><use href="icons.svg#dumbbell"></use></svg>
+        开始训练
+      </a>
+    </section>
+
+    <section class="card card-pad">
+      <div class="energy-head">
+        <span class="ic"><svg width="14" height="14" aria-hidden="true"><use href="icons.svg#fire"></use></svg></span>
+        训练消耗热量
+      </div>
+      <div class="energy-big"><b class="num">428</b><span>kcal</span></div>
+      <div class="energy-sub">日均消耗：227 kcal · 本周 1,588 kcal</div>
+      <div class="bars">
+        <div class="bar-col on"><i style="height:74%"></i><small>一</small></div>
+        <div class="bar-col is-empty"><i style="height:8%"></i><small>二</small></div>
+        <div class="bar-col on"><i style="height:92%"></i><small>三</small></div>
+        <div class="bar-col today"><i style="height:61%"></i><small>四</small></div>
+        <div class="bar-col is-empty"><i style="height:8%"></i><small>五</small></div>
+        <div class="bar-col is-empty"><i style="height:8%"></i><small>六</small></div>
+        <div class="bar-col is-empty"><i style="height:8%"></i><small>日</small></div>
+      </div>
+    </section>
+
+    <div class="duo">
+      <section class="card stat">
+        <div class="lb"><span class="ic" style="background: var(--c-run-soft); color: var(--c-run)"><svg width="13" height="13" aria-hidden="true"><use href="icons.svg#clock"></use></svg></span>训练时长</div>
+        <b class="num">46<em>分钟</em></b>
+      </section>
+      <section class="card stat">
+        <div class="lb"><span class="ic" style="background: var(--c-meal-soft); color: var(--c-meal)"><svg width="13" height="13" aria-hidden="true"><use href="icons.svg#weight"></use></svg></span>总容量</div>
+        <b class="num">3,280<em>kg</em></b>
+      </section>
+    </div>
+
+    <section class="card card-pad">
+      <div class="sec-head" style="padding: 0">
+        <h3>训练分布</h3>
+        <a class="more" href="summary.html">按部位拆开
+          <svg width="13" height="13" aria-hidden="true"><use href="icons.svg#chevron-right"></use></svg>
+        </a>
+      </div>
+      <div class="split">
+        <div class="split-row"><span class="nm">胸</span><span class="track"><i style="width:38%"></i></span><span class="pc num">38%</span></div>
+        <div class="split-row"><span class="nm">背</span><span class="track"><i style="width:24%"></i></span><span class="pc num">24%</span></div>
+        <div class="split-row"><span class="nm">腿</span><span class="track"><i style="width:18%"></i></span><span class="pc num">18%</span></div>
+        <div class="split-row"><span class="nm">肩</span><span class="track"><i style="width:12%"></i></span><span class="pc num">12%</span></div>
+        <div class="split-row"><span class="nm">手臂</span><span class="track"><i style="width:8%"></i></span><span class="pc num">8%</span></div>
+      </div>
+    </section>
+  </div>
+
+  <c-tabbar class="is-workout"></c-tabbar>
+</div>
+</body>
+</html>
