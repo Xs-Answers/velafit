@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Statusbar } from '../components'
+import { SectionHead, Statusbar } from '../components'
 import './session.css'
 
 type S = 'default' | 'rest' | 'done'
@@ -8,6 +9,13 @@ export default function Session({ forceState }: { forceState?: S } = {}) {
   const [params] = useSearchParams()
   const raw = params.get('state') ?? 'default'
   const state: S = forceState ?? (raw === 'rest' || raw === 'done' ? raw : 'default')
+  const [left, setLeft] = useState(90)
+  useEffect(() => {
+    if (state !== 'rest') return
+    const id = setInterval(() => setLeft((v) => (v > 0 ? v - 1 : 90)), 1000)
+    return () => clearInterval(id)
+  }, [state])
+  const fmt = (v: number) => `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`
   return (
     <>
 <div className="screen p-session" data-state={state}>
@@ -101,8 +109,8 @@ export default function Session({ forceState }: { forceState?: S } = {}) {
     </div>
     <div className="p-rest card rest">
       <span className="rest-label">组间休息</span>
-      <span className="rest-num num">01:30</span>
-      <div className="bar" style={{ width: '100%' }}><i style={{ width: '62%', background: 'var(--c-food)' }}></i></div>
+      <span className="rest-num num">{fmt(left)}</span>
+      <div className="bar" style={{ width: '100%' }}><i style={{ width: `${(left / 90) * 100}%`, background: 'var(--c-food)' }}></i></div>
       <div className="rest-next">
         <img src="/assets/ex-barbell.png" alt="" />
         <div className="rn-body">
@@ -114,6 +122,47 @@ export default function Session({ forceState }: { forceState?: S } = {}) {
     </div>
 
     
+          <section className="rest-related">
+            <SectionHead title="练背的其它动作" href="/library" more="动作库" />
+            <div className="card rel-list">
+              <Link className="rel-item" to="/library">
+                <span className="rel-thumb"><img src="/assets/ex-stretch.png" alt="" /></span>
+                <span className="rel-body">
+                  <b>高位下拉</b>
+                  <em>Lat pulldown</em>
+                  <span>4 组 × 12 次 · 背阔肌</span>
+                </span>
+                <svg aria-hidden="true"><use href="/icons.svg#chev"></use></svg>
+              </Link>
+              <Link className="rel-item" to="/library">
+                <span className="rel-thumb"><img src="/assets/ex-barbell.png" alt="" /></span>
+                <span className="rel-body">
+                  <b>坐姿绳索划船</b>
+                  <em>Seated cable row</em>
+                  <span>4 组 × 12 次 · 中背</span>
+                </span>
+                <svg aria-hidden="true"><use href="/icons.svg#chev"></use></svg>
+              </Link>
+              <Link className="rel-item" to="/library">
+                <span className="rel-thumb"><img src="/assets/ex-dumbbell.png" alt="" /></span>
+                <span className="rel-body">
+                  <b>单臂哑铃划船</b>
+                  <em>One-arm dumbbell row</em>
+                  <span>4 组 × 10 次 · 背阔肌</span>
+                </span>
+                <svg aria-hidden="true"><use href="/icons.svg#chev"></use></svg>
+              </Link>
+              <Link className="rel-item" to="/library">
+                <span className="rel-thumb"><img src="/assets/ex-rope.png" alt="" /></span>
+                <span className="rel-body">
+                  <b>面拉</b>
+                  <em>Face pull</em>
+                  <span>3 组 × 15 次 · 三角肌后束</span>
+                </span>
+                <svg aria-hidden="true"><use href="/icons.svg#chev"></use></svg>
+              </Link>
+            </div>
+          </section>
     <div className="p-done finish">
       <section className="card done-hero">
         <h2>训练完成</h2>

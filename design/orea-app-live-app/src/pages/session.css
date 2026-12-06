@@ -77,3 +77,16 @@
 .p-session .foot-rest, .p-session .foot-done{ display: none; }
 .p-session[data-state="rest"] .foot-rest{ display: flex; }
 .p-session[data-state="done"] .foot-done{ display: flex; }
+/* 组间休息：相关动作 */
+.p-session .rest-related { display: none; }
+.p-session[data-state="rest"] .rest-related { display: flex; flex-direction: column; gap: var(--s4); }
+.p-session .rel-list { padding: 4px var(--s4); }
+.p-session .rel-item { display: flex; align-items: center; gap: var(--s3); padding: 11px 0; border-top: 1px solid var(--line); }
+.p-session .rel-item:first-child { border-top: 0; }
+.p-session .rel-thumb { width: 44px; height: 44px; flex: 0 0 44px; border-radius: var(--r-sm); background: var(--surface-3); display: grid; place-items: center; }
+.p-session .rel-thumb img { width: 36px; height: 36px; object-fit: contain; }
+.p-session .rel-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.p-session .rel-body b { font-size: var(--fs-15); font-weight: 600; letter-spacing: -.01em; }
+.p-session .rel-body em { font-style: normal; font-size: var(--fs-12); color: var(--muted-2); font-family: var(--font-num); }
+.p-session .rel-body span { font-size: var(--fs-12); color: var(--muted); }
+.p-session .rel-item > svg { width: 15px; height: 15px; color: var(--muted-2); flex: 0 0 15px; }

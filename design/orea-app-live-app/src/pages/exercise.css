@@ -37,3 +37,5 @@
 /* —— 数据驱动后补的样式 —— */
 .p-exercise .demo .play { cursor: default; text-decoration: none; }
 .p-exercise .demo img { max-width: 86%; max-height: 86%; }
+
+.p-exercise .ex-en-name { font-family: var(--font-num); font-size: var(--fs-13); color: var(--muted); }

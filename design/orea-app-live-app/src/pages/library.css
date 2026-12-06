@@ -61,3 +61,5 @@
 }
 
 .p-library .ex-tags span { white-space: nowrap; }
+
+.p-library .ex-en { font-size: var(--fs-12); color: var(--muted-2); font-family: var(--font-num); margin-top: -2px; }

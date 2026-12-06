@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { SectionHead, Statusbar } from '../components'
+import { zhName } from '../lib/exerciseNames'
 import { bodyLabel, equipLabel, loadExercises, muscleLabel, type Exercise } from '../lib/exercises'
 import './exercise.css'
 
@@ -71,7 +72,8 @@ export default function Exercise() {
           </div>
 
           <div className="head">
-            <h2>{title}</h2>
+            <h2>{zhName(title)}</h2>
+            <span className="ex-en-name">{title}</span>
             <div className="head-meta">
               {equipLabel(ex?.equip)}
               <i></i>

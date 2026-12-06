@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Statusbar, Tabbar } from '../components'
+import { zhName } from '../lib/exerciseNames'
 import {
   BODY_PARTS,
   bodyLabel,
@@ -124,7 +125,8 @@ export default function Library() {
                   />
                 </span>
                 <span className="ex-body">
-                  <span className="ex-name">{ex.name}</span>
+                  <span className="ex-name">{zhName(ex.name)}</span>
+                  <span className="ex-en">{ex.name}</span>
                   <span className="ex-meta">
                     {equipLabel(ex.equip)} · {bodyLabel(ex.body)}
                   </span>
