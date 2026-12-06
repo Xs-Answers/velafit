@@ -3,6 +3,33 @@
 网页应用已经在 `design/orea-app-live-app`，用 **Capacitor 9** 套一层原生壳，`/api` 仍走后端。
 当前工程已包含：`capacitor.config.ts`、`android/`（原生工程）、CI 工作流。
 
+## 零、实测通过的组合（2026-09，Windows）
+
+本机从零装一遍，最终出包 167.8 MB，这条组合已验证：
+
+| 部件 | 版本 / 位置 |
+| --- | --- |
+| JDK | Corretto 21.0.13.1 → `C:\Java\jdk-21`（`JAVA_HOME` 指这里） |
+| SDK | cmdline-tools 12.0 → `C:\Android\Sdk\cmdline-tools\latest` |
+| SDK 包 | `platform-tools` 37.0.3、`platforms;android-37.0`、`build-tools;37.0.0`、另装 `platforms;android-36` 备用 |
+| Gradle | 9.8.2 **bin** 包（144 MB），走腾讯镜像或本地 `file://` |
+| Maven | 阿里云 `google` + `public` 镜像排在 `google()` 前面 |
+| 构建 | `gradlew.bat assembleDebug --no-daemon`，约 50 秒（首次含下载约 3 分钟） |
+
+四个坑（都在这份工程的配置里修好了）：
+
+1. **`platforms;android-37` 不存在** —— 仓库里叫 `platforms;android-37.0`。而 `compileSdkVersion` 必须写 `37`，
+   降到 36 会被 `androidx.core:core-ktx:1.19.1` 挡下来（报 `checkDebugAarMetadata`：要求 compileSdk ≥ 37）。
+2. **gradle-wrapper 默认从 services.gradle.org 拉** —— 实测 TLS 握手超时。已改成
+   `distributionUrl=file\:///C:/Android/cache/gradle-9.8.2-bin.zip`；换机器时改成腾讯镜像
+   `https://mirrors.cloud.tencent.com/gradle/gradle-9.8.2-bin.zip`（实测 17 MB/s）。注意 `validateDistributionUrl` 要留 `true`。
+3. **`google()` 直连超时** —— `android/build.gradle` 两处 `repositories` 已经前置了
+   `maven.aliyun.com/repository/google` 与 `/public`。
+4. **cmdline-tools 解压后目录名必须是 `latest`** —— 否则 `sdkmanager` 找不到。
+
+APK 体积 167.8 MB，其中 122.8 MB 是动作库的 GIF。要瘦身就临时把 `public/media/videos` 挪走再构建
+（`pnpm build` → `cap sync` → `assembleDebug`），能压到约 45 MB，代价是动作详情页没有循环演示。
+
 ## 一、App 信息
 
 | 项 | 值 |
