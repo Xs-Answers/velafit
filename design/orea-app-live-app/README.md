@@ -12,7 +12,8 @@
 ```bash
 cd design/orea-app-live-app
 pnpm install
-node scripts/build-exercises.mjs   # 动作库数据，1.6 MB，从开源数据集生成，不进仓库
+node scripts/build-exercises.mjs   # 动作库数据（1.6 MB，从开源数据集生成，不进仓库）
+pnpm fetch:media                   # 动作库素材本地化（1324 图 + 1324 GIF，131 MB，不进仓库）
 pnpm dev                            # http://127.0.0.1:5274
 pnpm build                          # tsc --noEmit + vite build
 ```
@@ -70,5 +71,6 @@ public/
 ## 和设计包的关系
 
 - 这份代码**照设计包做**；设计包里改样式不会自动回到这里。在画布上微调设计包后，告诉我，我同步到这里的 `src/pages/*.css`。
+- 动作库素材已本地化到 public/media/，运行期不走 CDN；缓存与部署细节见 [docs/MEDIA.md](docs/MEDIA.md)
 - 动作库数据来自 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)（MIT 数据 / 素材 © Gym visual，署名 + 180×180 使用）。
 - `public/assets/fonts/` 是从 IPA 里抽的 Apple SF Compact Rounded、钉钉进步体等，仅本地开发使用，对外分发前替换。

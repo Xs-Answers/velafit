@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "fetch:media": "node scripts/fetch-exercise-media.mjs",
     "preview": "vite preview"
   },
   "pnpm": {

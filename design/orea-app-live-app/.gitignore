@@ -12,3 +12,7 @@ public/data/exercises.json
 # 从 IPA 里抽出来的字体（Apple SF Compact Rounded / 钉钉进步体 / 方正苹方等，版权归各自作者）
 # 缺失时 @font-face 自动退回系统字体；要用就把字体放回 public/assets/fonts/
 public/assets/fonts/
+
+# 动作库素材（131 MB，第三方版权，用 pnpm fetch:media 生成，部署时放服务器）
+public/media/
+.media-src/
