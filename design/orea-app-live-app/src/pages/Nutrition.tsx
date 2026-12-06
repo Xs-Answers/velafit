@@ -65,6 +65,14 @@ export default function Nutrition() {
     return i >= 0 ? i : TODAY
   })
   const day = DAYS[idx]
+  const [sheet, setSheet] = useState<null | { mode: 'text' | 'photo' | 'done'; meal: string }>(null)
+  const [draft, setDraft] = useState('红烧牛肉面一碗，加了一个卤蛋')
+  const [added, setAdded] = useState<{ meal: string; name: string; kcal: number; img: string }[]>([])
+  const closeSheet = () => setSheet(null)
+  const saveDraft = () => {
+    setAdded((v) => [...v, { meal: sheet!.meal, name: '红烧牛肉面', kcal: 520, img: 'food-hero' }])
+    setSheet(null)
+  }
   const left = Math.max(0, LIMIT - day.total)
   const parts = day.meals.map(([name, , items]) => ({ name, sum: items.reduce((a, i) => a + i[3], 0) }))
 
@@ -150,6 +158,30 @@ export default function Nutrition() {
                 <span style={{ color: 'var(--muted-2)' }}>这一天还没有饮食记录</span>
               )}
             </div>
+            <div className="stickers" aria-label="今日食物贴纸">
+              {day.meals.map(([name, , items]) => (
+                <a className="sticker" key={name} href="#" onClick={(e) => { e.preventDefault(); setSheet({ mode: 'done', meal: name }) }}>
+                  <span className="sticker-img">
+                    <img src={`/assets/${items[0][1]}.png`} alt={items[0][0]} />
+                  </span>
+                  <span className="sticker-k">{name}</span>
+                </a>
+              ))}
+              {added.map((a, i) => (
+                <span className="sticker" key={`add-${i}`}>
+                  <span className="sticker-img">
+                    <img src={`/assets/${a.img}.png`} alt={a.name} />
+                  </span>
+                  <span className="sticker-k">{a.meal}</span>
+                </span>
+              ))}
+              <a className="sticker sticker-add" href="#" aria-label="添加一餐" onClick={(e) => { e.preventDefault(); setSheet({ mode: 'text', meal: '晚餐' }) }}>
+                <span className="sticker-img">
+                  <svg aria-hidden="true"><use href="/icons.svg#plus"></use></svg>
+                </span>
+                <span className="sticker-k">添加</span>
+              </a>
+            </div>
           </section>
 
           <div className="quick">
@@ -189,12 +221,19 @@ export default function Nutrition() {
                     </span>
                   </div>
                 ))}
-                <div className="add-line">
+                <a
+                  className="add-line"
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    setSheet({ mode: 'text', meal: name })
+                  }}
+                >
                   <svg aria-hidden="true">
                     <use href="/icons.svg#plus"></use>
                   </svg>
                   添加{name}
-                </div>
+                </a>
               </section>
             ))
           ) : (
@@ -241,6 +280,106 @@ export default function Nutrition() {
             </Link>
           </div>
         </main>
+
+        {sheet ? (
+          <div className="sheet-wrap">
+            <div className="sheet-dim" aria-hidden="true" onClick={closeSheet}></div>
+            <section className="sheet" role="dialog" aria-label="添加饮食">
+              <div className="sheet-grip" aria-hidden="true"></div>
+              <div className="sheet-head">
+                <a className="sheet-cancel" href="#" onClick={(e) => { e.preventDefault(); closeSheet() }}>
+                  取消
+                </a>
+                <b>添加{sheet.meal}</b>
+                <a className="sheet-save" href="#" onClick={(e) => { e.preventDefault(); sheet.mode === 'done' ? saveDraft() : setSheet({ ...sheet, mode: 'done' }) }}>
+                  保存
+                </a>
+              </div>
+              <div className="segmented sheet-tabs" role="tablist" aria-label="记录方式">
+                <a
+                  href="#"
+                  aria-current={sheet.mode !== 'photo' ? 'true' : undefined}
+                  onClick={(e) => { e.preventDefault(); setSheet({ ...sheet, mode: 'text' }) }}
+                >
+                  文字记一餐
+                </a>
+                <a
+                  href="#"
+                  aria-current={sheet.mode === 'photo' ? 'true' : undefined}
+                  onClick={(e) => { e.preventDefault(); setSheet({ ...sheet, mode: 'photo' }) }}
+                >
+                  拍照识别
+                </a>
+              </div>
+
+              {sheet.mode === 'text' ? (
+                <div className="pane">
+                  <p className="pane-hint">写一句就行，Orea 会识别食物并估算热量。例如「一碗牛肉面 + 一杯美式」。</p>
+                  <textarea
+                    className="textarea-input"
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    aria-label="食物描述"
+                  ></textarea>
+                  <div className="chips">
+                    {['一碗牛肉面', '一杯拿铁', '两个鸡蛋', '半份炒饭'].map((c) => (
+                      <span className="chip" key={c} onClick={() => setDraft(c)}>
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                  <a className="btn btn-soft btn-block" href="#" onClick={(e) => { e.preventDefault(); setSheet({ ...sheet, mode: 'done' }) }}>
+                    识别这段文字
+                  </a>
+                </div>
+              ) : null}
+
+              {sheet.mode === 'photo' ? (
+                <div className="pane">
+                  <a className="shot-box" href="#" onClick={(e) => { e.preventDefault(); setSheet({ ...sheet, mode: 'done' }) }}>
+                    <svg aria-hidden="true"><use href="/icons.svg#camera"></use></svg>
+                    <b>拍一张</b>
+                    <span>俯拍 45°，把整盘食物放进画面</span>
+                  </a>
+                  <p className="pane-hint">放个参照物（手掌、硬币、筷子）估份量会准一些；拍完可以手动改份量和食材。</p>
+                  <div className="chips">
+                    <span className="chip">相册里选</span>
+                    <span className="chip">再拍一张</span>
+                  </div>
+                </div>
+              ) : null}
+
+              {sheet.mode === 'done' ? (
+                <div className="pane">
+                  <div className="result">
+                    <span className="result-img"><img src="/assets/food-hero.png" alt="" /></span>
+                    <div className="result-body">
+                      <b>红烧牛肉面</b>
+                      <span>1 碗 · 约 520 g</span>
+                      <span className="result-macros">碳水 62 g · 蛋白质 28 g · 脂肪 16 g</span>
+                    </div>
+                    <span className="result-kcal num">
+                      520<span> kcal</span>
+                    </span>
+                  </div>
+                  <div className="sticker-preview">
+                    <span className="sticker-img"><img src="/assets/food-hero.png" alt="" /></span>
+                    <div>
+                      <b>这张会成为食物贴纸</b>
+                      <span>保存后出现在今天的图表下方</span>
+                    </div>
+                  </div>
+                  <div className="chips">
+                    <span className="chip">改份量</span>
+                    <span className="chip">换食材</span>
+                    <span className="chip" onClick={() => setSheet({ ...sheet, mode: 'photo' })}>不对，重拍</span>
+                  </div>
+                </div>
+              ) : null}
+            </section>
+          </div>
+        ) : null}
+
 
         <Tabbar active="nutrition" />
       </div>
