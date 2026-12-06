@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<title>Orea · 训练</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+  .day {
+    border-radius: var(--r-lg);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    padding: 12px;
+    display: grid;
+    gap: 4px;
+    min-height: 108px;
+  }
+  .day.on { background: var(--ink); color: #fff; box-shadow: var(--shadow-md); }
+  .day.rest { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted-2); }
+  .day .dow { font-size: var(--fs-11); opacity: 0.7; }
+  .day .t { font-size: var(--fs-13); font-weight: 700; line-height: 1.3; }
+  .day .m { font-size: var(--fs-11); opacity: 0.7; margin-top: auto; }
+  .day .dot { width: 6px; height: 6px; border-radius: 3px; background: var(--primary); display: inline-block; margin-right: 5px; }
+  .day.on .dot { background: #8fa5ff; }
+
+  /* 今日训练动作行 */
+  .ex { display: flex; align-items: center; gap: var(--s3); padding: 10px 0; border-top: 1px solid var(--line); }
+  .ex:first-of-type { border-top: 0; }
+  .ex-f { width: 62px; height: 54px; border-radius: var(--r-md); flex: 0 0 62px; }
+  .ex-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .ex-name { font-size: var(--fs-13); font-weight: 600; }
+  .ex-meta { font-size: var(--fs-11); color: var(--muted); }
+  .ex-set { font-family: var(--font-num); font-size: var(--fs-12); color: var(--ink-2); font-weight: 600; }
+  .ex-go { width: 30px; height: 30px; border-radius: var(--r-pill); background: var(--surface-3); display: grid; place-items: center; color: var(--muted); }
+
+  /* 统计 */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--surface-2); border-radius: var(--r-md); padding: 12px; box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 3px; }
+  .stat .v { font-family: var(--font-num); font-size: var(--fs-22); font-weight: 700; line-height: 1.1; }
+  .stat .v i { font-style: normal; font-size: var(--fs-11); color: var(--muted-2); font-weight: 500; }
+
+  .intensity { display: flex; gap: 6px; margin-top: 6px; }
+  .intensity i { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-3); display: block; }
+  .intensity i.on { background: var(--c-run); }
+
+  .lib-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .lib { display: grid; gap: 6px; }
+  .lib-f { height: 76px; }
+  .lib .n { font-size: var(--fs-12); font-weight: 600; }
+  .lib .m { font-size: 10px; color: var(--muted-2); }
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <aside class="rail">
+    <div class="brand">
+      <span class="brand-mark">O</span>
+      <span class="brand-name"><b>Orea</b><span>Eat &amp; Train</span></span>
+    </div>
+    <nav class="nav">
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10.9 12 4l8.8 6.9V19a1.2 1.2 0 0 1-1.2 1.2h-4.9v-5.6H9.3v5.6H4.4A1.2 1.2 0 0 1 3.2 19z"/></svg>今天</a>
+      <a href="nutrition.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7.8 3v6.2a2.1 2.1 0 0 0 4.2 0V3M9.9 9.2V21M17.4 3c1.9 2.1 1.9 5.2 0 7.2V21"/></svg>饮食</a>
+      <a class="on" href="workout.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 9.2v5.6M17.6 9.2v5.6M3.6 10.6v2.8M20.4 10.6v2.8M6.4 12h11.2"/></svg>训练</a>
+      <a href="library.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2"/></svg>动作库</a>
+      <a href="insights.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5 9 10l3.6 3.4L20 5.6M20 5.6h-4.4M20 5.6V10"/></svg>洞察</a>
+    </nav>
+    <div class="rail-foot">
+      <div class="rail-card"><b>高级版</b><span>无限次 AI 识别 · 历史趋势 · 不限计划数</span><button class="mini-btn">了解权益</button></div>
+      <div class="who"><span class="avatar">YS</span><span class="who-meta"><b>谢双</b><span>减脂 · 每日 1462 kcal</span></span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>训练</h1>
+        <div class="sub">减脂 · 每周 3 练 · 三分化（推 / 拉 / 腿）· 连续 1 天</div>
+      </div>
+      <div class="head-actions">
+        <div class="seg">
+          <a class="on" href="workout.html">本周</a>
+          <a href="insights.html">趋势</a>
+        </div>
+        <a class="pill" href="library.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3.6" y="3.6" width="7" height="7" rx="2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2"/></svg>
+          动作库 1,792
+        </a>
+        <a class="btn" href="workout.html">重新生成计划</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 本周安排 -->
+      <section class="card c12">
+        <div class="card-title"><h2>本周安排</h2><span class="cap">本周已练 4 次 · 总容量 3,240 kg</span></div>
+        <div class="week">
+          <div class="day"><span class="dow">周一</span><span class="t"><span class="dot"></span>推</span><span class="m">8 个动作 · 32 组</span></div>
+          <div class="day"><span class="dow">周二</span><span class="t"><span class="dot"></span>拉</span><span class="m">8 个动作 · 30 组</span></div>
+          <div class="day"><span class="dow">周三</span><span class="t"><span class="dot"></span>腿 + 臀</span><span class="m">8 个动作 · 34 组</span></div>
+          <div class="day on"><span class="dow">周四 · 今天</span><span class="t">腿部 A · 深蹲日</span><span class="m">已完成 · 52 分钟</span></div>
+          <div class="day rest"><span class="dow">周五</span><span class="t">休息</span><span class="m">恢复</span></div>
+          <div class="day rest"><span class="dow">周六</span><span class="t">休息</span><span class="m">恢复</span></div>
+          <div class="day rest"><span class="dow">周日</span><span class="t">休息</span><span class="m">恢复</span></div>
+        </div>
+      </section>
+
+      <!-- 今日训练 -->
+      <section class="card c7">
+        <div class="card-title"><h2>腿部 A · 深蹲日</h2><span class="cap">4 个动作 · 16 组 · 约 52 分钟</span></div>
+        <div class="ex">
+          <div class="ex-frame ex-f"><img class="ex-img" src="https://static.magictouch.design/orea/images/01a09b8a-f8da-7370-b8c4-d4088c3932bd/96bbd99a6ca53a94169c84a6c78cfa17650991c4a90a10f487a9327d55c6bcea.png" alt="深蹲"></div>
+          <div class="ex-body"><span class="ex-name">杠铃深蹲</span><span class="ex-meta">股四头肌 · 臀大肌 · 腘绳肌</span></div>
+          <span class="ex-set">4 × 8–12</span>
+          <span class="ex-go">›</span>
+        </div>
+        <div class="ex">
+          <div class="ex-frame ex-f"><img class="ex-img" src="https://static.magictouch.design/orea/images/01a09b89-8668-751f-b579-8a7d7cf0710b/834234783acccb4d2ac22286a858b699ff0a3caaf0dc005130b4f3da648a563e.png" alt="腿举"></div>
+          <div class="ex-body"><span class="ex-name">斜板单腿腿举</span><span class="ex-meta">股四头肌 · 臀</span></div>
+          <span class="ex-set">3 × 12–15</span>
+          <span class="ex-go">›</span>
+        </div>
+        <div class="ex">
+          <div class="ex-frame ex-f"><img class="ex-img" src="https://static.magictouch.design/orea/images/01a09b8c-3eed-79b5-9c82-4e0801c67d08/70468d567de61ea93b6e8fc990a9ddede3c094d40f4762221d6b10302da41192.png" alt="腿弯举"></div>
+          <div class="ex-body"><span class="ex-name">卧式腿弯举</span><span class="ex-meta">腘绳肌</span></div>
+          <span class="ex-set">3 × 12</span>
+          <span class="ex-go">›</span>
+        </div>
+        <div class="ex">
+          <div class="ex-frame ex-f"><img class="ex-img" src="https://static.magictouch.design/orea/images/01a09a2c-4f9c-7712-869a-30083a76dd67/815ff2a444728189408b256d0dd7341b192efa3e17e3c5e0811987c1f3c8056f.png" alt="卷腹"></div>
+          <div class="ex-body"><span class="ex-name">仰卧卷腹</span><span class="ex-meta">腹直肌</span></div>
+          <span class="ex-set">3 × 20</span>
+          <span class="ex-go">›</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <a class="btn" style="flex:1" href="workout.html">继续这次训练</a>
+          <a class="btn btn-ghost" href="library.html">换动作</a>
+        </div>
+      </section>
+
+      <!-- 统计 + 强度 -->
+      <section class="card c5">
+        <div class="card-title"><h2>训练统计</h2><span class="cap">本周</span></div>
+        <div class="stats">
+          <div class="stat"><span class="lbl">训练次数</span><span class="v">4<i> 次</i></span></div>
+          <div class="stat"><span class="lbl">总时长</span><span class="v">2<i> 小时 </i>38<i> 分</i></span></div>
+          <div class="stat"><span class="lbl">总容量</span><span class="v">3,240<i> kg</i></span></div>
+          <div class="stat"><span class="lbl">训练消耗</span><span class="v">533<i> kcal</i></span></div>
+        </div>
+        <div style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="lbl">今日强度</span><span class="cap">强度适中 · 3 / 5</span>
+          </div>
+          <div class="intensity"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        </div>
+        <div style="margin-top:14px" class="tip">
+          <span class="tip-ic">✦</span>
+          <p>腿日容量比上周高了 12%，但深蹲次数掉到 8 次。下次把重量降 2.5 kg，先把 10 次做满再加重。</p>
+        </div>
+      </section>
+
+      <!-- 动作库横条 -->
+      <section class="card c12">
+        <div class="card-title"><h2>常用动作</h2><a class="more" href="library.html">进入动作库 ›</a></div>
+        <div class="lib-strip">
+          <a class="lib" href="library.html">
+            <div class="ex-frame lib-f"><img class="ex-img" src="https://static.magictouch.design/orea/images/01a09b8c-b4fa-7971-a3ca-cb51b75a6717/f269b79c947bb9df8c60cd5f8ef98c485b3874a8f468db0dd5a66ed34f2057af.png" alt="史密斯深蹲"></div>
+            <span class="n">史密斯机深蹲</span><span class="m">腿 · 中级</span>
+          </a>
+          <a class="lib" href="library.html">
+            <div class="ex-frame lib-f"><img class="ex-img" src="https://static.magictouch.design/orea/images/01a09b10-65d1-7aef-b9f3-f34c5afb33bf/9e49d8979b1fdfbc84cb1f88da0e3d8e75fec4b701fba597266efb95d07e20c3.png" alt="窄距卧推"></div>
+            <span class="n">史密斯机窄距卧推</span><span class="m">胸 · 中级</span>
+          </a>
+          <a class="lib" href="library.html">
+            <div class="ex-frame lib-f"><img class="ex-img" src="https://static.magictouch.design/orea/images/01a09b8e-5ceb-7bf0-ba67-612c10580117/a6bf291b0b9888b346759cf7e5143d181aca102b9af21a9f0128e8bf6e02757e.png" alt="史密斯硬拉"></div>
+            <span class="n">史密斯机硬拉</span><span class="m">臀腿 · 中级</span>
+          </a>
+          <a class="lib" href="library.html">
+            <div class="ex-frame lib-f"><img class="ex-img" src="https://static.magictouch.design/orea/images/01a09a1b-8f74-7084-a7c0-5fa348e72395/c4abf78f634418c752d9ee830aca39429a8bdf8d1741f85c99a77fc267175d4a.png" alt="史密斯划船"></div>
+            <span class="n">史密斯划船</span><span class="m">背 · 中级</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

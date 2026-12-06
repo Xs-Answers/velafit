@@ -16,3 +16,12 @@ public/assets/fonts/
 # 动作库素材（131 MB，第三方版权，用 pnpm fetch:media 生成，部署时放服务器）
 public/media/
 .media-src/
+
+# 本机 Android 工具链（JDK + SDK，约 800 MB，make-apk.ps1 自动下载）
+.android-toolchain/
+# Capacitor 原生工程里的构建产物
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/

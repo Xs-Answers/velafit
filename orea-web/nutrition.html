@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web">
+<title>Orea · 饮食</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<style>
+  .budget-top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s5); }
+  .budget-main { display: flex; align-items: baseline; gap: 6px; }
+  .budget-main .big { font-size: var(--fs-56); }
+  .budget-main .u { font-size: var(--fs-13); color: var(--muted-2); }
+  .budget-sub { font-size: var(--fs-12); color: var(--muted); margin-top: 2px; }
+  .budget-bars { display: grid; gap: 12px; margin-top: var(--s5); }
+  .bb { display: grid; grid-template-columns: 46px 1fr 96px; align-items: center; gap: var(--s3); }
+  .bb .n { font-size: var(--fs-12); color: var(--muted); }
+  .bb .v { font-family: var(--font-num); font-size: var(--fs-12); font-weight: 700; text-align: right; }
+  .bb .v i { font-style: normal; color: var(--muted-2); font-weight: 500; }
+  .bar-carb > i { background: var(--c-meal); }
+  .bar-pro > i { background: var(--c-food); }
+  .bar-fat > i { background: var(--c-sleep); }
+
+  .donut-wrap { display: grid; place-items: center; gap: var(--s3); }
+  .legend { display: flex; gap: 14px; font-size: var(--fs-11); color: var(--muted); }
+  .legend i { width: 7px; height: 7px; border-radius: 3px; display: inline-block; margin-right: 5px; }
+
+  /* 餐次 */
+  .meal-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  .meal-head b { font-size: var(--fs-15); font-weight: 700; }
+  .meal-head .k { font-family: var(--font-num); font-size: var(--fs-13); font-weight: 700; }
+  .meal-head .k i { font-style: normal; font-size: var(--fs-11); color: var(--muted-2); font-weight: 500; margin-left: 2px; }
+  .food { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .food:first-of-type { border-top: 0; }
+  .thumb { width: 34px; height: 34px; border-radius: 10px; background: var(--surface-3); display: grid; place-items: center; font-size: 11px; color: var(--muted); flex: 0 0 34px; }
+  .food-body { flex: 1; min-width: 0; display: grid; gap: 1px; }
+  .food-name { font-size: var(--fs-13); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .food-meta { font-size: var(--fs-11); color: var(--muted-2); }
+  .food-k { font-family: var(--font-num); font-size: var(--fs-13); font-weight: 700; }
+  .add-meal { width: 100%; height: 34px; margin-top: 8px; border-radius: var(--r-pill); background: var(--surface-3); color: var(--ink-2); font-size: var(--fs-12); font-weight: 500; }
+  .add-meal:hover { background: var(--primary-soft); color: var(--primary-deep); }
+
+  /* 周条 */
+  .wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .wd { display: grid; justify-items: center; gap: 4px; padding: 10px 0; border-radius: var(--r-md); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .wd.on { background: var(--primary-soft); box-shadow: inset 0 0 0 1.5px var(--primary); }
+  .wd .d { font-size: var(--fs-11); color: var(--muted); }
+  .wd .n { font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+  .wd .k { font-size: 10px; color: var(--muted-2); }
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <aside class="rail">
+    <div class="brand">
+      <span class="brand-mark">O</span>
+      <span class="brand-name"><b>Orea</b><span>Eat &amp; Train</span></span>
+    </div>
+    <nav class="nav">
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10.9 12 4l8.8 6.9V19a1.2 1.2 0 0 1-1.2 1.2h-4.9v-5.6H9.3v5.6H4.4A1.2 1.2 0 0 1 3.2 19z"/></svg>今天</a>
+      <a class="on" href="nutrition.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7.8 3v6.2a2.1 2.1 0 0 0 4.2 0V3M9.9 9.2V21M17.4 3c1.9 2.1 1.9 5.2 0 7.2V21"/></svg>饮食</a>
+      <a href="workout.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 9.2v5.6M17.6 9.2v5.6M3.6 10.6v2.8M20.4 10.6v2.8M6.4 12h11.2"/></svg>训练</a>
+      <a href="library.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2"/></svg>动作库</a>
+      <a href="insights.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5 9 10l3.6 3.4L20 5.6M20 5.6h-4.4M20 5.6V10"/></svg>洞察</a>
+    </nav>
+    <div class="rail-foot">
+      <div class="rail-card"><b>高级版</b><span>无限次 AI 识别 · 历史趋势 · 不限计划数</span><button class="mini-btn">了解权益</button></div>
+      <div class="who"><span class="avatar">YS</span><span class="who-meta"><b>谢双</b><span>减脂 · 每日 1462 kcal</span></span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>饮食</h1>
+        <div class="sub">12 月 3 日 周四 · 已记录 3 条 · 上限 1,462 kcal</div>
+      </div>
+      <div class="head-actions">
+        <div class="seg">
+          <a class="on" href="nutrition.html">今天</a>
+          <a href="index.html">昨天</a>
+          <a href="insights.html">本周</a>
+        </div>
+        <button class="pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+          饮食日历
+        </button>
+        <a class="btn" href="nutrition.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5.2v13.6M5.2 12h13.6"/></svg>
+          记一餐
+        </a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 今日预算 -->
+      <section class="card c8">
+        <div class="budget-top">
+          <div>
+            <div class="lbl">已摄入</div>
+            <div class="budget-main"><span class="big">552</span><span class="u">kcal</span></div>
+            <div class="budget-sub">还剩 <b class="num">910</b> kcal · 今日净摄入 <b class="num">19</b> kcal</div>
+          </div>
+          <div style="text-align:right">
+            <div class="lbl">上限</div>
+            <div class="budget-main"><span class="big" style="font-size:var(--fs-34)">1,462</span><span class="u">kcal</span></div>
+            <div class="budget-sub">含运动消耗补偿 533 kcal</div>
+          </div>
+        </div>
+
+        <div class="budget-bars">
+          <div class="bb"><span class="n">碳水</span><div class="bar bar-carb"><i style="width:24%"></i></div><span class="v">40<i> / 169 g</i></span></div>
+          <div class="bb"><span class="n">蛋白质</span><div class="bar bar-pro"><i style="width:61%"></i></div><span class="v">63<i> / 104 g</i></span></div>
+          <div class="bb"><span class="n">脂肪</span><div class="bar bar-fat"><i style="width:34%"></i></div><span class="v">14<i> / 41 g</i></span></div>
+        </div>
+      </section>
+
+      <!-- 结构 + 建议 -->
+      <section class="card c4">
+        <div class="card-title"><h2>今日结构</h2><span class="cap">按热量</span></div>
+        <div class="donut-wrap">
+          <svg width="132" height="132" viewBox="0 0 42 42">
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f1f4f9" stroke-width="7"></circle>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f8a848" stroke-width="7" stroke-dasharray="29 71" stroke-dashoffset="25"></circle>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#14cfc4" stroke-width="7" stroke-dasharray="46 54" stroke-dashoffset="-4"></circle>
+            <circle cx="21" cy="21" r="15.9" fill="none" stroke="#a18cf8" stroke-width="7" stroke-dasharray="25 75" stroke-dashoffset="-50"></circle>
+          </svg>
+          <div class="legend">
+            <span><i style="background:var(--c-meal)"></i>碳水 29%</span>
+            <span><i style="background:var(--c-food)"></i>蛋白 46%</span>
+            <span><i style="background:var(--c-sleep)"></i>脂肪 25%</span>
+          </div>
+        </div>
+        <div style="margin-top:14px" class="tip">
+          <span class="tip-ic">✦</span>
+          <p>今天蛋白质已经到 61%，热量还剩 910 kcal。晚餐补一份鱼或鸡胸，主食减半，睡前加一杯希腊酸奶刚好。</p>
+        </div>
+      </section>
+
+      <!-- 早餐 -->
+      <section class="card c4">
+        <div class="meal-head"><b>早餐</b><span class="k">305<i>kcal</i></span></div>
+        <div class="food">
+          <span class="thumb">燕</span>
+          <span class="food-body"><span class="food-name">燕麦片</span><span class="food-meta">60 g · 07:40</span></span>
+          <span class="food-k">233</span>
+        </div>
+        <div class="food">
+          <span class="thumb">鸡</span>
+          <span class="food-body"><span class="food-name">水煮蛋</span><span class="food-meta">50 g · 07:42</span></span>
+          <span class="food-k">72</span>
+        </div>
+        <button class="add-meal">＋ 添加早餐</button>
+      </section>
+
+      <!-- 午餐 -->
+      <section class="card c4">
+        <div class="meal-head"><b>午餐</b><span class="k">248<i>kcal</i></span></div>
+        <div class="food">
+          <span class="thumb">鸡</span>
+          <span class="food-body"><span class="food-name">鸡胸肉</span><span class="food-meta">150 g · 12:15</span></span>
+          <span class="food-k">248</span>
+        </div>
+        <button class="add-meal">＋ 添加午餐</button>
+      </section>
+
+      <!-- 晚餐 + 加餐 -->
+      <section class="card c4">
+        <div class="meal-head"><b>晚餐</b><span class="k">0<i>kcal</i></span></div>
+        <p class="cap" style="margin:2px 0 10px">还没记录 · 建议 520–640 kcal</p>
+        <div class="meal-head"><b>加餐</b><span class="k">0<i>kcal</i></span></div>
+        <p class="cap" style="margin:2px 0 10px">可选：酸奶 / 水果 / 坚果</p>
+        <button class="add-meal">＋ 记录一餐</button>
+      </section>
+
+      <!-- 本周 -->
+      <section class="card c12">
+        <div class="card-title"><h2>这一周</h2><a class="more" href="insights.html">详细趋势 ›</a></div>
+        <div class="wk">
+          <div class="wd"><span class="d">周一</span><span class="n">30</span><span class="k">568</span></div>
+          <div class="wd"><span class="d">周二</span><span class="n">1</span><span class="k">416</span></div>
+          <div class="wd"><span class="d">周三</span><span class="n">2</span><span class="k">614</span></div>
+          <div class="wd on"><span class="d">周四</span><span class="n">3</span><span class="k">552</span></div>
+          <div class="wd"><span class="d">周五</span><span class="n">4</span><span class="k">—</span></div>
+          <div class="wd"><span class="d">周六</span><span class="n">5</span><span class="k">—</span></div>
+          <div class="wd"><span class="d">周日</span><span class="n">6</span><span class="k">—</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>
