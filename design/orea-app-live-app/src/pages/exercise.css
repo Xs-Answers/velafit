@@ -39,3 +39,17 @@
 .p-exercise .demo img { max-width: 86%; max-height: 86%; }
 
 .p-exercise .ex-en-name { font-family: var(--font-num); font-size: var(--fs-13); color: var(--muted); }
+
+/* 演示图：动作库动图 + 来源标注 */
+.p-exercise .demo { position: relative; }
+.p-exercise .demo-gif {
+  width: 172px; height: 172px; object-fit: contain;
+  border-radius: 14px; background: #fff;
+}
+.p-exercise .demo-tag {
+  position: absolute; left: 12px; top: 12px; max-width: calc(100% - 24px);
+  padding: 4px 10px; border-radius: var(--r-pill);
+  background: rgba(11, 26, 51, .55); color: #fff;
+  font-size: var(--fs-12); font-family: var(--font-num);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}

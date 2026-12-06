@@ -59,7 +59,12 @@ export default function Exercise() {
 
           <div className="demo">
             {ex?.gif ? (
-              <img src={ex.gif} alt={title} style={{ width: 172, height: 172, objectFit: 'contain' }} />
+              <>
+                <img className="demo-gif" src={ex.gif} alt={`${title} 动作演示`} />
+                <span className="demo-tag">
+                  动作库 #{ex.id} · {ex.name}
+                </span>
+              </>
             ) : (
               <img src={ex?.image ?? '/assets/ex-dumbbell.png'} alt={title} />
             )}
@@ -177,7 +182,8 @@ export default function Exercise() {
 
       <main className="content has-footer">
         <div className="demo">
-          <img src="/assets/ex-barbell.png" alt="杠铃划船动作演示" />
+          <img className="demo-gif" src="/media/videos/0027-eZyBC3j.gif" alt="杠铃划船动作演示（动作库 #0027）" />
+          <span className="demo-tag">动作库 #0027 · Barbell bent over row</span>
           <Link className="play" to="/library">
             <svg aria-hidden="true">
               <use href="/icons.svg#play"></use>
@@ -188,6 +194,7 @@ export default function Exercise() {
 
         <div className="head">
           <h2>杠铃划船</h2>
+          <span className="ex-en-name">Barbell row</span>
           <div className="head-meta">
             杠铃<i></i>中级<i></i>背部<i></i>约 45 秒 / 组
           </div>
