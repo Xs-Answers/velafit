@@ -23,7 +23,18 @@ const DICT: Record<string, string> = {
   'low': '低位', 'kneeling': '跪姿', 'twisting': '转体', 'swing': '摇摆',
   'cross': '交叉', 'twist': '转体', 'leg': '腿', 'hip': '髋', 'waist': '腰部',
   'full': '全', 'half': '半', 'quarter': '四分之一', 'finger': '手指',
-  '45': '45°', '90': '90°', '3/4': '3/4', 'v': 'V 字',
+  '45°': '45°', '90°': '90°', 'v': 'V 字',
+  // —— 补齐动作库里的细分词 ——
+  'heel toucher': '触足', 'heel touchers': '触足', 'toe touch': '触脚尖', 'air bike': '空中自行车', 'bike': '单车',
+  'all fours': '四点跪姿', 'squad': '深蹲', 'archer': '弓箭', '3/4': '四分之三',
+  'arm slinger': '摆臂', 'hanging': '悬垂', 'knee raise': '举膝', 'leg raise': '举腿',
+  'throw down': '下抛', 'piriformis': '梨状肌', 'gluteus': '臀肌', 'glutes': '臀肌',
+  'hamstring': '腘绳肌', 'calves': '小腿', 'ankle': '踝', 'circular': '绕环', 'circles': '绕环',
+  'parallel': '平行', 'lateral pulldown': '侧向下拉', 'squat stretch': '深蹲拉伸',
+  'buttock': '臀部', 'oblique': '腹斜肌', 'lower back': '下背', 'upper back': '上背',
+  'rear delt': '三角肌后束', 'chest': '胸部', 'biceps': '肱二头肌', 'triceps': '肱三头肌',
+  'hip flexor': '髋屈肌', 'abductor': '外展肌', 'adductor': '内收肌', 'sit': '坐姿',
+  'forward': '前向', 'backward': '后向', 'upward': '向上', 'downward': '向下',
   // 动作
   'bench press': '卧推', 'chest press': '推胸', 'shoulder press': '肩上推举',
   'military press': '军式推举', 'push press': '借力推举', 'press': '推举',
@@ -55,7 +66,7 @@ const DICT: Record<string, string> = {
 const MAX_WORDS = 4
 
 export function zhName(en: string): string {
-  const words = en.toLowerCase().replace(/[-_/()]/g, ' ').replace(/\s+/g, ' ').trim().split(' ')
+  const words = en.toLowerCase().replace(/[-_()]/g, ' ').replace(/\s+/g, ' ').trim().split(' ')
   const out: string[] = []
   let i = 0
   while (i < words.length) {

@@ -62,7 +62,7 @@ export default function Exercise() {
               <>
                 <img className="demo-gif" src={ex.gif} alt={`${title} 动作演示`} />
                 <span className="demo-tag">
-                  动作库 #{ex.id} · {ex.name}
+                  {zhName(ex.name)} · 动作库 #{ex.id}
                 </span>
               </>
             ) : (
@@ -183,7 +183,7 @@ export default function Exercise() {
       <main className="content has-footer">
         <div className="demo">
           <img className="demo-gif" src="/media/videos/0027-eZyBC3j.gif" alt="杠铃划船动作演示（动作库 #0027）" />
-          <span className="demo-tag">动作库 #0027 · Barbell bent over row</span>
+          <span className="demo-tag">杠铃俯身划船 · 动作库 #0027</span>
           <Link className="play" to="/library">
             <svg aria-hidden="true">
               <use href="/icons.svg#play"></use>
