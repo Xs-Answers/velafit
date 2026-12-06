@@ -30,3 +30,4 @@
 .p-insights .drow-k{ font-size: var(--fs-12); color: var(--ink-soft); width: 48px; flex: 0 0 48px; }
 .p-insights .drow .bar{ flex: 1; height: 8px; }
 .p-insights .drow-n{ font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted); width: 34px; text-align: right; flex: 0 0 34px; }
+.p-insights .drow-n { width: 46px; flex: 0 0 46px; white-space: nowrap; }

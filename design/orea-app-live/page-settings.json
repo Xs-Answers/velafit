@@ -5,6 +5,102 @@
         "kind": "app",
         "size": "390x844"
       }
+    },
+    "nutrition.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "session-rest.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "workout.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "scan.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "session.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "session-done.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "exercise.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "library.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "insights.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "onboarding-gender.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "onboarding-height.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "onboarding-activity.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "onboarding-goalweight.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "meals-calendar.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "plan-editor.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
+    },
+    "me.html": {
+      "original": {
+        "kind": "app",
+        "size": "390x844"
+      }
     }
   },
   "format": "dsh-design-studio/page-settings@1"
