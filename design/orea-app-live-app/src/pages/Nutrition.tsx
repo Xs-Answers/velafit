@@ -3,6 +3,18 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Statusbar, Tabbar } from '../components'
 import './nutrition.css'
 
+type RecognizeItem = { name: string; portion_g: number; kcal: number; carb: number; protein: number; fat: number; matched: boolean; confidence: number | null }
+type RecognizeResult = {
+  dish: string
+  items: RecognizeItem[]
+  totals: { kcal: number; carb: number; protein: number; fat: number }
+  unmatched: string[]
+  provider: string
+  model: string
+  cost: { usd: number }
+  elapsedMs: number
+}
+
 const LIMIT = 1950
 
 type Item = [name: string, img: string, meta: string, kcal: number]
@@ -67,11 +79,63 @@ export default function Nutrition() {
   const day = DAYS[idx]
   const [sheet, setSheet] = useState<null | { mode: 'text' | 'photo' | 'done'; meal: string }>(null)
   const [draft, setDraft] = useState('红烧牛肉面一碗，加了一个卤蛋')
+  const [photo, setPhoto] = useState<string | null>(null)
+  const [result, setResult] = useState<RecognizeResult | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const [added, setAdded] = useState<{ meal: string; name: string; kcal: number; img: string }[]>([])
-  const closeSheet = () => setSheet(null)
-  const saveDraft = () => {
-    setAdded((v) => [...v, { meal: sheet!.meal, name: '红烧牛肉面', kcal: 520, img: 'food-hero' }])
+
+  const closeSheet = () => {
     setSheet(null)
+    setPhoto(null)
+    setResult(null)
+    setError('')
+  }
+
+  const recognize = async (image: string | null) => {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await fetch('/api/recognize', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ image, note: image ? '' : draft, meal: sheet?.meal })
+      })
+      const data = await res.json()
+      if (!data.ok) throw new Error(data.error ?? '识别失败')
+      setResult(data)
+      setSheet((v) => ({ mode: 'done', meal: v!.meal }))
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const pickPhoto = async (file: File) => {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.82)
+    setPhoto(dataUrl)
+    await recognize(dataUrl)
+  }
+
+  const save = () => {
+    const first = result?.items[0]
+    setAdded((v) => [
+      ...v,
+      {
+        meal: sheet!.meal,
+        name: first?.name ?? '识别结果',
+        kcal: result?.totals.kcal ?? 0,
+        img: photo ?? '/assets/food-hero.png'
+      }
+    ])
+    closeSheet()
   }
   const left = Math.max(0, LIMIT - day.total)
   const parts = day.meals.map(([name, , items]) => ({ name, sum: items.reduce((a, i) => a + i[3], 0) }))
@@ -170,7 +234,7 @@ export default function Nutrition() {
               {added.map((a, i) => (
                 <span className="sticker" key={`add-${i}`}>
                   <span className="sticker-img">
-                    <img src={`/assets/${a.img}.png`} alt={a.name} />
+                    <img src={a.img.startsWith('data:') ? a.img : `/assets/${a.img}.png`} alt={a.name} />
                   </span>
                   <span className="sticker-k">{a.meal}</span>
                 </span>
@@ -291,9 +355,13 @@ export default function Nutrition() {
                   取消
                 </a>
                 <b>添加{sheet.meal}</b>
-                <a className="sheet-save" href="#" onClick={(e) => { e.preventDefault(); sheet.mode === 'done' ? saveDraft() : setSheet({ ...sheet, mode: 'done' }) }}>
-                  保存
-                </a>
+                {sheet.mode === 'done' ? (
+                  <a className="sheet-save" href="#" onClick={(e) => { e.preventDefault(); save() }}>
+                    保存
+                  </a>
+                ) : (
+                  <span className="sheet-save" style={{ opacity: 0 }}>保存</span>
+                )}
               </div>
               <div className="segmented sheet-tabs" role="tablist" aria-label="记录方式">
                 <a
@@ -314,7 +382,7 @@ export default function Nutrition() {
 
               {sheet.mode === 'text' ? (
                 <div className="pane">
-                  <p className="pane-hint">写一句就行，Orea 会识别食物并估算热量。例如「一碗牛肉面 + 一杯美式」。</p>
+                  <p className="pane-hint">写一句就行，模型会识别食物并估算份量，热量按食物库算。例如「一碗牛肉面 + 一杯美式」。</p>
                   <textarea
                     className="textarea-input"
                     value={draft}
@@ -328,20 +396,37 @@ export default function Nutrition() {
                       </span>
                     ))}
                   </div>
-                  <a className="btn btn-soft btn-block" href="#" onClick={(e) => { e.preventDefault(); setSheet({ ...sheet, mode: 'done' }) }}>
-                    识别这段文字
+                  <a
+                    className="btn btn-soft btn-block"
+                    href="#"
+                    onClick={(e) => { e.preventDefault(); recognize(null) }}
+                  >
+                    {busy ? '识别中…' : '识别这段文字'}
                   </a>
                 </div>
               ) : null}
 
               {sheet.mode === 'photo' ? (
                 <div className="pane">
-                  <a className="shot-box" href="#" onClick={(e) => { e.preventDefault(); setSheet({ ...sheet, mode: 'done' }) }}>
-                    <svg aria-hidden="true"><use href="/icons.svg#camera"></use></svg>
-                    <b>拍一张</b>
-                    <span>俯拍 45°，把整盘食物放进画面</span>
-                  </a>
-                  <p className="pane-hint">放个参照物（手掌、硬币、筷子）估份量会准一些；拍完可以手动改份量和食材。</p>
+                  <label className="shot-box">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      style={{ display: 'none' }}
+                      onChange={(e) => { const f = e.target.files?.[0]; if (f) pickPhoto(f) }}
+                    />
+                    {photo ? (
+                      <img className="shot-preview" src={photo} alt="刚拍的食物" />
+                    ) : (
+                      <>
+                        <svg aria-hidden="true"><use href="/icons.svg#camera"></use></svg>
+                        <b>{busy ? '识别中…' : '拍一张'}</b>
+                        <span>俯拍 45°，把整盘食物放进画面</span>
+                      </>
+                    )}
+                  </label>
+                  <p className="pane-hint">放个参照物（手掌、硬币、筷子）估份量会准一些；识别完可以改份量和食材。</p>
                   <div className="chips">
                     <span className="chip">相册里选</span>
                     <span className="chip">再拍一张</span>
@@ -349,21 +434,38 @@ export default function Nutrition() {
                 </div>
               ) : null}
 
-              {sheet.mode === 'done' ? (
+              {sheet.mode === 'done' && result ? (
                 <div className="pane">
-                  <div className="result">
-                    <span className="result-img"><img src="/assets/food-hero.png" alt="" /></span>
-                    <div className="result-body">
-                      <b>红烧牛肉面</b>
-                      <span>1 碗 · 约 520 g</span>
-                      <span className="result-macros">碳水 62 g · 蛋白质 28 g · 脂肪 16 g</span>
+                  {result.items.map((it, i) => (
+                    <div className="result" key={i}>
+                      <span className="result-img">
+                        <img src={photo ?? '/assets/food-hero.png'} alt="" />
+                      </span>
+                      <div className="result-body">
+                        <b>{it.name}</b>
+                        <span>
+                          {it.portion_g} g{it.matched ? '' : ' · 库里没找到，需手动选'}
+                        </span>
+                        <span className="result-macros">
+                          碳水 {it.carb} g · 蛋白质 {it.protein} g · 脂肪 {it.fat} g
+                        </span>
+                      </div>
+                      <span className="result-kcal num">
+                        {it.kcal}
+                        <span> kcal</span>
+                      </span>
                     </div>
-                    <span className="result-kcal num">
-                      520<span> kcal</span>
+                  ))}
+                  <div className="totals-row">
+                    <span>合计 {result.totals.kcal} kcal</span>
+                    <span>
+                      碳水 {result.totals.carb} · 蛋白 {result.totals.protein} · 脂肪 {result.totals.fat} g
                     </span>
                   </div>
                   <div className="sticker-preview">
-                    <span className="sticker-img"><img src="/assets/food-hero.png" alt="" /></span>
+                    <span className="sticker-img">
+                      <img src={photo ?? '/assets/food-hero.png'} alt="" />
+                    </span>
                     <div>
                       <b>这张会成为食物贴纸</b>
                       <span>保存后出现在今天的图表下方</span>
@@ -372,10 +474,16 @@ export default function Nutrition() {
                   <div className="chips">
                     <span className="chip">改份量</span>
                     <span className="chip">换食材</span>
-                    <span className="chip" onClick={() => setSheet({ ...sheet, mode: 'photo' })}>不对，重拍</span>
+                    <span className="chip" onClick={() => recognize(photo)}>重新识别</span>
                   </div>
+                  <p className="pane-hint">
+                    {result.provider} · {result.model} · {result.elapsedMs} ms · $
+                    {result.cost.usd.toFixed(6)}
+                  </p>
                 </div>
               ) : null}
+
+              {error ? <p className="pane-error">{error}</p> : null}
             </section>
           </div>
         ) : null}

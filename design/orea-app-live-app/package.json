@@ -8,6 +8,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "fetch:media": "node scripts/fetch-exercise-media.mjs",
+    "build:foods": "node scripts/build-foods.mjs",
+    "dev:api": "node server/index.mjs",
     "preview": "vite preview"
   },
   "pnpm": {
