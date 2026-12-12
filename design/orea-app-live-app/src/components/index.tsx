@@ -158,133 +158,217 @@ export function Tabbar({ active }: { active: TbKey }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="tb-grouped-menu">
-              <div className="tb-group-title">饮食</div>
-              {[
-                {
-                  label: '拍照识别',
-                  icon: '📷',
-                  bg: 'rgba(248, 168, 72, 0.16)',
-                  color: '#d97706',
-                  act: () => {
-                    setMenuOpen(false)
-                    navigate('/scan?source=camera')
-                  }
-                },
-                {
-                  label: '文字识别',
-                  icon: '✍️',
-                  bg: 'rgba(84, 168, 248, 0.16)',
-                  color: '#2563eb',
-                  act: () => {
-                    setMenuOpen(false)
-                    navigate('/nutrition?quick=text')
-                  }
-                },
-                {
-                  label: '上传图片识别',
-                  icon: '🖼️',
-                  bg: 'rgba(244, 114, 182, 0.16)',
-                  color: '#db2777',
-                  act: () => {
-                    setMenuOpen(false)
-                    navigate('/scan?source=album')
-                  }
-                },
-                {
-                  label: '生成饮食 Plog',
-                  icon: '🧾',
-                  bg: 'rgba(139, 92, 246, 0.15)',
-                  color: '#7c3aed',
-                  act: () => {
-                    setMenuOpen(false)
-                    navigate('/nutrition?plog=1')
-                  }
-                },
-                {
-                  label: '饮食模板',
-                  icon: '🍱',
-                  bg: 'rgba(16, 185, 129, 0.15)',
-                  color: '#059669',
-                  act: () => {
-                    setMenuOpen(false)
-                    navigate('/nutrition?sheet=templates')
+              {(() => {
+                type QuickAction = {
+                  label: string
+                  icon: string
+                  bg: string
+                  color: string
+                  act: () => void
+                }
+                const menuByTab: Record<TbKey, { title: string; items: QuickAction[] }> = {
+                  home: {
+                    title: '首页快捷记录',
+                    items: [
+                      {
+                        label: `喝水 +250ml（${(currentWaterMl / 1000).toFixed(1)}L）`,
+                        icon: '💧',
+                        bg: 'rgba(56, 189, 248, 0.16)',
+                        color: '#0284c7',
+                        act: handleQuickWater
+                      },
+                      {
+                        label: '记录体重',
+                        icon: '⚖️',
+                        bg: 'rgba(251, 146, 60, 0.16)',
+                        color: '#ea580c',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/insights?quick=weight')
+                        }
+                      },
+                      {
+                        label: '查看步数统计',
+                        icon: '👟',
+                        bg: 'rgba(47, 209, 103, 0.16)',
+                        color: '#16a34a',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/insights?metric=steps')
+                        }
+                      },
+                      {
+                        label: 'AI 智能教练',
+                        icon: '✨',
+                        bg: 'rgba(107, 133, 248, 0.16)',
+                        color: '#4f46e5',
+                        act: () => {
+                          setMenuOpen(false)
+                          setCoachOpen(true)
+                        }
+                      }
+                    ]
+                  },
+                  nutrition: {
+                    title: '饮食记录',
+                    items: [
+                      {
+                        label: '拍照识别',
+                        icon: '📷',
+                        bg: 'rgba(248, 168, 72, 0.16)',
+                        color: '#d97706',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/scan?source=camera')
+                        }
+                      },
+                      {
+                        label: '文字识别',
+                        icon: '✍️',
+                        bg: 'rgba(84, 168, 248, 0.16)',
+                        color: '#2563eb',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/nutrition?quick=text')
+                        }
+                      },
+                      {
+                        label: '上传图片识别',
+                        icon: '🖼️',
+                        bg: 'rgba(244, 114, 182, 0.16)',
+                        color: '#db2777',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/scan?source=album')
+                        }
+                      },
+                      {
+                        label: '饮食模板',
+                        icon: '🍱',
+                        bg: 'rgba(16, 185, 129, 0.15)',
+                        color: '#059669',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/nutrition?sheet=templates')
+                        }
+                      },
+                      {
+                        label: '生成饮食 Plog',
+                        icon: '🧾',
+                        bg: 'rgba(139, 92, 246, 0.15)',
+                        color: '#7c3aed',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/nutrition?plog=1')
+                        }
+                      }
+                    ]
+                  },
+                  workout: {
+                    title: '运动与健身',
+                    items: [
+                      {
+                        label: '记录自由运动',
+                        icon: '🏃',
+                        bg: 'rgba(47, 209, 103, 0.16)',
+                        color: '#16a34a',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/workout?quick=log')
+                        }
+                      },
+                      {
+                        label: '开始今日力量跟练',
+                        icon: '🏋️',
+                        bg: 'rgba(248, 112, 80, 0.16)',
+                        color: '#ea580c',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/session')
+                        }
+                      },
+                      {
+                        label: '编辑训练计划',
+                        icon: '📋',
+                        bg: 'rgba(107, 133, 248, 0.16)',
+                        color: '#4f46e5',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/plan-editor')
+                        }
+                      },
+                      {
+                        label: '浏览动作库',
+                        icon: '🔍',
+                        bg: 'rgba(56, 189, 248, 0.16)',
+                        color: '#0284c7',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/library')
+                        }
+                      }
+                    ]
+                  },
+                  me: {
+                    title: '个人与偏好',
+                    items: [
+                      {
+                        label: 'AI 智能教练',
+                        icon: '✨',
+                        bg: 'rgba(107, 133, 248, 0.16)',
+                        color: '#4f46e5',
+                        act: () => {
+                          setMenuOpen(false)
+                          setCoachOpen(true)
+                        }
+                      },
+                      {
+                        label: '重新规划目标向导',
+                        icon: '🎯',
+                        bg: 'rgba(248, 168, 72, 0.16)',
+                        color: '#d97706',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/onboarding-gender')
+                        }
+                      },
+                      {
+                        label: '数据洞察总览',
+                        icon: '📊',
+                        bg: 'rgba(16, 185, 129, 0.15)',
+                        color: '#059669',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/insights')
+                        }
+                      }
+                    ]
                   }
                 }
-              ].map((m) => (
-                <button
-                  key={m.label}
-                  type="button"
-                  role="menuitem"
-                  className="tb-grouped-item"
-                  onClick={() => {
-                    void triggerHaptic('tick')
-                    m.act()
-                  }}
-                >
-                  <span>{m.label}</span>
-                  <span className="tb-grouped-ic" style={{ background: m.bg, color: m.color }}>
-                    {m.icon}
-                  </span>
-                </button>
-              ))}
-
-              <div className="tb-group-divider" />
-              <div className="tb-group-title">运动与记录</div>
-              {[
-                {
-                  label: '开始训练',
-                  icon: '🏃',
-                  bg: 'rgba(47, 209, 103, 0.16)',
-                  color: '#16a34a',
-                  act: () => {
-                    setMenuOpen(false)
-                    navigate('/workout')
-                  }
-                },
-                {
-                  label: `喝水 +250ml（${(currentWaterMl / 1000).toFixed(1)}L）`,
-                  icon: '💧',
-                  bg: 'rgba(56, 189, 248, 0.16)',
-                  color: '#0284c7',
-                  act: handleQuickWater
-                },
-                {
-                  label: '记录体重',
-                  icon: '⚖️',
-                  bg: 'rgba(251, 146, 60, 0.16)',
-                  color: '#ea580c',
-                  act: () => {
-                    setMenuOpen(false)
-                    navigate('/insights?quick=weight')
-                  }
-                },
-                {
-                  label: 'AI 智能教练',
-                  icon: '✨',
-                  bg: 'rgba(107, 133, 248, 0.16)',
-                  color: '#4f46e5',
-                  act: () => {
-                    setMenuOpen(false)
-                    setCoachOpen(true)
-                  }
-                }
-              ].map((m) => (
-                <button
-                  key={m.label}
-                  type="button"
-                  role="menuitem"
-                  className="tb-grouped-item"
-                  onClick={() => {
-                    void triggerHaptic('tick')
-                    m.act()
-                  }}
-                >
-                  <span>{m.label}</span>
-                  <span className="tb-grouped-ic" style={{ background: m.bg, color: m.color }}>
-                    {m.icon}
-                  </span>
-                </button>
-              ))}
+                const current = menuByTab[active] ?? menuByTab.home
+                return (
+                  <>
+                    <div className="tb-group-title">{current.title}</div>
+                    {current.items.map((m) => (
+                      <button
+                        key={m.label}
+                        type="button"
+                        role="menuitem"
+                        className="tb-grouped-item"
+                        onClick={() => {
+                          void triggerHaptic('tick')
+                          m.act()
+                        }}
+                      >
+                        <span>{m.label}</span>
+                        <span className="tb-grouped-ic" style={{ background: m.bg, color: m.color }}>
+                          {m.icon}
+                        </span>
+                      </button>
+                    ))}
+                  </>
+                )
+              })()}
             </div>
           </div>
         </div>

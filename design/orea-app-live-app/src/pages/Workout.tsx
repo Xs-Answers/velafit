@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { SectionHead, Statusbar, Tabbar } from '../components'
 import {
@@ -159,6 +159,15 @@ export default function Workout() {
   const [importInput, setImportInput] = useState('')
   const [toast, setToast] = useState<string | null>(null)
   const [quickLogOpen, setQuickLogOpen] = useState(false)
+
+  useEffect(() => {
+    if (params.get('quick') === 'log') {
+      setQuickLogOpen(true)
+      const next = new URLSearchParams(params)
+      next.delete('quick')
+      setParams(next, { replace: true })
+    }
+  }, [params, setParams])
   const [quickSportId, setQuickSportId] = useState<string>('outdoor-run')
   const [quickTitle, setQuickTitle] = useState('户外跑步')
   const [quickMin, setQuickMin] = useState(30)
