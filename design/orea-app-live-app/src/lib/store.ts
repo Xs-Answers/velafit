@@ -160,6 +160,9 @@ export type WorkoutLog = {
   totalVolumeKg: number
   kcal: number
   distanceKm?: number
+  avgHr?: number
+  sportIcon?: string
+  sportCategory?: string
   intensity: 1 | 2 | 3 | 4 | 5
   exerciseIds?: string[]
 }
@@ -1178,6 +1181,49 @@ export const oreaActions = {
             exercises: list,
             currentWeightKg: ex.weightKg,
             currentReps: ex.reps
+          },
+          pickerContext: null
+        }
+      }
+      return { ...s, pickerContext: null }
+    })
+  },
+
+  pickExercisesBatchForContext(items: PlanExercise[]) {
+    if (items.length === 0) return
+    setState((s) => {
+      const ctx = s.pickerContext
+      if (!ctx) return s
+      if ((ctx.source === 'plan-editor' || ctx.source === 'workout') && typeof ctx.dayIndex === 'number') {
+        const days = s.plan.days.map((d) => {
+          if (d.dayIndex !== ctx.dayIndex) return d
+          const nextList = [...d.exercises]
+          if (typeof ctx.replaceIdx === 'number' && nextList[ctx.replaceIdx]) {
+            nextList.splice(ctx.replaceIdx, 1, ...items)
+          } else {
+            nextList.push(...items)
+          }
+          return {
+            ...d,
+            enabled: true,
+            title: d.enabled ? d.title : `${items[0].muscle || '综合'}训练日`,
+            estimatedMin: Math.max(30, nextList.length * 15),
+            exercises: nextList
+          }
+        })
+        return { ...s, plan: { ...s.plan, days }, pickerContext: null }
+      }
+      if (ctx.source === 'session' && s.activeSession) {
+        const list = [...s.activeSession.exercises]
+        const mapped = items.map((ex) => ({ ...ex, completedSets: [] }))
+        list.splice(s.activeSession.exerciseIdx, 1, ...mapped)
+        return {
+          ...s,
+          activeSession: {
+            ...s.activeSession,
+            exercises: list,
+            currentWeightKg: items[0].weightKg,
+            currentReps: items[0].reps
           },
           pickerContext: null
         }

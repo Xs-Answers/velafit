@@ -37,6 +37,7 @@ export default function Library() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [limit, setLimit] = useState(PAGE)
   const [err, setErr] = useState<string | null>(null)
+  const [batchSelected, setBatchSelected] = useState<Exercise[]>([])
 
   useEffect(() => {
     loadExercises()
@@ -81,6 +82,26 @@ export default function Library() {
       oreaActions.setPickerContext({ source: 'plan-editor', dayIndex: 4 })
     }
     oreaActions.pickExerciseForContext(exerciseToPlanItem(ex))
+    navigate(target)
+  }
+
+  const toggleBatchSelect = (ex: Exercise) => {
+    void triggerHaptic('tick')
+    setBatchSelected((prev) => {
+      const exists = prev.some((item) => item.id === ex.id)
+      return exists ? prev.filter((item) => item.id !== ex.id) : [...prev, ex]
+    })
+  }
+
+  const handleConfirmBatchPick = () => {
+    if (batchSelected.length === 0) return
+    void triggerHaptic('success')
+    const target = pickerContext ? backTarget : '/plan-editor'
+    if (!pickerContext) {
+      oreaActions.setPickerContext({ source: 'plan-editor', dayIndex: 4 })
+    }
+    oreaActions.pickExercisesBatchForContext(batchSelected.map((ex) => exerciseToPlanItem(ex)))
+    setBatchSelected([])
     navigate(target)
   }
 
@@ -344,8 +365,18 @@ export default function Library() {
           <div className="grid">
             {shown.map((ex) => {
               const isFav = favoriteExercises.includes(ex.id)
+              const batchIndex = batchSelected.findIndex((item) => item.id === ex.id)
+              const isBatchPicked = batchIndex >= 0
               return (
-                <div className="ex-card" key={ex.id} style={{ position: 'relative' }}>
+                <div
+                  className="ex-card"
+                  key={ex.id}
+                  style={{
+                    position: 'relative',
+                    outline: isBatchPicked ? '2px solid var(--primary)' : undefined,
+                    boxShadow: isBatchPicked ? '0 8px 22px rgba(248, 112, 80, .18)' : undefined
+                  }}
+                >
                   <Link
                     to={`/exercise?id=${ex.id}`}
                     style={{ display: 'flex', flexDirection: 'column', flex: 1 }}
@@ -359,6 +390,29 @@ export default function Library() {
                           ;(e.currentTarget as HTMLImageElement).src = '/assets/ex-dumbbell.png'
                         }}
                       />
+                      {isBatchPicked ? (
+                        <span
+                          aria-label={`已勾选第 ${batchIndex + 1} 个`}
+                          style={{
+                            position: 'absolute',
+                            top: 6,
+                            left: 6,
+                            minWidth: 24,
+                            height: 24,
+                            padding: '0 6px',
+                            borderRadius: 'var(--r-pill)',
+                            background: 'var(--primary)',
+                            color: '#fff',
+                            fontSize: 12,
+                            fontWeight: 800,
+                            display: 'grid',
+                            placeItems: 'center',
+                            boxShadow: '0 2px 8px rgba(248, 112, 80, .35)'
+                          }}
+                        >
+                          ✓ {batchIndex + 1}
+                        </span>
+                      ) : null}
                       {isFav ? (
                         <span
                           aria-label="已收藏"
@@ -399,23 +453,37 @@ export default function Library() {
                     <div
                       style={{
                         display: 'flex',
-                        justifyContent: 'flex-end',
+                        gap: 6,
                         padding: '8px 4px 0'
                       }}
                     >
                       <button
                         type="button"
-                        className="btn btn-primary"
+                        className={isBatchPicked ? 'btn btn-primary' : 'btn btn-soft'}
                         style={{
                           height: 34,
-                          padding: '0 12px',
+                          padding: '0 10px',
                           borderRadius: 'var(--r-pill)',
                           fontSize: 'var(--fs-12)',
-                          width: '100%'
+                          flex: 1
+                        }}
+                        onClick={() => toggleBatchSelect(ex)}
+                      >
+                        {isBatchPicked ? `✓ 已选 #${batchIndex + 1}` : '☐ 多选'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        style={{
+                          height: 34,
+                          padding: '0 10px',
+                          borderRadius: 'var(--r-pill)',
+                          fontSize: 'var(--fs-12)',
+                          flex: '0 0 auto'
                         }}
                         onClick={() => handlePickExercise(ex)}
                       >
-                        ＋ 选入
+                        单选
                       </button>
                     </div>
                   ) : null}
@@ -486,6 +554,76 @@ export default function Library() {
                 <span className="lr-v">{hasActiveFilters ? '重置' : '已是默认'}</span>
               </button>
             </div>
+          </div>
+        </div>
+      ) : null}
+
+      {isPickMode && batchSelected.length > 0 ? (
+        <div
+          style={{
+            position: 'fixed',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            bottom: 86,
+            width: 'calc(100% - 28px)',
+            maxWidth: 366,
+            zIndex: 75,
+            background: 'rgba(11, 26, 51, 0.94)',
+            backdropFilter: 'blur(14px)',
+            borderRadius: 999,
+            padding: '8px 10px 8px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            boxShadow: '0 14px 36px rgba(11, 26, 51, .28)'
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
+            <b style={{ fontSize: 'var(--fs-13)', color: '#fff' }}>
+              已选 {batchSelected.length} 个动作{pickingDayLabel ? ` → ${pickingDayLabel}` : ''}
+            </b>
+            <span
+              style={{
+                fontSize: 11,
+                color: 'rgba(255,255,255,.72)',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              {batchSelected.map((e) => zhName(e.name)).join(' · ')}
+            </span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+            <button
+              type="button"
+              onClick={() => {
+                void triggerHaptic('light')
+                setBatchSelected([])
+              }}
+              style={{
+                height: 34,
+                padding: '0 10px',
+                borderRadius: 999,
+                border: '1px solid rgba(255,255,255,.22)',
+                background: 'transparent',
+                color: '#fff',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              清空
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ height: 34, padding: '0 14px', borderRadius: 999, fontSize: 12, fontWeight: 700 }}
+              onClick={handleConfirmBatchPick}
+            >
+              一键添加 ({batchSelected.length})
+            </button>
           </div>
         </div>
       ) : null}

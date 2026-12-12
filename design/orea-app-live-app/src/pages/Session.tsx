@@ -363,9 +363,119 @@ export default function Session({ forceState }: { forceState?: S } = {}) {
                     </span>
                   )
                 })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    void triggerHaptic('tick')
+                    setState((s) => {
+                      if (!s.activeSession) return s
+                      const nextExs = s.activeSession.exercises.map((ex, idx) =>
+                        idx === exerciseIdx ? { ...ex, sets: Math.min(12, ex.sets + 1) } : ex
+                      )
+                      return { ...s, activeSession: { ...s.activeSession, exercises: nextExs } }
+                    })
+                  }}
+                  style={{
+                    height: '28px',
+                    padding: '0 10px',
+                    borderRadius: '999px',
+                    background: 'var(--primary-soft)',
+                    color: 'var(--primary-deep)',
+                    fontSize: '12px',
+                    fontWeight: 700
+                  }}
+                >
+                  ＋ 添加一组
+                </button>
                 <span className="sets-hint">
                   已完成 {completedCount} / {curEx.sets} 组
                 </span>
+              </div>
+
+              {/* 跟练模式内联动作示范图（对标笔记 02-05） */}
+              {sess?.followAlong ? (
+                <div
+                  style={{
+                    marginTop: '12px',
+                    borderRadius: '18px',
+                    overflow: 'hidden',
+                    background: 'var(--surface-2)',
+                    border: '1px solid var(--line)',
+                    position: 'relative',
+                    display: 'grid',
+                    placeItems: 'center',
+                    padding: '10px'
+                  }}
+                >
+                  <img
+                    src={resolveMediaUrl(curEx.img)}
+                    alt={curEx.name}
+                    style={{ width: '100%', maxHeight: '164px', objectFit: 'contain', borderRadius: '12px' }}
+                  />
+                  <span
+                    style={{
+                      position: 'absolute',
+                      left: '10px',
+                      top: '10px',
+                      padding: '3px 9px',
+                      borderRadius: '999px',
+                      background: 'rgba(11, 26, 51, 0.72)',
+                      color: '#fff',
+                      fontSize: '11px',
+                      fontWeight: 700
+                    }}
+                  >
+                    跟练示范 · {curEx.muscle}
+                  </span>
+                </div>
+              ) : null}
+
+              {/* 全组明细同屏一览表（对标笔记 02-04） */}
+              <div
+                style={{
+                  marginTop: '12px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px'
+                }}
+              >
+                <div style={{ display: 'grid', gridTemplateColumns: '42px 1fr 1fr 56px', fontSize: '11px', color: 'var(--muted)', padding: '0 8px' }}>
+                  <span>组次</span>
+                  <span>重量</span>
+                  <span>次数</span>
+                  <span style={{ textAlign: 'right' }}>状态</span>
+                </div>
+                {Array.from({ length: curEx.sets }).map((_, i) => {
+                  const doneSet = curEx.completedSets[i]
+                  const isNow = i === completedCount
+                  return (
+                    <div
+                      key={i}
+                      className="num"
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '42px 1fr 1fr 56px',
+                        alignItems: 'center',
+                        padding: '8px 10px',
+                        borderRadius: '12px',
+                        background: doneSet
+                          ? 'rgba(47, 209, 103, 0.12)'
+                          : isNow
+                            ? 'var(--primary-soft)'
+                            : 'var(--surface-2)',
+                        fontSize: '13px',
+                        fontWeight: 600
+                      }}
+                    >
+                      <span>#{i + 1}</span>
+                      <span>{doneSet ? `${doneSet.weightKg} kg` : `${sess?.currentWeightKg ?? curEx.weightKg} kg`}</span>
+                      <span>{doneSet ? `${doneSet.reps} 次` : `${sess?.currentReps ?? curEx.reps} 次`}</span>
+                      <span style={{ textAlign: 'right', color: doneSet ? '#146c36' : isNow ? 'var(--primary-deep)' : 'var(--muted)' }}>
+                        {doneSet ? '✓ 完成' : isNow ? '进行中' : '待练'}
+                      </span>
+                    </div>
+                  )
+                })}
               </div>
             </section>
 

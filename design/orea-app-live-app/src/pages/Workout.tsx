@@ -15,6 +15,102 @@ import {
 } from '../lib/store'
 import './workout.css'
 
+type SportCatalogItem = {
+  id: string
+  label: string
+  icon: string
+  color: string
+  kind: 'strength' | 'walk' | 'cardio'
+  kcalPerMin: number
+  kmPerMin?: number
+  defaultHr: number
+}
+
+const SPORT_CATALOG: SportCatalogItem[] = [
+  { id: 'indoor-walk', label: '室内步行', icon: '🚶', color: '#3b82f6', kind: 'walk', kcalPerMin: 4.6, kmPerMin: 0.08, defaultHr: 108 },
+  { id: 'outdoor-run', label: '户外跑步', icon: '🏃', color: '#f97316', kind: 'cardio', kcalPerMin: 10.2, kmPerMin: 0.16, defaultHr: 148 },
+  { id: 'incline-walk', label: '爬坡快走', icon: '⛰️', color: '#10b981', kind: 'walk', kcalPerMin: 7.4, kmPerMin: 0.085, defaultHr: 132 },
+  { id: 'badminton', label: '羽毛球', icon: '🏸', color: '#06b6d4', kind: 'cardio', kcalPerMin: 8.6, defaultHr: 142 },
+  { id: 'swim', label: '泳池游泳', icon: '🏊', color: '#0ea5e9', kind: 'cardio', kcalPerMin: 9.4, kmPerMin: 0.04, defaultHr: 138 },
+  { id: 'yoga', label: '瑜伽拉伸', icon: '🧘', color: '#8b5cf6', kind: 'walk', kcalPerMin: 3.8, defaultHr: 98 },
+  { id: 'rope', label: '燃脂跳绳', icon: '🪢', color: '#f43f5e', kind: 'cardio', kcalPerMin: 11.5, defaultHr: 156 },
+  { id: 'cycling', label: '户外骑行', icon: '🚴', color: '#22c55e', kind: 'cardio', kcalPerMin: 8.2, kmPerMin: 0.32, defaultHr: 136 },
+  { id: 'basketball', label: '篮球对抗', icon: '🏀', color: '#ea580c', kind: 'cardio', kcalPerMin: 9.2, defaultHr: 150 },
+  { id: 'tennis', label: '网球练习', icon: '🎾', color: '#84cc16', kind: 'cardio', kcalPerMin: 8.0, defaultHr: 138 },
+  { id: 'strength', label: '力量训练', icon: '🏋️', color: '#f87050', kind: 'strength', kcalPerMin: 7.2, defaultHr: 126 },
+  { id: 'hiit', label: 'HIIT 间歇', icon: '⚡', color: '#ec4899', kind: 'cardio', kcalPerMin: 11.8, defaultHr: 162 }
+]
+
+function inferSportMeta(log: WorkoutLog): { icon: string; color: string; hr: number } {
+  const byCategory = SPORT_CATALOG.find((s) => s.id === log.sportCategory || log.title.includes(s.label))
+  if (byCategory) {
+    return {
+      icon: log.sportIcon || byCategory.icon,
+      color: byCategory.color,
+      hr: log.avgHr || byCategory.defaultHr
+    }
+  }
+  if (log.kind === 'strength') return { icon: log.sportIcon || '🏋️', color: '#f87050', hr: log.avgHr || 124 + log.intensity * 4 }
+  if (log.kind === 'walk') return { icon: log.sportIcon || '🚶', color: '#3b82f6', hr: log.avgHr || 104 + log.intensity * 5 }
+  return { icon: log.sportIcon || '🏃', color: '#f97316', hr: log.avgHr || 132 + log.intensity * 5 }
+}
+
+function buildHeartRateSeries(avgHr: number, intensity: number): number[] {
+  const peak = Math.min(188, avgHr + 12 + intensity * 3)
+  const warm = Math.max(84, avgHr - 24)
+  const cool = Math.max(90, avgHr - 18)
+  return [
+    warm,
+    Math.round((warm + avgHr) / 2),
+    avgHr - 4,
+    avgHr + 6,
+    peak - 4,
+    peak,
+    avgHr + 8,
+    peak - 2,
+    avgHr + 5,
+    avgHr - 2,
+    Math.round((avgHr + cool) / 2),
+    cool
+  ]
+}
+
+function buildHrZones(avgHr: number): { label: string; range: string; pct: number; color: string }[] {
+  if (avgHr >= 148) {
+    return [
+      { label: '极限区', range: '165+', pct: 16, color: '#ef4444' },
+      { label: '无氧耐力', range: '150-164', pct: 34, color: '#f97316' },
+      { label: '有氧强化', range: '135-149', pct: 30, color: '#f59e0b' },
+      { label: '燃脂区间', range: '115-134', pct: 14, color: '#22c55e' },
+      { label: '热身恢复', range: '<115', pct: 6, color: '#3b82f6' }
+    ]
+  }
+  if (avgHr >= 125) {
+    return [
+      { label: '极限区', range: '165+', pct: 4, color: '#ef4444' },
+      { label: '无氧耐力', range: '150-164', pct: 14, color: '#f97316' },
+      { label: '有氧强化', range: '135-149', pct: 32, color: '#f59e0b' },
+      { label: '燃脂区间', range: '115-134', pct: 38, color: '#22c55e' },
+      { label: '热身恢复', range: '<115', pct: 12, color: '#3b82f6' }
+    ]
+  }
+  return [
+    { label: '极限区', range: '165+', pct: 0, color: '#ef4444' },
+    { label: '无氧耐力', range: '150-164', pct: 4, color: '#f97316' },
+    { label: '有氧强化', range: '135-149', pct: 14, color: '#f59e0b' },
+    { label: '燃脂区间', range: '115-134', pct: 48, color: '#22c55e' },
+    { label: '热身恢复', range: '<115', pct: 34, color: '#3b82f6' }
+  ]
+}
+
+function formatPace(durationMin: number, distanceKm?: number): string {
+  if (!distanceKm || distanceKm <= 0) return '—'
+  const paceMin = durationMin / distanceKm
+  const mins = Math.floor(paceMin)
+  const secs = Math.round((paceMin - mins) * 60)
+  return `${mins}'${String(secs).padStart(2, '0')}"/km`
+}
+
 export default function Workout() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
@@ -23,6 +119,17 @@ export default function Workout() {
 
   const activeTab = params.get('tab') === 'history' ? 'history' : 'plan'
   const qDay = params.get('day')
+
+  const [viewMode, setViewMode] = useState<'sport' | 'fitness'>(() =>
+    params.get('view') === 'sport' ? 'sport' : 'fitness'
+  )
+  const [statsRange, setStatsRange] = useState<'week' | 'month'>('week')
+  const [detailLog, setDetailLog] = useState<WorkoutLog | null>(null)
+  const [shareOpts, setShareOpts] = useState({
+    progress: true,
+    hrChart: true,
+    hrZones: true
+  })
 
   const [idx, setIdx] = useState(() => {
     if (qDay) {
@@ -39,9 +146,11 @@ export default function Workout() {
   const [importInput, setImportInput] = useState('')
   const [toast, setToast] = useState<string | null>(null)
   const [quickLogOpen, setQuickLogOpen] = useState(false)
-  const [quickKind, setQuickKind] = useState<'cardio' | 'walk' | 'strength'>('cardio')
-  const [quickTitle, setQuickTitle] = useState('燃脂有氧跑')
+  const [quickSportId, setQuickSportId] = useState<string>('outdoor-run')
+  const [quickTitle, setQuickTitle] = useState('户外跑步')
   const [quickMin, setQuickMin] = useState(30)
+  const [quickCustomKcal, setQuickCustomKcal] = useState<string>('')
+  const [quickCustomKm, setQuickCustomKm] = useState<string>('')
 
   const showToast = (msg: string) => {
     setToast(msg)
@@ -278,23 +387,113 @@ export default function Workout() {
     }
   }
 
+  const selectedSport = useMemo(
+    () => SPORT_CATALOG.find((s) => s.id === quickSportId) ?? SPORT_CATALOG[1],
+    [quickSportId]
+  )
+
+  const sportStats = useMemo(() => {
+    const weekDates = BASE_WEEK_DATES.map((d) => d.date)
+    const weekDateSet = new Set<string>(weekDates)
+    const currentMonthPrefix = activeDate.slice(0, 7)
+
+    const scopedLogs =
+      statsRange === 'week'
+        ? workoutLogs.filter((l) => weekDateSet.has(l.date))
+        : workoutLogs.filter((l) => l.date.startsWith(currentMonthPrefix))
+
+    const effectiveLogs = scopedLogs.length > 0 ? scopedLogs : workoutLogs
+    const totalKcal = effectiveLogs.reduce((s, l) => s + l.kcal, 0)
+    const totalMin = effectiveLogs.reduce((s, l) => s + l.durationMin, 0)
+    const daysDivisor = statsRange === 'week' ? 7 : 30
+    const avgDailyKcal = Math.round(totalKcal / daysDivisor)
+
+    const weightedHrSum = effectiveLogs.reduce((s, l) => {
+      const m = inferSportMeta(l)
+      return s + m.hr * Math.max(1, l.durationMin)
+    }, 0)
+    const avgHr = totalMin > 0 ? Math.round(weightedHrSum / totalMin) : 132
+
+    const weekDayBuckets = BASE_WEEK_DATES.map((d) => {
+      const logs = workoutLogs.filter((l) => l.date === d.date)
+      const kcal = logs.reduce((s, l) => s + l.kcal, 0)
+      const primary = logs[0] ? inferSportMeta(logs[0]) : null
+      return {
+        ...d,
+        logs,
+        kcal,
+        primary
+      }
+    })
+
+    const weekActiveCount = weekDayBuckets.filter((b) => b.logs.length > 0).length
+
+    const chartBars =
+      statsRange === 'week'
+        ? weekDayBuckets.map((b) => ({
+            key: b.date,
+            label: `周${b.w}`,
+            kcal: b.kcal,
+            active: b.date === activeDate
+          }))
+        : [0, 1, 2, 3].map((wk) => {
+            const startDay = wk * 7 + 1
+            const endDay = wk === 3 ? 31 : (wk + 1) * 7
+            const wkKcal = workoutLogs
+              .filter((l) => {
+                if (!l.date.startsWith(currentMonthPrefix)) return false
+                const dayNum = Number(l.date.slice(8, 10))
+                return dayNum >= startDay && dayNum <= endDay
+              })
+              .reduce((s, l) => s + l.kcal, 0)
+            return {
+              key: `wk-${wk}`,
+              label: `第${wk + 1}周`,
+              kcal: wkKcal,
+              active: wk === 1
+            }
+          })
+
+    const maxBarKcal = Math.max(200, ...chartBars.map((b) => b.kcal))
+
+    return {
+      totalKcal,
+      totalMin,
+      avgDailyKcal,
+      avgHr,
+      weekDayBuckets,
+      weekActiveCount,
+      chartBars,
+      maxBarKcal,
+      count: effectiveLogs.length
+    }
+  }, [workoutLogs, statsRange, activeDate])
+
   const handleSaveQuickWorkout = () => {
-    const kcalRate = quickKind === 'cardio' ? 8.5 : quickKind === 'strength' ? 7.2 : 5.2
-    const kcal = Math.round(quickMin * kcalRate)
-    const volume = quickKind === 'strength' ? quickMin * 55 : 0
-    const sets = quickKind === 'strength' ? Math.max(4, Math.round(quickMin / 3.5)) : 1
+    const sport = selectedSport
+    const estKcal = Math.round(quickMin * sport.kcalPerMin)
+    const kcal = quickCustomKcal.trim() ? Math.max(10, Math.round(Number(quickCustomKcal) || estKcal)) : estKcal
+    const estKm = sport.kmPerMin ? Math.round(quickMin * sport.kmPerMin * 10) / 10 : undefined
+    const distanceKm = quickCustomKm.trim()
+      ? Math.max(0.1, Math.round((Number(quickCustomKm) || 0) * 10) / 10)
+      : estKm
+    const volume = sport.kind === 'strength' ? quickMin * 55 : 0
+    const sets = sport.kind === 'strength' ? Math.max(4, Math.round(quickMin / 3.5)) : 1
     const newLog: WorkoutLog = {
       id: `wl-${Date.now()}`,
       date: activeDate,
       weekdayLabel: `周${weekMeta.w}`,
-      title: quickTitle.trim() || (quickKind === 'cardio' ? '自由有氧训练' : quickKind === 'walk' ? '户外快走' : '自由力量训练'),
-      kind: quickKind,
+      title: quickTitle.trim() || sport.label,
+      kind: sport.kind,
       durationMin: quickMin,
       completedSets: sets,
       totalVolumeKg: volume,
-      distanceKm: quickKind === 'strength' ? undefined : Math.round(quickMin * (quickKind === 'walk' ? 0.09 : 0.16) * 10) / 10,
+      distanceKm,
+      avgHr: sport.defaultHr,
+      sportIcon: sport.icon,
+      sportCategory: sport.id,
       kcal,
-      intensity: 3
+      intensity: sport.defaultHr >= 150 ? 4 : sport.defaultHr >= 130 ? 3 : 2
     }
     setState((s) => {
       const prevM = s.metricsByDate[activeDate] ?? {
@@ -315,7 +514,151 @@ export default function Workout() {
     })
     void triggerHaptic('success')
     setQuickLogOpen(false)
+    setQuickCustomKcal('')
+    setQuickCustomKm('')
     showToast(`已记录「${newLog.title}」· 消耗 ${kcal} kcal`)
+  }
+
+  const handleExportWorkoutDetailPng = (log: WorkoutLog) => {
+    const meta = inferSportMeta(log)
+    const activeKcal = Math.round(log.kcal * 0.84)
+    const monthPrefix = log.date.slice(0, 7)
+    const monthTotalKcal = Math.max(
+      log.kcal,
+      workoutLogs.filter((l) => l.date.startsWith(monthPrefix)).reduce((s, l) => s + l.kcal, 0)
+    )
+    const contribPct = Math.min(100, Math.round((log.kcal / monthTotalKcal) * 100))
+    const series = buildHeartRateSeries(meta.hr, log.intensity)
+    const zones = buildHrZones(meta.hr)
+
+    const canvas = document.createElement('canvas')
+    canvas.width = 780
+    canvas.height = 1120
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 780, 1120)
+    bgGrad.addColorStop(0, '#0f172a')
+    bgGrad.addColorStop(1, '#1e293b')
+    ctx.fillStyle = bgGrad
+    ctx.fillRect(0, 0, 780, 1120)
+
+    ctx.fillStyle = meta.color
+    ctx.globalAlpha = 0.16
+    ctx.beginPath()
+    ctx.arc(660, 120, 220, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalAlpha = 1
+
+    ctx.fillStyle = 'rgba(255,255,255,0.68)'
+    ctx.font = '600 22px system-ui, -apple-system, sans-serif'
+    ctx.fillText(`OREA SPORT · ${log.date} ${log.weekdayLabel}`, 48, 72)
+
+    ctx.fillStyle = '#ffffff'
+    ctx.font = '800 44px system-ui, -apple-system, sans-serif'
+    ctx.fillText(`${meta.icon} ${log.title}`, 48, 134)
+
+    const metrics: [string, string][] = [
+      ['运动时长', `${log.durationMin} min`],
+      ['总消耗 / 动态', `${log.kcal} / ${activeKcal} kcal`],
+      [log.distanceKm ? '运动距离' : '训练容量', log.distanceKm ? `${log.distanceKm} km` : `${log.totalVolumeKg} kg`],
+      [log.distanceKm ? '平均配速' : '平均心率', log.distanceKm ? formatPace(log.durationMin, log.distanceKm) : `${meta.hr} bpm`]
+    ]
+    metrics.forEach(([k, v], i) => {
+      const col = i % 2
+      const row = Math.floor(i / 2)
+      const x = 48 + col * 352
+      const y = 178 + row * 124
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'
+      ctx.beginPath()
+      ctx.roundRect(x, y, 332, 106, 22)
+      ctx.fill()
+      ctx.fillStyle = 'rgba(255,255,255,0.62)'
+      ctx.font = '500 20px system-ui, -apple-system, sans-serif'
+      ctx.fillText(k, x + 22, y + 38)
+      ctx.fillStyle = '#ffffff'
+      ctx.font = '800 32px system-ui, -apple-system, sans-serif'
+      ctx.fillText(v, x + 22, y + 82)
+    })
+
+    let cursorY = 450
+
+    if (shareOpts.progress) {
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'
+      ctx.beginPath()
+      ctx.roundRect(48, cursorY, 684, 118, 22)
+      ctx.fill()
+      ctx.fillStyle = '#ffffff'
+      ctx.font = '700 24px system-ui, -apple-system, sans-serif'
+      ctx.fillText(`本月消耗贡献 · ${contribPct}%`, 72, cursorY + 42)
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'
+      ctx.beginPath()
+      ctx.roundRect(72, cursorY + 66, 636, 20, 10)
+      ctx.fill()
+      ctx.fillStyle = meta.color
+      ctx.beginPath()
+      ctx.roundRect(72, cursorY + 66, Math.max(24, (636 * contribPct) / 100), 20, 10)
+      ctx.fill()
+      cursorY += 144
+    }
+
+    if (shareOpts.hrChart) {
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'
+      ctx.beginPath()
+      ctx.roundRect(48, cursorY, 684, 204, 22)
+      ctx.fill()
+      ctx.fillStyle = '#ffffff'
+      ctx.font = '700 24px system-ui, -apple-system, sans-serif'
+      ctx.fillText(`心率曲线 · 平均 ${meta.hr} bpm`, 72, cursorY + 40)
+
+      const minV = Math.min(...series) - 10
+      const maxV = Math.max(...series) + 10
+      ctx.strokeStyle = '#fb7185'
+      ctx.lineWidth = 5
+      ctx.beginPath()
+      series.forEach((v, i) => {
+        const px = 76 + (i / (series.length - 1)) * 628
+        const py = cursorY + 176 - ((v - minV) / Math.max(1, maxV - minV)) * 108
+        if (i === 0) ctx.moveTo(px, py)
+        else ctx.lineTo(px, py)
+      })
+      ctx.stroke()
+      cursorY += 228
+    }
+
+    if (shareOpts.hrZones) {
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'
+      ctx.beginPath()
+      ctx.roundRect(48, cursorY, 684, 210, 22)
+      ctx.fill()
+      ctx.fillStyle = '#ffffff'
+      ctx.font = '700 24px system-ui, -apple-system, sans-serif'
+      ctx.fillText('心率区间分布', 72, cursorY + 38)
+      zones.forEach((z, i) => {
+        const y = cursorY + 60 + i * 28
+        ctx.fillStyle = 'rgba(255,255,255,0.75)'
+        ctx.font = '500 18px system-ui, -apple-system, sans-serif'
+        ctx.fillText(`${z.label}`, 72, y + 14)
+        ctx.fillStyle = 'rgba(255,255,255,0.14)'
+        ctx.beginPath()
+        ctx.roundRect(176, y + 2, 440, 14, 7)
+        ctx.fill()
+        ctx.fillStyle = z.color
+        ctx.beginPath()
+        ctx.roundRect(176, y + 2, Math.max(8, (440 * z.pct) / 100), 14, 7)
+        ctx.fill()
+        ctx.fillStyle = '#ffffff'
+        ctx.fillText(`${z.pct}%`, 632, y + 14)
+      })
+    }
+
+    const url = canvas.toDataURL('image/png')
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `orea-workout-${log.date}.png`
+    a.click()
+    void triggerHaptic('success')
+    showToast('运动详情分享卡已导出 PNG')
   }
 
   const posterArgs = useMemo(
@@ -367,8 +710,66 @@ export default function Workout() {
 
         <div className="topbar">
           <div className="topbar-row">
-            <h1 className="page-title">运动</h1>
+            <div
+              role="tablist"
+              aria-label="运动与健身双视角切换"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                padding: 4,
+                borderRadius: 999,
+                background: 'rgba(11, 26, 51, 0.06)'
+              }}
+            >
+              {(
+                [
+                  ['sport', '运动'],
+                  ['fitness', '健身']
+                ] as const
+              ).map(([m, label]) => {
+                const active = viewMode === m
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      void triggerHaptic('tick')
+                      setViewMode(m)
+                    }}
+                    style={{
+                      height: 34,
+                      padding: '0 16px',
+                      borderRadius: 999,
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: 'var(--fs-15)',
+                      fontWeight: active ? 800 : 600,
+                      background: active ? '#fff' : 'transparent',
+                      color: active ? 'var(--ink)' : 'var(--muted)',
+                      boxShadow: active ? '0 2px 8px rgba(11, 26, 51, 0.08)' : 'none',
+                      transition: 'all .18s ease'
+                    }}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
+            </div>
             <div className="top-actions">
+              <button
+                type="button"
+                className="dot-btn"
+                aria-label="快速记录运动"
+                onClick={() => {
+                  void triggerHaptic('light')
+                  setQuickLogOpen(true)
+                }}
+              >
+                <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1 }}>＋</span>
+              </button>
               <Link className="dot-btn" to="/insights" aria-label="训练分布">
                 <svg width="19" height="19" aria-hidden="true">
                   <use href="/icons.svg#chart"></use>
@@ -390,53 +791,337 @@ export default function Workout() {
             </div>
           </div>
 
-          <nav className="tabs" aria-label="训练分栏">
-            <a
-              href="#history"
-              aria-current={activeTab === 'history' ? 'page' : undefined}
-              onClick={switchTab('history')}
-            >
-              健身记录
-            </a>
-            <a
-              href="#plan"
-              aria-current={activeTab === 'plan' ? 'page' : undefined}
-              onClick={switchTab('plan')}
-            >
-              训练计划
-            </a>
-            <Link to="/library">全部动作</Link>
-          </nav>
-
-          <div className="week" aria-label="本周">
-            {BASE_WEEK_DATES.map((d, i) => {
-              const enabled = plan.days[i]?.enabled
-              return (
+          {viewMode === 'fitness' ? (
+            <>
+              <nav className="tabs" aria-label="训练分栏">
                 <a
-                  key={d.date}
-                  className={i === idx ? 'day on' : 'day'}
-                  data-day={d.d}
-                  href={`#day-${d.d}`}
-                  aria-current={i === idx ? 'date' : undefined}
-                  onClick={pickDay(i)}
+                  href="#history"
+                  aria-current={activeTab === 'history' ? 'page' : undefined}
+                  onClick={switchTab('history')}
                 >
-                  <span className="day-w">{d.w}</span>
-                  <span className="day-n">{d.d}</span>
-                  <i
-                    className="day-d"
-                    style={
-                      enabled && i !== idx
-                        ? { background: 'var(--c-burn)', width: 5, height: 5 }
-                        : undefined
-                    }
-                  ></i>
+                  健身记录
                 </a>
-              )
-            })}
-          </div>
+                <a
+                  href="#plan"
+                  aria-current={activeTab === 'plan' ? 'page' : undefined}
+                  onClick={switchTab('plan')}
+                >
+                  训练计划
+                </a>
+                <Link to="/library">全部动作</Link>
+              </nav>
+
+              <div className="week" aria-label="本周">
+                {BASE_WEEK_DATES.map((d, i) => {
+                  const enabled = plan.days[i]?.enabled
+                  return (
+                    <a
+                      key={d.date}
+                      className={i === idx ? 'day on' : 'day'}
+                      data-day={d.d}
+                      href={`#day-${d.d}`}
+                      aria-current={i === idx ? 'date' : undefined}
+                      onClick={pickDay(i)}
+                    >
+                      <span className="day-w">{d.w}</span>
+                      <span className="day-n">{d.d}</span>
+                      <i
+                        className="day-d"
+                        style={
+                          enabled && i !== idx
+                            ? { background: 'var(--c-burn)', width: 5, height: 5 }
+                            : undefined
+                        }
+                      ></i>
+                    </a>
+                  )
+                })}
+              </div>
+            </>
+          ) : (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingTop: 6
+              }}
+            >
+              <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>
+                有氧 · 球类 · 步行与心率统计
+              </span>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  gap: 4,
+                  padding: 3,
+                  borderRadius: 999,
+                  background: 'rgba(11, 26, 51, 0.06)'
+                }}
+              >
+                {(
+                  [
+                    ['week', '按周查看'],
+                    ['month', '按月查看']
+                  ] as const
+                ).map(([r, label]) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => {
+                      void triggerHaptic('tick')
+                      setStatsRange(r)
+                    }}
+                    style={{
+                      height: 28,
+                      padding: '0 10px',
+                      borderRadius: 999,
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: 11,
+                      fontWeight: statsRange === r ? 700 : 500,
+                      background: statsRange === r ? '#fff' : 'transparent',
+                      color: statsRange === r ? 'var(--ink)' : 'var(--muted)'
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
-        {activeTab === 'history' ? (
+        {viewMode === 'sport' ? (
+          <main className="content">
+            {/* 🔥 运动消耗柱状图卡片 */}
+            <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)', fontWeight: 600 }}>
+                    🔥 {statsRange === 'week' ? '本周运动消耗' : '本月运动消耗'}
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                    <b className="num" style={{ fontSize: 30, lineHeight: 1.05, color: 'var(--ink)' }}>
+                      {sportStats.totalKcal.toLocaleString()}
+                    </b>
+                    <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>kcal</span>
+                  </div>
+                </div>
+                <span
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: 'var(--c-burn)',
+                    background: 'var(--c-burn-soft)',
+                    padding: '4px 10px',
+                    borderRadius: 999
+                  }}
+                >
+                  日均 {sportStats.avgDailyKcal} kcal
+                </span>
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${sportStats.chartBars.length}, 1fr)`,
+                  gap: 8,
+                  alignItems: 'end',
+                  height: 118,
+                  paddingTop: 14
+                }}
+              >
+                {sportStats.chartBars.map((bar) => {
+                  const pct = bar.kcal > 0 ? Math.max(12, Math.round((bar.kcal / sportStats.maxBarKcal) * 100)) : 4
+                  return (
+                    <div
+                      key={bar.key}
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: 6,
+                        height: '100%',
+                        justifyContent: 'flex-end'
+                      }}
+                    >
+                      <span className="num" style={{ fontSize: 10, color: bar.kcal > 0 ? 'var(--ink-soft)' : 'transparent' }}>
+                        {bar.kcal}
+                      </span>
+                      <div
+                        style={{
+                          width: '100%',
+                          maxWidth: 26,
+                          height: `${pct}%`,
+                          borderRadius: '8px 8px 4px 4px',
+                          background:
+                            bar.kcal > 0
+                              ? bar.active
+                                ? 'linear-gradient(180deg, #ff6b4a 0%, #f87050 100%)'
+                                : 'linear-gradient(180deg, rgba(248,112,80,.78) 0%, rgba(248,112,80,.42) 100%)'
+                              : 'rgba(11, 26, 51, 0.07)',
+                          transition: 'height .25s ease'
+                        }}
+                      />
+                      <span style={{ fontSize: 11, color: bar.active ? 'var(--ink)' : 'var(--muted)', fontWeight: bar.active ? 700 : 500 }}>
+                        {bar.label}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+
+            {/* 双列指标卡：运动时长 + 平均心率 */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)', fontWeight: 600 }}>🕒 运动时长</span>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+                  <b className="num" style={{ fontSize: 24, color: 'var(--ink)' }}>
+                    {sportStats.totalMin}
+                  </b>
+                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>min</span>
+                </div>
+                <span style={{ fontSize: 11, color: 'var(--muted)' }}>
+                  约 {(sportStats.totalMin / 60).toFixed(1)} 小时 · 共 {sportStats.count} 次
+                </span>
+              </section>
+
+              <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)', fontWeight: 600 }}>💗 平均心率</span>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+                  <b className="num" style={{ fontSize: 24, color: '#e11d48' }}>
+                    {sportStats.avgHr}
+                  </b>
+                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>bpm</span>
+                </div>
+                <span style={{ fontSize: 11, color: '#e11d48', fontWeight: 600 }}>
+                  {sportStats.avgHr >= 145 ? '高效有氧区' : sportStats.avgHr >= 120 ? '黄金燃脂区' : '轻松恢复区'}
+                </span>
+              </section>
+            </div>
+
+            {/* 📅 7 日彩色运动图标打卡条 */}
+            <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <b style={{ fontSize: 'var(--fs-15)' }}>📅 本周已运动 {sportStats.weekActiveCount} 次</b>
+                <button
+                  type="button"
+                  className="btn btn-soft"
+                  style={{ height: 30, padding: '0 10px', fontSize: 11, borderRadius: 999 }}
+                  onClick={() => {
+                    void triggerHaptic('light')
+                    setQuickLogOpen(true)
+                  }}
+                >
+                  + 记录运动
+                </button>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6 }}>
+                {sportStats.weekDayBuckets.map((b) => (
+                  <button
+                    key={b.date}
+                    type="button"
+                    onClick={() => {
+                      void triggerHaptic('tick')
+                      if (b.logs[0]) {
+                        setDetailLog(b.logs[0])
+                      } else {
+                        const targetIdx = BASE_WEEK_DATES.findIndex((d) => d.date === b.date)
+                        if (targetIdx >= 0) setIdx(targetIdx)
+                        setQuickLogOpen(true)
+                      }
+                    }}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 5,
+                      border: 'none',
+                      background: 'transparent',
+                      padding: 0,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>{b.w}</span>
+                    <span
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: '50%',
+                        display: 'grid',
+                        placeItems: 'center',
+                        fontSize: b.primary ? 17 : 12,
+                        background: b.primary ? `${b.primary.color}1F` : 'rgba(11,26,51,0.04)',
+                        border: b.primary ? `1.5px solid ${b.primary.color}` : '1.5px dashed rgba(11,26,51,0.14)',
+                        color: 'var(--muted)'
+                      }}
+                    >
+                      {b.primary ? b.primary.icon : '·'}
+                    </span>
+                    <span className="num" style={{ fontSize: 10, color: b.kcal > 0 ? 'var(--ink-soft)' : 'var(--muted-2)' }}>
+                      {b.kcal > 0 ? `${b.kcal}` : '休'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <SectionHead title={`运动记录明细（${workoutLogs.length}）`} href="/insights" more="更多洞察" />
+
+            <section className="card ex-list">
+              {workoutLogs.map((log) => {
+                const meta = inferSportMeta(log)
+                return (
+                  <div
+                    key={log.id}
+                    className="ex"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      void triggerHaptic('light')
+                      setDetailLog(log)
+                    }}
+                  >
+                    <span
+                      className="ex-thumb"
+                      style={{
+                        background: `${meta.color}1A`,
+                        display: 'grid',
+                        placeItems: 'center',
+                        fontSize: 22
+                      }}
+                    >
+                      {meta.icon}
+                    </span>
+                    <span className="ex-body">
+                      <span className="ex-name">{log.title}</span>
+                      <span className="ex-meta">
+                        {log.date.slice(5)} {log.weekdayLabel}
+                        <i></i>
+                        {log.durationMin} 分钟
+                        <i></i>
+                        💗 {meta.hr} bpm
+                        {log.distanceKm ? (
+                          <>
+                            <i></i>
+                            {log.distanceKm} km
+                          </>
+                        ) : null}
+                      </span>
+                    </span>
+                    <span
+                      className="num"
+                      style={{ fontSize: 'var(--fs-13)', fontWeight: 700, color: 'var(--c-burn)', whiteSpace: 'nowrap' }}
+                    >
+                      -{log.kcal} kcal
+                    </span>
+                  </div>
+                )
+              })}
+            </section>
+          </main>
+        ) : activeTab === 'history' ? (
           <main className="content">
             <section className="card stats">
               <div className="stat">
@@ -492,11 +1177,10 @@ export default function Workout() {
                 <div
                   key={log.id}
                   className="ex"
-                  style={{ cursor: log.exerciseIds?.length ? 'pointer' : 'default' }}
+                  style={{ cursor: 'pointer' }}
                   onClick={() => {
-                    if (log.exerciseIds?.[0]) {
-                      navigate(`/exercise?id=${log.exerciseIds[0]}`)
-                    }
+                    void triggerHaptic('light')
+                    setDetailLog(log)
                   }}
                 >
                   <span
@@ -872,33 +1556,59 @@ export default function Workout() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <b style={{ fontSize: 'var(--fs-17)' }}>记录自由运动打卡</b>
+              <b style={{ fontSize: 'var(--fs-17)' }}>选择运动项目（12 种）</b>
               <button type="button" className="dot-btn" onClick={() => setQuickLogOpen(false)} aria-label="关闭">
                 ✕
               </button>
             </div>
 
-            <div style={{ display: 'flex', gap: 8 }}>
-              {(
-                [
-                  ['cardio', '燃脂有氧', '燃脂有氧跑'],
-                  ['walk', '户外步行', '室外快走'],
-                  ['strength', '自由力量', '自由力量加练']
-                ] as const
-              ).map(([k, label, defTitle]) => (
-                <button
-                  key={k}
-                  type="button"
-                  className={quickKind === k ? 'btn btn-primary' : 'btn btn-ghost'}
-                  style={{ flex: 1, height: 42, padding: 0, fontSize: 'var(--fs-13)' }}
-                  onClick={() => {
-                    setQuickKind(k)
-                    setQuickTitle(defTitle)
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(4, 1fr)',
+                gap: 8,
+                maxHeight: 204,
+                overflowY: 'auto'
+              }}
+            >
+              {SPORT_CATALOG.map((sport) => {
+                const active = quickSportId === sport.id
+                return (
+                  <button
+                    key={sport.id}
+                    type="button"
+                    onClick={() => {
+                      void triggerHaptic('tick')
+                      setQuickSportId(sport.id)
+                      setQuickTitle(sport.label)
+                      setQuickCustomKcal('')
+                      setQuickCustomKm('')
+                    }}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: 4,
+                      padding: '8px 4px',
+                      borderRadius: 12,
+                      border: active ? `1.5px solid ${sport.color}` : '1px solid var(--line)',
+                      background: active ? `${sport.color}18` : 'var(--surface-2)',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <span style={{ fontSize: 18 }}>{sport.icon}</span>
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontWeight: active ? 700 : 500,
+                        color: active ? 'var(--ink)' : 'var(--muted)'
+                      }}
+                    >
+                      {sport.label}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
 
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -907,7 +1617,7 @@ export default function Workout() {
                 value={quickTitle}
                 onChange={(e) => setQuickTitle(e.target.value)}
                 style={{
-                  height: 44,
+                  height: 42,
                   borderRadius: 'var(--r-sm)',
                   border: '1px solid var(--line-strong)',
                   padding: '0 12px',
@@ -919,9 +1629,11 @@ export default function Workout() {
             </label>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>训练时长（{quickMin} 分钟）</span>
+              <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>
+                训练时长（{quickMin} 分钟 · 预估 {Math.round(quickMin * selectedSport.kcalPerMin)} kcal）
+              </span>
               <div style={{ display: 'flex', gap: 8 }}>
-                {[15, 30, 45, 60].map((m) => (
+                {[15, 30, 45, 60, 90].map((m) => (
                   <button
                     key={m}
                     type="button"
@@ -933,10 +1645,52 @@ export default function Workout() {
                     }
                     onClick={() => setQuickMin(m)}
                   >
-                    {m} min
+                    {m}m
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span style={{ fontSize: 11, color: 'var(--muted)' }}>自定义消耗 (kcal，可空)</span>
+                <input
+                  type="number"
+                  placeholder={String(Math.round(quickMin * selectedSport.kcalPerMin))}
+                  value={quickCustomKcal}
+                  onChange={(e) => setQuickCustomKcal(e.target.value)}
+                  style={{
+                    height: 38,
+                    borderRadius: 'var(--r-sm)',
+                    border: '1px solid var(--line-strong)',
+                    padding: '0 10px',
+                    font: 'inherit',
+                    fontSize: 'var(--fs-13)',
+                    background: 'var(--surface)',
+                    color: 'var(--ink)'
+                  }}
+                />
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span style={{ fontSize: 11, color: 'var(--muted)' }}>运动距离 (km，可空)</span>
+                <input
+                  type="number"
+                  step="0.1"
+                  placeholder={selectedSport.kmPerMin ? String(Math.round(quickMin * selectedSport.kmPerMin * 10) / 10) : '—'}
+                  value={quickCustomKm}
+                  onChange={(e) => setQuickCustomKm(e.target.value)}
+                  style={{
+                    height: 38,
+                    borderRadius: 'var(--r-sm)',
+                    border: '1px solid var(--line-strong)',
+                    padding: '0 10px',
+                    font: 'inherit',
+                    fontSize: 'var(--fs-13)',
+                    background: 'var(--surface)',
+                    color: 'var(--ink)'
+                  }}
+                />
+              </label>
             </div>
 
             <button type="button" className="btn btn-primary btn-block" onClick={handleSaveQuickWorkout}>
@@ -945,6 +1699,277 @@ export default function Workout() {
           </section>
         </div>
       ) : null}
+
+      {/* 单次运动详情 Modal（配速 + 心率区间折线 + 本月贡献进度 + 可勾选分享导出） */}
+      {detailLog ? (() => {
+        const meta = inferSportMeta(detailLog)
+        const activeKcal = Math.round(detailLog.kcal * 0.84)
+        const monthPrefix = detailLog.date.slice(0, 7)
+        const monthTotalKcal = Math.max(
+          detailLog.kcal,
+          workoutLogs.filter((l) => l.date.startsWith(monthPrefix)).reduce((s, l) => s + l.kcal, 0)
+        )
+        const contribPct = Math.min(100, Math.round((detailLog.kcal / monthTotalKcal) * 100))
+        const hrSeries = buildHeartRateSeries(meta.hr, detailLog.intensity)
+        const hrZones = buildHrZones(meta.hr)
+        const minHr = Math.min(...hrSeries) - 8
+        const maxHr = Math.max(...hrSeries) + 8
+        const polyPoints = hrSeries
+          .map((v, i) => {
+            const x = 10 + (i / (hrSeries.length - 1)) * 280
+            const y = 78 - ((v - minHr) / Math.max(1, maxHr - minHr)) * 64
+            return `${x.toFixed(1)},${y.toFixed(1)}`
+          })
+          .join(' ')
+        return (
+          <div
+            className="lg-modal-overlay"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setDetailLog(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(11, 26, 51, 0.48)',
+              backdropFilter: 'blur(8px)',
+              zIndex: 85,
+              display: 'grid',
+              alignItems: 'end',
+              justifyItems: 'center'
+            }}
+          >
+            <section
+              className="card"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: '100%',
+                maxWidth: 390,
+                maxHeight: '88vh',
+                overflowY: 'auto',
+                borderRadius: '24px 24px 0 0',
+                padding: '20px 18px 28px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 14
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span
+                    style={{
+                      width: 42,
+                      height: 42,
+                      borderRadius: 14,
+                      background: `${meta.color}1E`,
+                      display: 'grid',
+                      placeItems: 'center',
+                      fontSize: 22
+                    }}
+                  >
+                    {meta.icon}
+                  </span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <b style={{ fontSize: 'var(--fs-17)' }}>{detailLog.title}</b>
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                      {detailLog.date} {detailLog.weekdayLabel} · 强度 {detailLog.intensity}/5
+                    </span>
+                  </div>
+                </div>
+                <button type="button" className="dot-btn" onClick={() => setDetailLog(null)} aria-label="关闭">
+                  ✕
+                </button>
+              </div>
+
+              {/* 核心指标 2x3 网格 */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                {[
+                  ['运动时长', `${detailLog.durationMin} min`],
+                  ['总热量', `${detailLog.kcal} kcal`],
+                  ['动态消耗', `${activeKcal} kcal`],
+                  [detailLog.distanceKm ? '距离' : '总容量', detailLog.distanceKm ? `${detailLog.distanceKm} km` : `${detailLog.totalVolumeKg} kg`],
+                  [detailLog.distanceKm ? '平均配速' : '完成组数', detailLog.distanceKm ? formatPace(detailLog.durationMin, detailLog.distanceKm) : `${detailLog.completedSets} 组`],
+                  ['平均心率', `${meta.hr} bpm`]
+                ].map(([label, val]) => (
+                  <div
+                    key={label}
+                    style={{
+                      background: 'var(--surface-2)',
+                      borderRadius: 12,
+                      padding: '10px 8px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 3
+                    }}
+                  >
+                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>{label}</span>
+                    <b className="num" style={{ fontSize: 'var(--fs-14)', color: 'var(--ink)' }}>
+                      {val}
+                    </b>
+                  </div>
+                ))}
+              </div>
+
+              {/* 可勾选显示/分享字段 */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 11, color: 'var(--muted)' }}>卡片展示字段：</span>
+                {(
+                  [
+                    ['progress', '消耗进度'],
+                    ['hrChart', '心率图表'],
+                    ['hrZones', '心率区间']
+                  ] as const
+                ).map(([k, label]) => {
+                  const on = shareOpts[k]
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => {
+                        void triggerHaptic('tick')
+                        setShareOpts((prev) => ({ ...prev, [k]: !prev[k] }))
+                      }}
+                      style={{
+                        height: 26,
+                        padding: '0 10px',
+                        borderRadius: 999,
+                        border: on ? '1px solid var(--primary)' : '1px solid var(--line-strong)',
+                        background: on ? 'var(--primary-soft)' : 'transparent',
+                        color: on ? 'var(--primary)' : 'var(--muted)',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {on ? '☑' : '☐'} {label}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {/* 本月同类运动贡献进度条 */}
+              {shareOpts.progress ? (
+                <div
+                  style={{
+                    background: 'var(--surface-2)',
+                    borderRadius: 14,
+                    padding: 12,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                    <b style={{ color: 'var(--ink)' }}>本月消耗贡献</b>
+                    <span className="num" style={{ color: meta.color, fontWeight: 700 }}>
+                      本次占 {contribPct}% ({detailLog.kcal}/{monthTotalKcal} kcal)
+                    </span>
+                  </div>
+                  <div style={{ height: 8, borderRadius: 999, background: 'rgba(11,26,51,0.08)', overflow: 'hidden' }}>
+                    <div
+                      style={{
+                        width: `${contribPct}%`,
+                        height: '100%',
+                        borderRadius: 999,
+                        background: meta.color
+                      }}
+                    />
+                  </div>
+                </div>
+              ) : null}
+
+              {/* SVG 心率变化折线图 */}
+              {shareOpts.hrChart ? (
+                <div
+                  style={{
+                    background: 'var(--surface-2)',
+                    borderRadius: 14,
+                    padding: 12,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                    <b style={{ color: 'var(--ink)' }}>💗 心率变化曲线</b>
+                    <span className="num" style={{ color: '#e11d48', fontWeight: 700 }}>
+                      峰值 {Math.max(...hrSeries)} bpm
+                    </span>
+                  </div>
+                  <svg viewBox="0 0 300 88" style={{ width: '100%', height: 84, overflow: 'visible' }}>
+                    <defs>
+                      <linearGradient id="hrAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#fb7185" stopOpacity="0.35" />
+                        <stop offset="100%" stopColor="#fb7185" stopOpacity="0.02" />
+                      </linearGradient>
+                    </defs>
+                    <polygon points={`10,82 ${polyPoints} 290,82`} fill="url(#hrAreaGrad)" />
+                    <polyline
+                      points={polyPoints}
+                      fill="none"
+                      stroke="#e11d48"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+              ) : null}
+
+              {/* 心率区间分布 */}
+              {shareOpts.hrZones ? (
+                <div
+                  style={{
+                    background: 'var(--surface-2)',
+                    borderRadius: 14,
+                    padding: 12,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8
+                  }}
+                >
+                  <b style={{ fontSize: 12, color: 'var(--ink)' }}>心率区间分布</b>
+                  {hrZones.map((z) => (
+                    <div key={z.label} style={{ display: 'grid', gridTemplateColumns: '64px 1fr 34px', alignItems: 'center', gap: 8 }}>
+                      <span style={{ fontSize: 11, color: 'var(--muted)' }}>{z.label}</span>
+                      <div style={{ height: 7, borderRadius: 999, background: 'rgba(11,26,51,0.08)', overflow: 'hidden' }}>
+                        <div style={{ width: `${z.pct}%`, height: '100%', borderRadius: 999, background: z.color }} />
+                      </div>
+                      <span className="num" style={{ fontSize: 11, color: 'var(--ink-soft)', textAlign: 'right' }}>
+                        {z.pct}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              <div style={{ display: 'flex', gap: 8 }}>
+                {detailLog.exerciseIds?.[0] ? (
+                  <button
+                    type="button"
+                    className="btn btn-soft"
+                    style={{ flex: 1, height: 42, fontSize: 'var(--fs-13)' }}
+                    onClick={() => {
+                      const exId = detailLog.exerciseIds?.[0]
+                      setDetailLog(null)
+                      if (exId) navigate(`/exercise?id=${exId}`)
+                    }}
+                  >
+                    查看关联动作
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ flex: 1, height: 42, fontSize: 'var(--fs-13)' }}
+                  onClick={() => handleExportWorkoutDetailPng(detailLog)}
+                >
+                  导出运动战报 PNG
+                </button>
+              </div>
+            </section>
+          </div>
+        )
+      })() : null}
     </>
   )
 }
