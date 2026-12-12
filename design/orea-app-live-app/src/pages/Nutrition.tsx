@@ -115,6 +115,9 @@ export default function Nutrition() {
     showReplace: boolean
   }>(null)
   const [quickToast, setQuickToast] = useState('')
+  const [dietView, setDietView] = useState<'list' | 'nosh'>('list')
+  const [showWeekStrip, setShowWeekStrip] = useState(false)
+  const [hideKcalNosh, setHideKcalNosh] = useState(false)
   const longPressTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
@@ -212,6 +215,33 @@ export default function Nutrition() {
   }, [foodQuery, replacingIdx, editingRecorded?.showReplace])
 
   const weekDays = useMemo(() => buildWeekForDate(activeDate), [activeDate])
+  const activeWeekIdx = weekDays.findIndex((d) => d.date === activeDate)
+  const activeDayMeta = weekDays[activeWeekIdx]
+  const activeDateLabel = (() => {
+    const parts = activeDate.split('-')
+    const mdStr = parts.length === 3 ? `${Number(parts[1])}月${Number(parts[2])}日` : activeDate
+    if (activeDate === TODAY_DATE) return `今天，${mdStr}`
+    return activeDayMeta ? `周${activeDayMeta.w}，${mdStr}` : mdStr
+  })()
+
+  const stepActiveDate = (delta: number) => {
+    void triggerHaptic('tick')
+    const curIdx = activeWeekIdx >= 0 ? activeWeekIdx : 4
+    const nextIdx = Math.max(0, Math.min(weekDays.length - 1, curIdx + delta))
+    if (weekDays[nextIdx]) {
+      oreaActions.setSelectedDate(weekDays[nextIdx].date)
+    }
+  }
+
+  const macroRingPct = useMemo(() => {
+    const c = daySummary.carb * 4
+    const f = daySummary.fat * 9
+    const p = daySummary.protein * 4
+    const sum = Math.max(1, c + f + p)
+    const carbP = Math.round((c / sum) * 100)
+    const fatP = Math.round((f / sum) * 100)
+    return { carb: carbP, fat: fatP, protein: Math.max(0, 100 - carbP - fatP) }
+  }, [daySummary])
 
   const openAddSheet = (mode: 'text' | 'photo', meal?: MealType) => {
     void triggerHaptic('light')
@@ -371,8 +401,53 @@ export default function Nutrition() {
 
         <div className="topbar">
           <div className="topbar-row">
-            <h1 className="page-title">饮食</h1>
-            <div className="top-actions">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <h1 className="page-title" style={{ margin: 0 }}>饮食</h1>
+              <div
+                role="tablist"
+                aria-label="饮食视图切换"
+                style={{
+                  display: 'inline-flex',
+                  padding: 3,
+                  borderRadius: 999,
+                  background: 'rgba(11, 26, 51, 0.06)'
+                }}
+              >
+                {(
+                  [
+                    ['list', '清单'],
+                    ['nosh', '手帐']
+                  ] as const
+                ).map(([v, lbl]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="tab"
+                    aria-selected={dietView === v}
+                    onClick={() => {
+                      void triggerHaptic('tick')
+                      setDietView(v)
+                    }}
+                    style={{
+                      height: 28,
+                      padding: '0 11px',
+                      borderRadius: 999,
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontSize: 12,
+                      fontWeight: dietView === v ? 700 : 500,
+                      background: dietView === v ? '#fff' : 'transparent',
+                      color: dietView === v ? 'var(--ink)' : 'var(--muted)',
+                      boxShadow: dietView === v ? '0 2px 6px rgba(11,26,51,0.08)' : 'none'
+                    }}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="top-actions" style={{ gap: 6 }}>
               <button
                 type="button"
                 className="dot-btn"
@@ -386,238 +461,430 @@ export default function Nutrition() {
               >
                 ✨ Plog
               </button>
-              <Link className="dot-btn" to="/meals-calendar" aria-label="饮食日历">
-                <svg width="19" height="19" aria-hidden="true">
-                  <use href="/icons.svg#calendar"></use>
-                </svg>
-              </Link>
-              <button
-                type="button"
-                className="dot-btn"
-                aria-label="生成饮食打卡分享海报"
-                onClick={() => {
-                  void triggerHaptic('light')
-                  setPosterOpen(true)
+              {/* 对齐笔记 07/13 右上角双图标液态玻璃胶囊（日历 + 饮食模板） */}
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  height: 36,
+                  padding: '0 4px',
+                  borderRadius: 999,
+                  background: 'rgba(255,255,255,0.85)',
+                  border: '1px solid var(--line)',
+                  boxShadow: 'var(--shadow-sm)'
                 }}
               >
-                <svg width="19" height="19" aria-hidden="true">
-                  <use href="/icons.svg#more"></use>
-                </svg>
-              </button>
-            </div>
-          </div>
-          <div className="week" aria-label="本周">
-            {weekDays.map((d) => {
-              const hasMeals = (mealsByDate[d.date]?.length ?? 0) > 0
-              const isOn = d.date === activeDate
-              return (
-                <a
-                  key={d.date}
-                  className={`${hasMeals ? 'day has' : 'day'}${isOn ? ' on' : ''}`}
-                  data-day={d.d}
-                  href="#"
-                  aria-current={isOn ? 'date' : undefined}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    void triggerHaptic('tick')
-                    oreaActions.setSelectedDate(d.date)
+                <Link
+                  to="/meals-calendar"
+                  aria-label="饮食日历"
+                  style={{
+                    width: 34,
+                    height: 30,
+                    display: 'grid',
+                    placeItems: 'center',
+                    color: 'var(--ink)'
                   }}
                 >
-                  <span className="day-w">{d.w}</span>
-                  <span className="day-n">{d.d}</span>
-                  <i className="day-d"></i>
-                </a>
-              )
-            })}
+                  <svg width="17" height="17" aria-hidden="true">
+                    <use href="/icons.svg#calendar"></use>
+                  </svg>
+                </Link>
+                <button
+                  type="button"
+                  aria-label="饮食模板"
+                  onClick={() => {
+                    void triggerHaptic('light')
+                    if (dayGroups.length > 0) {
+                      setNewTplMeal(dayGroups[0].mealType)
+                      setNewTplName(`${dayGroups[0].mealType}常用搭配`)
+                    }
+                    setTplDrawerOpen(true)
+                  }}
+                  style={{
+                    width: 34,
+                    height: 30,
+                    border: 'none',
+                    background: 'transparent',
+                    display: 'grid',
+                    placeItems: 'center',
+                    fontSize: 15,
+                    cursor: 'pointer'
+                  }}
+                >
+                  🍱
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <main className="content">
-          <section className="card budget">
-            <div className="budget-top">
-              <div className="budget-main">
-                <b>{left.toLocaleString('en-US')}</b>
-                <i>kcal 还可以吃</i>
-              </div>
-              <div className="budget-cap">
-                已摄入 {daySummary.kcal.toLocaleString('en-US')}
-                <br />
-                上限 {targets.kcalLimit.toLocaleString('en-US')} kcal
-              </div>
-            </div>
-            <div className="stack" aria-hidden="true">
-              {parts.length ? (
-                parts.map((p) => (
-                  <i
-                    key={p.name}
-                    className={`s${p.colorIdx + 1}`}
-                    style={{ width: `${Math.min(100, Math.round((p.sum * 100) / Math.max(1, targets.kcalLimit)))}%` }}
-                  ></i>
-                ))
-              ) : (
-                <i className="s1" style={{ width: 0 }}></i>
-              )}
-            </div>
-            <div className="legend">
-              {parts.length ? (
-                parts.map((p) => (
-                  <span key={p.name}>
-                    <em style={{ background: `var(${COLORS[p.colorIdx % 4]})` }}></em>
-                    {p.name} {p.sum}
-                  </span>
-                ))
-              ) : (
-                <span style={{ color: 'var(--muted-2)' }}>这一天还没有饮食记录</span>
-              )}
-            </div>
-
-            {/* 剩余碳水 / 剩余脂肪 / 剩余蛋白质 三枚进度微环（对标实机图 205749 & 笔记 07/25/40） */}
-            <div
+          {/* 极简日期翻页栏（对标笔记 07 02.png & 笔记 13 04.png：< 今天，9月18日 >） */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 18,
+              padding: '6px 0 4px'
+            }}
+          >
+            <button
+              type="button"
+              aria-label="前一天"
+              onClick={() => stepActiveDate(-1)}
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: '8px',
-                paddingTop: '10px',
-                marginTop: '4px',
-                borderTop: '1px solid var(--line)'
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                border: 'none',
+                background: 'rgba(11,26,51,0.05)',
+                color: 'var(--ink-soft)',
+                fontSize: 14,
+                fontWeight: 700,
+                cursor: 'pointer'
               }}
             >
-              {[
-                {
-                  label: '剩余碳水',
-                  rem: Math.max(0, Math.round((targets.carbMax - daySummary.carb) * 10) / 10),
-                  pct: Math.min(100, Math.round((daySummary.carb / Math.max(1, targets.carbMax)) * 100)),
-                  color: '#24a865'
-                },
-                {
-                  label: '剩余脂肪',
-                  rem: Math.max(0, Math.round((targets.fatMax - daySummary.fat) * 10) / 10),
-                  pct: Math.min(100, Math.round((daySummary.fat / Math.max(1, targets.fatMax)) * 100)),
-                  color: '#3b6ef5'
-                },
-                {
-                  label: '剩余蛋白质',
-                  rem: Math.max(0, Math.round((targets.proteinMax - daySummary.protein) * 10) / 10),
-                  pct: Math.min(100, Math.round((daySummary.protein / Math.max(1, targets.proteinMax)) * 100)),
-                  color: '#e28616'
-                }
-              ].map((m) => {
-                const r = 10
-                const c = 2 * Math.PI * r
-                return (
-                  <div
-                    key={m.label}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '7px'
-                    }}
-                  >
-                    <svg width="26" height="26" viewBox="0 0 26 26" style={{ transform: 'rotate(-90deg)', flex: '0 0 26px' }} aria-hidden="true">
-                      <circle cx="13" cy="13" r={r} fill="none" stroke="rgba(11,26,51,0.08)" strokeWidth="3.2" />
-                      <circle
-                        cx="13"
-                        cy="13"
-                        r={r}
-                        fill="none"
-                        stroke={m.color}
-                        strokeWidth="3.2"
-                        strokeDasharray={`${(m.pct / 100) * c} ${c}`}
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <div style={{ minWidth: 0 }}>
-                      <div className="num" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink)', lineHeight: 1.15 }}>
-                        {m.rem} g
-                      </div>
-                      <div style={{ fontSize: '10px', color: 'var(--muted)' }}>{m.label}</div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-            <div className="stickers" aria-label="今日食物贴纸" style={{ overflowX: 'auto' }}>
-              {dayGroups.map((g) => {
-                const cover = g.photoUrl || g.items[0]?.img || '/assets/food-hero.png'
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void triggerHaptic('tick')
+                setShowWeekStrip((v) => !v)
+              }}
+              style={{
+                border: 'none',
+                background: 'transparent',
+                fontSize: 14,
+                fontWeight: 700,
+                color: 'var(--ink)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4
+              }}
+            >
+              <span>{activeDateLabel}</span>
+              <span style={{ fontSize: 10, color: 'var(--muted)' }}>{showWeekStrip ? '▲' : '▼'}</span>
+            </button>
+            <button
+              type="button"
+              aria-label="后一天"
+              onClick={() => stepActiveDate(1)}
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                border: 'none',
+                background: 'rgba(11,26,51,0.05)',
+                color: 'var(--ink-soft)',
+                fontSize: 14,
+                fontWeight: 700,
+                cursor: 'pointer'
+              }}
+            >
+              ›
+            </button>
+          </div>
+
+          {showWeekStrip ? (
+            <div className="week" aria-label="本周">
+              {weekDays.map((d) => {
+                const hasMeals = (mealsByDate[d.date]?.length ?? 0) > 0
+                const isOn = d.date === activeDate
                 return (
                   <a
-                    className="sticker"
-                    key={g.mealType}
+                    key={d.date}
+                    className={`${hasMeals ? 'day has' : 'day'}${isOn ? ' on' : ''}`}
+                    data-day={d.d}
                     href="#"
+                    aria-current={isOn ? 'date' : undefined}
                     onClick={(e) => {
                       e.preventDefault()
-                      void triggerHaptic('light')
-                      setLightboxGroup(g)
+                      void triggerHaptic('tick')
+                      oreaActions.setSelectedDate(d.date)
                     }}
                   >
-                    <span className="sticker-img">
-                      <img src={cover} alt={g.items[0]?.name ?? g.mealType} />
-                    </span>
-                    <span className="sticker-k">{g.mealType}</span>
+                    <span className="day-w">{d.w}</span>
+                    <span className="day-n">{d.d}</span>
+                    <i className="day-d"></i>
                   </a>
                 )
               })}
-              <a
-                className="sticker sticker-add"
-                href="#"
-                aria-label="添加一餐"
-                onClick={(e) => {
-                  e.preventDefault()
-                  openAddSheet('text', suggestNextMeal(dayGroups))
+            </div>
+          ) : null}
+        </div>
+
+        <main className="content">
+          {dietView === 'nosh' ? (
+            /* 📓 Nosh 笔记 02 同款：不焦虑横线活页手帐贴纸墙 */
+            <section
+              style={{
+                background: '#fcf9f4',
+                color: '#4b392b',
+                borderRadius: 24,
+                padding: '18px 16px 22px 36px',
+                position: 'relative',
+                boxShadow: '0 14px 32px rgba(75, 57, 43, 0.12)',
+                border: '1px solid rgba(181, 165, 148, 0.25)',
+                backgroundImage:
+                  'repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(181,165,148,0.2) 31px, rgba(181,165,148,0.2) 32px)'
+              }}
+            >
+              {/* 左侧打孔活页圆孔 */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: 12,
+                  top: 66,
+                  bottom: 22,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  pointerEvents: 'none'
                 }}
               >
-                <span className="sticker-img">
-                  <svg aria-hidden="true">
-                    <use href="/icons.svg#plus"></use>
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <span
+                    key={i}
+                    style={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: '50%',
+                      background: '#ede4d8',
+                      boxShadow: 'inset 0 1px 2px rgba(107,81,56,0.25)'
+                    }}
+                  />
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div>
+                  <span style={{ fontSize: 12, color: '#8f7a68', fontWeight: 600 }}>
+                    {hideKcalNosh ? '今日幸福美食手帐' : '总摄入 (kcal) ›'}
+                  </span>
+                  <div className="num" style={{ marginTop: 2 }}>
+                    {hideKcalNosh ? (
+                      <b style={{ fontSize: 24, color: '#4b392b' }}>已贴 {dayGroups.reduce((s, g) => s + g.items.length, 0)} 枚贴纸 ✨</b>
+                    ) : (
+                      <>
+                        <b style={{ fontSize: 32, color: '#4b392b', fontWeight: 800 }}>{daySummary.kcal}</b>
+                        <span style={{ fontSize: 20, color: '#b8a89a', fontWeight: 600 }}> / {targets.kcalLimit}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void triggerHaptic('tick')
+                    setHideKcalNosh((v) => !v)
+                  }}
+                  style={{
+                    height: 28,
+                    padding: '0 10px',
+                    borderRadius: 999,
+                    border: 'none',
+                    background: hideKcalNosh ? '#fef3c7' : '#efe4d6',
+                    color: hideKcalNosh ? '#92400e' : '#6b5442',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  {hideKcalNosh ? '😌 不焦虑中' : '隐藏热量'}
+                </button>
+              </div>
+
+              {/* 2 列错落实体剪纸贴纸墙 */}
+              {dayGroups.length > 0 ? (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px 12px', marginTop: 18 }}>
+                  {dayGroups.flatMap((g) =>
+                    g.items.map((item) => ({ group: g, item }))
+                  ).map(({ group, item }, idx) => {
+                    const ang = [-3.2, 2.5, -2.1, 3.0, -1.8, 2.2][idx % 6]
+                    const src =
+                      !item.img || item.img === '/assets/food-hero.png'
+                        ? resolveIllustratedFoodIcon(item.name)
+                        : item.img
+                    return (
+                      <button
+                        key={`${group.mealType}-${item.id}`}
+                        type="button"
+                        onClick={() => {
+                          void triggerHaptic('light')
+                          setFoodQuery('')
+                          setEditingRecorded({
+                            mealType: group.mealType,
+                            time: group.time,
+                            note: group.note,
+                            item,
+                            grams: item.portion_g,
+                            showReplace: false
+                          })
+                        }}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          padding: 0,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          gap: 8,
+                          marginTop: idx % 2 === 1 ? 14 : 0
+                        }}
+                      >
+                        <div
+                          style={{
+                            padding: 5,
+                            borderRadius: '50%',
+                            background: '#ffffff',
+                            border: '1.5px dashed rgba(138,118,98,0.42)',
+                            boxShadow: '0 8px 18px rgba(56,40,26,0.16)',
+                            transform: `rotate(${ang}deg)`
+                          }}
+                        >
+                          <img
+                            src={src}
+                            alt={item.name}
+                            style={{ width: 96, height: 96, borderRadius: '50%', objectFit: 'cover', display: 'block' }}
+                          />
+                        </div>
+                        <div style={{ textAlign: 'center' }}>
+                          <b style={{ fontSize: 13, color: '#4b392b', display: 'block' }}>{item.name}</b>
+                          <span className="num" style={{ fontSize: 11, color: '#9a8573' }}>
+                            {hideKcalNosh ? `${group.mealType} · ${group.time}` : `${item.kcal} kcal · ${group.time}`}
+                          </span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div style={{ padding: '36px 12px', textAlign: 'center', color: '#8f7a68', fontSize: 13 }}>
+                  今天的手帐纸还空着呢，拍一张美食照片变成你的第一枚小贴纸吧 ✨
+                </div>
+              )}
+            </section>
+          ) : (
+            <>
+              {/* 📋 清单视图（1:1 对标笔记 07 02.png & 笔记 13 04.png）：一体化主卡（热量+三色环+剩余三微环+内嵌 AI 建议） */}
+              <section className="card budget" style={{ gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                  <div>
+                    <div className="num" style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
+                      <b style={{ fontSize: 30, fontWeight: 800, color: 'var(--ink)', letterSpacing: '-0.02em' }}>
+                        {daySummary.kcal.toLocaleString('en-US')}
+                      </b>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>kcal</span>
+                    </div>
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                      热量摄入（上限 {targets.kcalLimit.toLocaleString('en-US')} kcal · 还剩 {left} kcal）
+                    </span>
+                  </div>
+                  {/* 三色甜甜圈环 */}
+                  <svg width="52" height="52" viewBox="0 0 56 56" style={{ transform: 'rotate(-90deg)', flex: '0 0 52px' }} aria-hidden="true">
+                    <circle cx="28" cy="28" r="20" fill="none" stroke="rgba(11,26,51,0.08)" strokeWidth="9" />
+                    <circle cx="28" cy="28" r="20" fill="none" stroke="#34c77b" strokeWidth="9" strokeDasharray={`${macroRingPct.carb * 1.2} 126`} strokeLinecap="round" />
+                    <circle cx="28" cy="28" r="20" fill="none" stroke="#4a7cff" strokeWidth="9" strokeDasharray={`${macroRingPct.fat * 1.2} 126`} strokeDashoffset={-macroRingPct.carb * 1.25} strokeLinecap="round" />
+                    <circle cx="28" cy="28" r="20" fill="none" stroke="#f59b23" strokeWidth="9" strokeDasharray={`${macroRingPct.protein * 1.2} 126`} strokeDashoffset={-(macroRingPct.carb + macroRingPct.fat) * 1.25} strokeLinecap="round" />
                   </svg>
-                </span>
-                <span className="sticker-k">添加</span>
-              </a>
-            </div>
-          </section>
+                </div>
 
-          <div className="quick">
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault()
-                void triggerHaptic('light')
-                if (dayGroups.length > 0) {
-                  setNewTplMeal(dayGroups[0].mealType)
-                  setNewTplName(`${dayGroups[0].mealType}常用搭配`)
-                }
-                setTplDrawerOpen(true)
-              }}
-            >
-              <b>饮食模板</b>
-              <span>{mealTemplates.length} 个常用</span>
-            </a>
-            <Link to="/meals-calendar">
-              <b>饮食计划</b>
-              <span>日历与概览</span>
-            </Link>
-            <Link to="/scan?source=camera">
-              <b>拍照识图</b>
-              <span>Qwen AI 算热量</span>
-            </Link>
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault()
-                void triggerHaptic('light')
-                setPlogStudioOpen(true)
-              }}
-            >
-              <b>饮食 Plog</b>
-              <span>小票 · 风景</span>
-            </a>
-          </div>
+                {/* 剩余碳水 / 剩余脂肪 / 剩余蛋白质 三枚进度微环 */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    gap: '8px',
+                    paddingTop: '10px',
+                    borderTop: '1px dashed var(--line-strong)'
+                  }}
+                >
+                  {[
+                    {
+                      label: '剩余碳水',
+                      rem: Math.max(0, Math.round((targets.carbMax - daySummary.carb) * 10) / 10),
+                      pct: Math.min(100, Math.round((daySummary.carb / Math.max(1, targets.carbMax)) * 100)),
+                      color: '#24a865'
+                    },
+                    {
+                      label: '剩余脂肪',
+                      rem: Math.max(0, Math.round((targets.fatMax - daySummary.fat) * 10) / 10),
+                      pct: Math.min(100, Math.round((daySummary.fat / Math.max(1, targets.fatMax)) * 100)),
+                      color: '#3b6ef5'
+                    },
+                    {
+                      label: '剩余蛋白质',
+                      rem: Math.max(0, Math.round((targets.proteinMax - daySummary.protein) * 10) / 10),
+                      pct: Math.min(100, Math.round((daySummary.protein / Math.max(1, targets.proteinMax)) * 100)),
+                      color: '#e28616'
+                    }
+                  ].map((m) => {
+                    const r = 10
+                    const c = 2 * Math.PI * r
+                    return (
+                      <div key={m.label} style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                        <svg width="26" height="26" viewBox="0 0 26 26" style={{ transform: 'rotate(-90deg)', flex: '0 0 26px' }} aria-hidden="true">
+                          <circle cx="13" cy="13" r={r} fill="none" stroke="rgba(11,26,51,0.08)" strokeWidth="3.2" />
+                          <circle
+                            cx="13"
+                            cy="13"
+                            r={r}
+                            fill="none"
+                            stroke={m.color}
+                            strokeWidth="3.2"
+                            strokeDasharray={`${(m.pct / 100) * c} ${c}`}
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        <div style={{ minWidth: 0 }}>
+                          <div className="num" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ink)', lineHeight: 1.15 }}>
+                            {m.rem} g
+                          </div>
+                          <div style={{ fontSize: '10px', color: 'var(--muted)' }}>{m.label}</div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
 
-          {dayGroups.length ? (
-            dayGroups.map((group) => {
-              const mealKcal = group.items.reduce((s, i) => s + i.kcal, 0)
-              return (
-                <section className="card meal" key={group.mealType}>
+                {/* 内嵌 AI 实时饮食建议气泡（1:1 对标笔记 07 02.png） */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    void triggerHaptic('light')
+                    setCoachOpen(true)
+                  }}
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    border: 'none',
+                    borderRadius: 14,
+                    padding: '10px 12px',
+                    background: 'rgba(107, 133, 248, 0.08)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#4f46e5' }}>✦ AI 实时饮食建议</span>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: '#6366f1' }}>问 AI 教练 ›</span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.55 }}>
+                    {aiInsightText}
+                  </p>
+                </button>
+              </section>
+
+              {dayGroups.length ? (
+                dayGroups.map((group) => {
+                  const mealKcal = group.items.reduce((s, i) => s + i.kcal, 0)
+                  return (
+                    <section className="card meal" key={group.mealType}>
                   <div className="meal-head">
                     <span className="meal-name">
                       {group.mealType} <span className="meal-time">{group.time}</span>
@@ -818,37 +1085,8 @@ export default function Nutrition() {
               </a>
             </section>
           )}
-
-          <section className="ai">
-            <span className="ai-ic">
-              <svg aria-hidden="true">
-                <use href="/icons.svg#spark"></use>
-              </svg>
-            </span>
-            <div className="ai-body" style={{ flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                <h4 style={{ margin: 0 }}>AI 饮食洞察</h4>
-                <button
-                  type="button"
-                  onClick={() => {
-                    void triggerHaptic('light')
-                    setCoachOpen(true)
-                  }}
-                  style={{
-                    fontSize: 'var(--fs-12)',
-                    fontWeight: 600,
-                    color: 'var(--primary-deep)',
-                    padding: '2px 6px',
-                    borderRadius: 'var(--r-pill)',
-                    background: 'rgba(107, 133, 248, 0.12)'
-                  }}
-                >
-                  问 AI 教练 ›
-                </button>
-              </div>
-              <p>{aiInsightText}</p>
-            </div>
-          </section>
+            </>
+          )}
 
           <div className="actions">
             <Link className="btn btn-primary" to="/scan?source=camera">
