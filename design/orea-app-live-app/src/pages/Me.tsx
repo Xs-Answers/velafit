@@ -14,6 +14,7 @@ type SheetKind =
   | 'cloud'
   | 'profile'
   | 'weight'
+  | 'goals'
   | 'health'
   | 'reminders'
   | 'feedback'
@@ -103,8 +104,19 @@ export default function Me() {
   const [pHeight, setPHeight] = useState(String(profile.heightCm))
 
   // Weight editor draft (always stored/edited in kg or converted cleanly)
+  const [wInitial, setWInitial] = useState(String(profile.initialWeightKg))
   const [wCurrent, setWCurrent] = useState(String(profile.currentWeightKg))
   const [wGoal, setWGoal] = useState(String(profile.goalWeightKg))
+  const [wGoalType, setWGoalType] = useState<NonNullable<UserProfile['goalType']>>(profile.goalType ?? 'lose')
+
+  // Custom daily goals draft
+  const [gKcal, setGKcal] = useState(String(profile.customKcalLimit ?? 1950))
+  const [gSteps, setGSteps] = useState(String(profile.customStepGoal ?? 8000))
+  const [gWater, setGWater] = useState(String(profile.customWaterGoalMl ?? 2000))
+  const [gCarb, setGCarb] = useState(String(profile.customMacros?.carb ?? 220))
+  const [gPro, setGPro] = useState(String(profile.customMacros?.protein ?? 120))
+  const [gFat, setGFat] = useState(String(profile.customMacros?.fat ?? 60))
+  const avatarFileRef = useRef<HTMLInputElement | null>(null)
 
   // Feedback & Rating draft
   const [feedbackText, setFeedbackText] = useState('')
@@ -134,9 +146,22 @@ export default function Me() {
 
   const openWeightSheet = () => {
     void triggerHaptic('light')
+    setWInitial(String(profile.initialWeightKg))
     setWCurrent(String(profile.currentWeightKg))
     setWGoal(String(profile.goalWeightKg))
+    setWGoalType(profile.goalType ?? 'lose')
     setSheet('weight')
+  }
+
+  const openGoalsSheet = () => {
+    void triggerHaptic('light')
+    setGKcal(String(profile.customKcalLimit ?? 1950))
+    setGSteps(String(profile.customStepGoal ?? 8000))
+    setGWater(String(profile.customWaterGoalMl ?? 2000))
+    setGCarb(String(profile.customMacros?.carb ?? 220))
+    setGPro(String(profile.customMacros?.protein ?? 120))
+    setGFat(String(profile.customMacros?.fat ?? 60))
+    setSheet('goals')
   }
 
   const goalStats = useMemo(() => {
@@ -231,13 +256,48 @@ export default function Me() {
   }
 
   const handleSaveWeight = () => {
+    const nextInit = Math.max(30, Math.min(250, Number(wInitial) || profile.initialWeightKg))
     const nextCur = Math.max(30, Math.min(250, Number(wCurrent) || profile.currentWeightKg))
     const nextGoal = Math.max(30, Math.min(250, Number(wGoal) || profile.goalWeightKg))
     oreaActions.logWeight(store.selectedDate, nextCur)
-    oreaActions.updateProfile({ goalWeightKg: Math.round(nextGoal * 10) / 10 })
+    oreaActions.updateProfile({
+      initialWeightKg: Math.round(nextInit * 10) / 10,
+      goalWeightKg: Math.round(nextGoal * 10) / 10,
+      goalType: wGoalType
+    })
     void triggerHaptic('success')
     setSheet(null)
-    showToast('体重目标已更新')
+    showToast('初始/当前/目标体重已更新')
+  }
+
+  const handleSaveGoals = () => {
+    const kcal = Math.max(1000, Math.min(5000, Math.round(Number(gKcal) || 1950)))
+    const steps = Math.max(2000, Math.min(40000, Math.round(Number(gSteps) || 8000)))
+    const water = Math.max(800, Math.min(6000, Math.round(Number(gWater) || 2000)))
+    const carb = Math.max(30, Math.min(600, Math.round(Number(gCarb) || 220)))
+    const protein = Math.max(30, Math.min(400, Math.round(Number(gPro) || 120)))
+    const fat = Math.max(20, Math.min(250, Math.round(Number(gFat) || 60)))
+    oreaActions.updateProfile({
+      customKcalLimit: kcal,
+      customStepGoal: steps,
+      customWaterGoalMl: water,
+      customMacros: { carb, protein, fat }
+    })
+    void triggerHaptic('success')
+    setSheet(null)
+    showToast('自定义每日目标已保存')
+  }
+
+  const handleUploadAvatar = (file: File) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        oreaActions.updateProfile({ avatarPhotoUrl: reader.result })
+        void triggerHaptic('success')
+        showToast('头像照片已更新')
+      }
+    }
+    reader.readAsDataURL(file)
   }
 
   const handleExportBackup = () => {
@@ -430,6 +490,24 @@ export default function Me() {
         </Link>
 
         <section className="card links">
+          <button type="button" className="link-row" onClick={openGoalsSheet}>
+            <span>自定义每日目标（热量/宏量/步数/饮水）</span>
+            <span className="lr-v">
+              {profile.customKcalLimit ?? 1950} kcal
+              <svg aria-hidden="true">
+                <use href="/icons.svg#chev"></use>
+              </svg>
+            </span>
+          </button>
+          <Link className="link-row" to="/nutrition?sheet=templates">
+            <span>饮食模板库</span>
+            <span className="lr-v">
+              {store.mealTemplates.length} 套
+              <svg aria-hidden="true">
+                <use href="/icons.svg#chev"></use>
+              </svg>
+            </span>
+          </Link>
           <button type="button" className="link-row" onClick={() => void handleHealthConnectClick()}>
             <span>Health Connect</span>
             <span className="lr-v">
@@ -482,10 +560,82 @@ export default function Me() {
               </svg>
             </span>
           </button>
-          <button type="button" className="link-row" onClick={handleToggleUnit}>
-            <span>单位</span>
+          <button
+            type="button"
+            className="link-row"
+            onClick={() => {
+              void triggerHaptic('tick')
+              const next = profile.weightUnit === 'jin' ? 'kg' : 'jin'
+              oreaActions.updateProfile({ weightUnit: next })
+              showToast(`体重单位已切换为 ${next === 'jin' ? '斤' : 'kg'}`)
+            }}
+          >
+            <span>体重单位</span>
             <span className="lr-v">
-              {profile.unit === 'metric' ? '公斤 · 厘米' : '磅 · 英寸'}
+              {profile.weightUnit === 'jin' ? '斤（市斤）' : '公斤（kg）'}
+              <svg aria-hidden="true">
+                <use href="/icons.svg#chev"></use>
+              </svg>
+            </span>
+          </button>
+          <button type="button" className="link-row" onClick={handleToggleUnit}>
+            <span>身高 / 距离单位</span>
+            <span className="lr-v">
+              {profile.unit === 'metric' ? '厘米 · 公里' : '英寸 · 英里'}
+              <svg aria-hidden="true">
+                <use href="/icons.svg#chev"></use>
+              </svg>
+            </span>
+          </button>
+          <button
+            type="button"
+            className="link-row"
+            onClick={() => {
+              void triggerHaptic('tick')
+              const next = profile.weekStartsOn === 'sun' ? 'mon' : 'sun'
+              oreaActions.updateProfile({ weekStartsOn: next })
+              showToast(`每周起始日已设为${next === 'sun' ? '周日' : '周一'}`)
+            }}
+          >
+            <span>每周开始于</span>
+            <span className="lr-v">
+              {profile.weekStartsOn === 'sun' ? '周日' : '周一'}
+              <svg aria-hidden="true">
+                <use href="/icons.svg#chev"></use>
+              </svg>
+            </span>
+          </button>
+          <button
+            type="button"
+            className="link-row"
+            onClick={() => {
+              void triggerHaptic('tick')
+              const next = !(profile.use24Hour ?? true)
+              oreaActions.updateProfile({ use24Hour: next })
+              showToast(next ? '已切换为 24 小时制' : '已切换为 12 小时制')
+            }}
+          >
+            <span>24 小时制</span>
+            <span className="lr-v">
+              {(profile.use24Hour ?? true) ? '已开启' : '12 小时制'}
+              <svg aria-hidden="true">
+                <use href="/icons.svg#chev"></use>
+              </svg>
+            </span>
+          </button>
+          <button
+            type="button"
+            className="link-row"
+            onClick={() => {
+              const next = !(profile.hapticsEnabled ?? true)
+              oreaActions.updateProfile({ hapticsEnabled: next })
+              if (next) void triggerHaptic('medium')
+              showToast(next ? '已开启振动触感反馈' : '已关闭振动反馈')
+            }}
+          >
+            <span>振动反馈</span>
+            <span className="lr-v">
+              {(profile.hapticsEnabled ?? true) ? '已开启' : '已关闭'}
               <svg aria-hidden="true">
                 <use href="/icons.svg#chev"></use>
               </svg>
@@ -500,6 +650,15 @@ export default function Me() {
               </svg>
             </span>
           </button>
+          <Link className="link-row" to="/onboarding-gender">
+            <span>重新体验新手引导</span>
+            <span className="lr-v">
+              规划向导
+              <svg aria-hidden="true">
+                <use href="/icons.svg#chev"></use>
+              </svg>
+            </span>
+          </Link>
         </section>
 
         <section className="card" style={{ padding: 'var(--s4)' }}>
@@ -732,8 +891,23 @@ export default function Me() {
                   </label>
                 </div>
                 <div className="lg-modal-foot">
-                  <button type="button" className="btn btn-ghost" onClick={() => setSheet(null)}>
-                    取消
+                  <input
+                    ref={avatarFileRef}
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]
+                      if (f) handleUploadAvatar(f)
+                      e.target.value = ''
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-soft"
+                    onClick={() => avatarFileRef.current?.click()}
+                  >
+                    📷 上传头像照片
                   </button>
                   <button type="button" className="btn btn-primary" onClick={handleSaveProfile}>
                     保存资料
@@ -745,35 +919,79 @@ export default function Me() {
             {sheet === 'weight' ? (
               <>
                 <div className="lg-modal-head">
-                  <b>调整当前与目标体重</b>
+                  <b>调整体重与核心目标</b>
                   <button type="button" className="dot-btn" onClick={() => setSheet(null)} aria-label="关闭">
                     ✕
                   </button>
                 </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+                  {(
+                    [
+                      ['lose', '🔥 减重'],
+                      ['maintain', '⚖️ 维持'],
+                      ['gain', '🍚 增重'],
+                      ['muscle', '💪 增肌']
+                    ] as const
+                  ).map(([k, label]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => {
+                        void triggerHaptic('tick')
+                        setWGoalType(k)
+                      }}
+                      style={{
+                        height: 34,
+                        borderRadius: 10,
+                        border: wGoalType === k ? '1.5px solid var(--primary)' : '1px solid var(--line)',
+                        background: wGoalType === k ? 'var(--primary-soft)' : 'var(--surface-2)',
+                        color: wGoalType === k ? 'var(--primary)' : 'var(--ink-soft)',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>当前体重（kg）</span>
+                  <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>初始体重（kg，可自由修正）</span>
                   <input
                     type="number"
                     step="0.1"
                     min={30}
                     max={250}
-                    value={wCurrent}
-                    onChange={(e) => setWCurrent(e.target.value)}
+                    value={wInitial}
+                    onChange={(e) => setWInitial(e.target.value)}
                   />
                 </label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>目标体重（kg）</span>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min={30}
-                    max={250}
-                    value={wGoal}
-                    onChange={(e) => setWGoal(e.target.value)}
-                  />
-                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>当前体重（kg）</span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min={30}
+                      max={250}
+                      value={wCurrent}
+                      onChange={(e) => setWCurrent(e.target.value)}
+                    />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>目标体重（kg）</span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min={30}
+                      max={250}
+                      value={wGoal}
+                      onChange={(e) => setWGoal(e.target.value)}
+                    />
+                  </label>
+                </div>
                 <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--muted)', lineHeight: 1.6 }}>
-                  更新当前体重后会自动写入今日体重记录，并按每周 0.5 kg 健康节奏重算预计达成日期。
+                  更新当前体重后会自动写入今日体重记录，并按健康节奏重算预计达成日期。
                 </p>
                 <div className="lg-modal-foot">
                   <button type="button" className="btn btn-ghost" onClick={() => setSheet(null)}>
@@ -786,17 +1004,105 @@ export default function Me() {
               </>
             ) : null}
 
+            {sheet === 'goals' ? (
+              <>
+                <div className="lg-modal-head">
+                  <b>自定义每日营养与活动目标</b>
+                  <button type="button" className="dot-btn" onClick={() => setSheet(null)} aria-label="关闭">
+                    ✕
+                  </button>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>每日热量上限 (kcal)</span>
+                    <input type="number" value={gKcal} onChange={(e) => setGKcal(e.target.value)} />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>每日步数目标 (步)</span>
+                    <input type="number" value={gSteps} onChange={(e) => setGSteps(e.target.value)} />
+                  </label>
+                </div>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>每日饮水目标 (ml)</span>
+                  <input type="number" step={100} value={gWater} onChange={(e) => setGWater(e.target.value)} />
+                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ fontSize: 11, color: '#24a865', fontWeight: 700 }}>碳水 (g)</span>
+                    <input type="number" value={gCarb} onChange={(e) => setGCarb(e.target.value)} />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ fontSize: 11, color: '#e28616', fontWeight: 700 }}>蛋白质 (g)</span>
+                    <input type="number" value={gPro} onChange={(e) => setGPro(e.target.value)} />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ fontSize: 11, color: '#3b6ef5', fontWeight: 700 }}>脂肪 (g)</span>
+                    <input type="number" value={gFat} onChange={(e) => setGFat(e.target.value)} />
+                  </label>
+                </div>
+                <div className="lg-modal-foot">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => {
+                      oreaActions.updateProfile({
+                        customKcalLimit: undefined,
+                        customStepGoal: undefined,
+                        customWaterGoalMl: undefined,
+                        customMacros: undefined
+                      })
+                      setSheet(null)
+                      showToast('已恢复智能自动计算目标')
+                    }}
+                  >
+                    恢复自动计算
+                  </button>
+                  <button type="button" className="btn btn-primary" onClick={handleSaveGoals}>
+                    保存目标
+                  </button>
+                </div>
+              </>
+            ) : null}
+
             {sheet === 'health' ? (
               <>
                 <div className="lg-modal-head">
-                  <b>Health Connect 同步</b>
+                  <b>Health Connect 同步与权限清单</b>
                   <button type="button" className="dot-btn" onClick={() => setSheet(null)} aria-label="关闭">
                     ✕
                   </button>
                 </div>
                 <p style={{ margin: 0, fontSize: 'var(--fs-13)', color: 'var(--ink-soft)', lineHeight: 1.65 }}>
-                  连接 Android Health Connect，自动同步每日步数、活动热量、睡眠时长与体重记录，数据仅在本地与你的授权账户间流转。
+                  连接 Android Health Connect，自动同步以下 6 项核心健康数据：
                 </p>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                  {[
+                    ['👟 每日步数', '读取'],
+                    ['🔥 活动热量', '读取/写入'],
+                    ['🌙 睡眠时长', '读取'],
+                    ['⚖️ 体重记录', '读取/写入'],
+                    ['💗 平均心率', '读取'],
+                    ['🏋️ 运动训练', '写入']
+                  ].map(([name, perm]) => (
+                    <div
+                      key={name}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '8px 10px',
+                        borderRadius: 10,
+                        background: 'var(--surface-2)',
+                        fontSize: 12
+                      }}
+                    >
+                      <span style={{ fontWeight: 600 }}>{name}</span>
+                      <span style={{ fontSize: 10, color: profile.healthConnectSynced ? '#16a34a' : 'var(--muted)' }}>
+                        {profile.healthConnectSynced ? `✓ ${perm}` : perm}
+                      </span>
+                    </div>
+                  ))}
+                </div>
                 <div className="card links">
                   <button type="button" className="link-row" onClick={() => void handleToggleHealthSync()}>
                     <span>自动双向同步</span>

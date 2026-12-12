@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { SectionHead, Statusbar, Tabbar } from '../components'
 import { AmbientBackdrop } from '../components/LiquidVisuals'
+import { WeightRulerModal } from '../components/WeightRulerModal'
 import { triggerHaptic } from '../lib/native'
 import {
   BASE_WEEK_DATES,
   TODAY_DATE,
   computeTargets,
+  formatWeightDisplay,
   oreaActions,
   summarizeDayMeals,
   useOreaStore
@@ -81,7 +83,23 @@ export default function Home() {
   const dayLogs = workoutLogs.filter((l) => l.date === activeDate)
   const dayBurn = rawMetric.extraBurnKcal
   const dayIntake = dayMeals.kcal
-  const dayLeft = Math.max(0, targets.kcalLimit - dayIntake)
+  const dynamicBudget = profile.dynamicKcalBudget ?? true
+  const effectiveKcalLimit = dynamicBudget ? targets.kcalLimit + dayBurn : targets.kcalLimit
+  const dayLeft = Math.max(0, effectiveKcalLimit - dayIntake)
+  const realtimeTotalOut = targets.tdee + dayBurn
+  const realtimeDeficit = realtimeTotalOut - dayIntake
+
+  const homeModules = profile.homeModules ?? {
+    workout: true,
+    steps: true,
+    water: true,
+    weight: true,
+    deficit: true
+  }
+  const [weightRulerOpen, setWeightRulerOpen] = useState(false)
+  const [moduleSheetOpen, setModuleSheetOpen] = useState(false)
+  const curWeightFmt = formatWeightDisplay(rawMetric.weightKg, profile)
+  const goalWeightFmt = formatWeightDisplay(profile.goalWeightKg, profile)
 
   // Training plan for activeDate
   const dayIndex = getDayIndex(activeDate)
@@ -172,10 +190,13 @@ export default function Home() {
 
   const openMetricEditor = (kind: Exclude<EditingMetric, null>) => {
     void triggerHaptic('light')
+    if (kind === 'weight') {
+      setWeightRulerOpen(true)
+      return
+    }
     if (kind === 'steps') setDraftVal(rawMetric.steps)
     else if (kind === 'water') setDraftVal(rawMetric.waterMl)
     else if (kind === 'sleep') setDraftVal(rawMetric.sleepMin)
-    else if (kind === 'weight') setDraftVal(rawMetric.weightKg)
     setEditingMetric(kind)
   }
 
@@ -215,13 +236,32 @@ export default function Home() {
               </h1>
             </div>
             <div className="top-actions">
+              <button
+                type="button"
+                className="dot-btn"
+                aria-label="自定义首页模块"
+                onClick={() => {
+                  void triggerHaptic('light')
+                  setModuleSheetOpen(true)
+                }}
+              >
+                <span style={{ fontSize: 15, lineHeight: 1 }}>⚙️</span>
+              </button>
               <Link to="/insights" className="dot-btn" aria-label="数据趋势">
                 <svg width="18" height="18" aria-hidden="true">
                   <use href="/icons.svg#trend"></use>
                 </svg>
               </Link>
               <Link to="/me" className="avatar" aria-label="我的">
-                {profile.avatarText || 'YS'}
+                {profile.avatarPhotoUrl ? (
+                  <img
+                    src={profile.avatarPhotoUrl}
+                    alt={profile.name}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
+                  />
+                ) : (
+                  profile.avatarText || 'YS'
+                )}
               </Link>
             </div>
           </div>
@@ -327,14 +367,66 @@ export default function Home() {
             </div>
             <div className="hero-foot">
               <span>
-                {period === 'd' ? '热量摄入' : `${period === 'w' ? '本周' : '本月'}摄入`}（上限{' '}
-                <b>{targets.kcalLimit.toLocaleString('en-US')}</b> kcal）
+                {period === 'd' ? '动态预算' : `${period === 'w' ? '本周' : '本月'}摄入`}（上限{' '}
+                <b>{(period === 'd' ? effectiveKcalLimit : targets.kcalLimit).toLocaleString('en-US')}</b> kcal）
               </span>
-              <span>
-                {period === 'd' ? '消耗目标' : '日均目标'} <b>{targets.burnGoal.toLocaleString('en-US')}</b> kcal
-              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  void triggerHaptic('tick')
+                  oreaActions.updateProfile({ dynamicKcalBudget: !dynamicBudget })
+                }}
+                style={{
+                  border: 'none',
+                  background: dynamicBudget ? 'var(--primary-soft)' : 'rgba(11,26,51,0.06)',
+                  color: dynamicBudget ? 'var(--primary)' : 'var(--muted)',
+                  borderRadius: 999,
+                  padding: '3px 9px',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                {dynamicBudget ? '⚡ 运动加回预算' : '静态预算'}
+              </button>
             </div>
           </section>
+
+          {/* 实时热量缺口看板 */}
+          {period === 'd' && homeModules.deficit ? (
+            <section
+              className="card"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                padding: '12px 16px'
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>
+                  今日实时热量缺口（支出 {realtimeTotalOut} vs 摄入 {dayIntake}）
+                </span>
+                <b className="num" style={{ fontSize: 18, color: realtimeDeficit > 650 ? '#d97706' : realtimeDeficit >= 0 ? '#16a34a' : '#e11d48' }}>
+                  {realtimeDeficit >= 0 ? `缺口 ${realtimeDeficit} kcal` : `盈余 +${Math.abs(realtimeDeficit)} kcal`}
+                </b>
+              </div>
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  padding: '4px 10px',
+                  borderRadius: 999,
+                  background: realtimeDeficit > 650 ? '#fef3c7' : realtimeDeficit >= 200 ? '#dcfce7' : '#fee2e2',
+                  color: realtimeDeficit > 650 ? '#92400e' : realtimeDeficit >= 200 ? '#166534' : '#991b1b',
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                {realtimeDeficit > 650 ? '⚠️ 缺口偏大' : realtimeDeficit >= 200 ? '✓ 黄金燃脂' : '接近平衡'}
+              </span>
+            </section>
+          ) : null}
 
           <section className="card macros" aria-label="每日营养预算">
             <div className="m">
@@ -369,12 +461,14 @@ export default function Home() {
             </div>
           </section>
 
-          <SectionHead
-            title={period === 'd' ? '今日训练' : period === 'w' ? '本周训练' : '本月训练'}
-            href="/workout"
-            more="查看计划"
-          />
-          <section className="card train">
+          {homeModules.workout ? (
+            <>
+              <SectionHead
+                title={period === 'd' ? '今日训练' : period === 'w' ? '本周训练' : '本月训练'}
+                href="/workout"
+                more="查看计划"
+              />
+              <section className="card train">
             {period === 'd' ? (
               isTrainDay ? (
                 <>
@@ -445,6 +539,8 @@ export default function Home() {
               </>
             )}
           </section>
+            </>
+          ) : null}
 
           <SectionHead
             title={period === 'd' ? '今日进度' : `${period === 'w' ? '本周' : '本月'}进度`}
@@ -454,6 +550,7 @@ export default function Home() {
           <section className="metrics">
             {period === 'd' ? (
               <>
+                {homeModules.steps ? (
                 <div
                   className="metric"
                   role="button"
@@ -471,24 +568,37 @@ export default function Home() {
                       </span>
                       <span className="metric-name">步数</span>
                     </div>
-                    <span style={{ fontSize: 'var(--fs-11)', color: 'var(--muted-2)' }}>记录 ›</span>
+                    <span style={{ fontSize: 'var(--fs-11)', color: 'var(--muted-2)' }}>24h ›</span>
                   </div>
                   <div className="metric-val">
                     <b>{rawMetric.steps.toLocaleString('en-US')}</b>
                     <span>/ {targets.stepsGoal.toLocaleString('en-US')} 步</span>
                   </div>
-                  <div className="bar">
-                    <i className="run" style={{ width: `${pct(rawMetric.steps, targets.stepsGoal)}%` }}></i>
+                  {/* 24h 分时微型柱状图 */}
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 22, marginTop: 2 }} aria-hidden="true">
+                    {[18, 12, 34, 62, 48, 28, 76, 94, 52, 68, 42, 30].map((h, i) => (
+                      <span
+                        key={i}
+                        style={{
+                          flex: 1,
+                          height: `${Math.max(18, Math.round((h * Math.min(100, pct(rawMetric.steps, targets.stepsGoal))) / 100))}%`,
+                          borderRadius: 3,
+                          background: i >= 6 && i <= 8 ? 'var(--c-run)' : 'rgba(52, 199, 123, 0.35)'
+                        }}
+                      />
+                    ))}
                   </div>
                 </div>
+                ) : null}
 
+                {homeModules.water ? (
                 <div
                   className="metric"
                   role="button"
                   tabIndex={0}
                   onClick={() => openMetricEditor('water')}
                   onKeyDown={(e) => e.key === 'Enter' && openMetricEditor('water')}
-                  style={{ cursor: 'pointer' }}
+                  style={{ cursor: 'pointer', position: 'relative', overflow: 'hidden' }}
                 >
                   <div className="metric-head" style={{ justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--s2)' }}>
@@ -525,10 +635,41 @@ export default function Home() {
                     <b>{waterL}</b>
                     <span>/ {targets.waterGoalL.toFixed(1)} L</span>
                   </div>
-                  <div className="bar">
-                    <i className="water" style={{ width: `${pct(rawMetric.waterMl, targets.waterGoalL * 1000)}%` }}></i>
+                  {/* 饮水刻度液面微图 */}
+                  <div
+                    style={{
+                      height: 22,
+                      borderRadius: 8,
+                      background: 'rgba(42, 135, 224, 0.08)',
+                      position: 'relative',
+                      overflow: 'hidden',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '0 6px'
+                    }}
+                  >
+                    <div
+                      style={{
+                        position: 'absolute',
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: `${pct(rawMetric.waterMl, targets.waterGoalL * 1000)}%`,
+                        background: 'linear-gradient(90deg, rgba(56,189,248,0.45), rgba(42,135,224,0.72))',
+                        borderRadius: 8,
+                        transition: 'width .25s ease'
+                      }}
+                    />
+                    <span style={{ position: 'relative', fontSize: 10, fontWeight: 700, color: '#0369a1' }}>
+                      💧 {pct(rawMetric.waterMl, targets.waterGoalL * 1000)}%
+                    </span>
+                    <span style={{ position: 'relative', fontSize: 9, color: '#0284c7' }}>
+                      {rawMetric.waterMl} ml
+                    </span>
                   </div>
                 </div>
+                ) : null}
 
                 <div
                   className="metric"
@@ -563,6 +704,7 @@ export default function Home() {
                   </div>
                 </div>
 
+                {homeModules.weight ? (
                 <div
                   className="metric"
                   role="button"
@@ -580,16 +722,32 @@ export default function Home() {
                       </span>
                       <span className="metric-name">体重</span>
                     </div>
-                    <span style={{ fontSize: 'var(--fs-11)', color: 'var(--muted-2)' }}>记录 ›</span>
+                    <span style={{ fontSize: 'var(--fs-11)', color: 'var(--muted-2)' }}>标尺 ›</span>
                   </div>
                   <div className="metric-val">
-                    <b>{rawMetric.weightKg.toFixed(1)}</b>
-                    <span>/ 目标 {profile.goalWeightKg.toFixed(1)} kg</span>
+                    <b>{curWeightFmt.value}</b>
+                    <span>/ 目标 {goalWeightFmt.full}</span>
                   </div>
-                  <div className="bar">
-                    <i className="weight" style={{ width: `${weightPct}%` }}></i>
+                  {/* 半圆弧体重仪表盘微图 */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                    <svg viewBox="0 0 80 42" style={{ width: 64, height: 24, overflow: 'visible' }} aria-hidden="true">
+                      <path d="M 8 38 A 32 32 0 0 1 72 38" fill="none" stroke="rgba(11,26,51,0.1)" strokeWidth="7" strokeLinecap="round" />
+                      <path
+                        d="M 8 38 A 32 32 0 0 1 72 38"
+                        fill="none"
+                        stroke="#a855f7"
+                        strokeWidth="7"
+                        strokeLinecap="round"
+                        strokeDasharray="100.5"
+                        strokeDashoffset={100.5 * (1 - weightPct / 100)}
+                      />
+                    </svg>
+                    <span style={{ fontSize: 10, fontWeight: 700, color: '#9333ea' }}>
+                      BMI {targets.bmi} · {targets.bmiLabel}
+                    </span>
                   </div>
                 </div>
+                ) : null}
               </>
             ) : (
               <>
@@ -874,6 +1032,102 @@ export default function Home() {
                   保存记录
                 </button>
               </div>
+            </section>
+          </div>
+        ) : null}
+
+        <WeightRulerModal
+          open={weightRulerOpen}
+          onClose={() => setWeightRulerOpen(false)}
+          initialKg={rawMetric.weightKg}
+          dateLabel={activeDate === TODAY_DATE ? '今天' : activeDate.slice(5)}
+          onSave={(kg) => {
+            oreaActions.logWeight(activeDate, kg)
+          }}
+        />
+
+        {moduleSheetOpen ? (
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setModuleSheetOpen(false)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 88,
+              background: 'rgba(11, 26, 51, 0.44)',
+              backdropFilter: 'blur(10px)',
+              display: 'grid',
+              alignItems: 'end',
+              justifyItems: 'center'
+            }}
+          >
+            <section
+              className="card"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: '100%',
+                maxWidth: 396,
+                borderRadius: '26px 26px 0 0',
+                padding: '18px 20px 28px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <b style={{ fontSize: 'var(--fs-17)' }}>自定义首页模块显隐</b>
+                <button type="button" className="dot-btn" onClick={() => setModuleSheetOpen(false)} aria-label="关闭">
+                  ✕
+                </button>
+              </div>
+              {(
+                [
+                  ['deficit', '🔥 实时热量缺口看板'],
+                  ['workout', '🏋️ 今日训练计划卡'],
+                  ['steps', '👟 步数 24h 微型柱图'],
+                  ['water', '💧 饮水液面水位卡'],
+                  ['weight', '⚖️ 体重半圆仪表盘']
+                ] as const
+              ).map(([k, label]) => {
+                const on = homeModules[k]
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => {
+                      void triggerHaptic('tick')
+                      oreaActions.updateProfile({
+                        homeModules: { ...homeModules, [k]: !on }
+                      })
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '12px 14px',
+                      borderRadius: 14,
+                      border: '1px solid var(--line)',
+                      background: on ? 'var(--surface)' : 'var(--surface-2)',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <span style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: 'var(--ink)' }}>{label}</span>
+                    <span
+                      style={{
+                        padding: '3px 10px',
+                        borderRadius: 999,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        background: on ? 'var(--ink)' : 'rgba(11,26,51,0.08)',
+                        color: on ? '#fff' : 'var(--muted)'
+                      }}
+                    >
+                      {on ? '显示中' : '已隐藏'}
+                    </span>
+                  </button>
+                )
+              })}
             </section>
           </div>
         ) : null}

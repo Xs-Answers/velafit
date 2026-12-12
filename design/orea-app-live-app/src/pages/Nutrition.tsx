@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Statusbar, Tabbar } from '../components'
 import { DailyPlogStudio } from '../components/DailyPlogStudio'
+import { resolveIllustratedFoodIcon } from '../lib/foodIcons'
 import {
   AiCoachSheet,
   AmbientBackdrop,
@@ -137,6 +138,9 @@ export default function Nutrition() {
   useEffect(() => {
     if (params.get('plog') === '1') {
       setPlogStudioOpen(true)
+    }
+    if (params.get('sheet') === 'templates') {
+      setTplDrawerOpen(true)
     }
   }, [params])
 
@@ -730,7 +734,11 @@ export default function Nutrition() {
                     >
                       <img
                         className="food-img"
-                        src={item.img || '/assets/food-hero.png'}
+                        src={
+                          !item.img || item.img === '/assets/food-hero.png'
+                            ? resolveIllustratedFoodIcon(item.name)
+                            : item.img
+                        }
                         alt={item.name}
                         style={{
                           borderRadius: '50%',

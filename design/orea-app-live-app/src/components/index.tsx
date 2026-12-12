@@ -199,6 +199,16 @@ export function Tabbar({ active }: { active: TbKey }) {
                     setMenuOpen(false)
                     navigate('/nutrition?plog=1')
                   }
+                },
+                {
+                  label: '饮食模板',
+                  icon: '🍱',
+                  bg: 'rgba(16, 185, 129, 0.15)',
+                  color: '#059669',
+                  act: () => {
+                    setMenuOpen(false)
+                    navigate('/nutrition?sheet=templates')
+                  }
                 }
               ].map((m) => (
                 <button

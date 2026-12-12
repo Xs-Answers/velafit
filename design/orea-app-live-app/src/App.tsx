@@ -136,6 +136,47 @@ function SwipeLeftBackHandler() {
   )
 }
 
+function NativeIntentBridge() {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const handleShared = (dataUrl: string) => {
+      if (!dataUrl) return
+      try {
+        sessionStorage.setItem('orea:shared-image', dataUrl)
+      } catch {
+        // ignore quota errors
+      }
+      navigate('/scan?source=shared')
+    }
+
+    const pending = (window as unknown as { __oreaPendingSharedImage?: string }).__oreaPendingSharedImage
+    if (pending) {
+      ;(window as unknown as { __oreaPendingSharedImage?: string }).__oreaPendingSharedImage = undefined
+      handleShared(pending)
+    }
+
+    const onSharedEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ dataUrl?: string }>).detail
+      if (detail?.dataUrl) handleShared(detail.dataUrl)
+    }
+
+    const onNavigateEvent = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ route?: string }>).detail
+      if (detail?.route) navigate(detail.route)
+    }
+
+    window.addEventListener('orea:shared-image', onSharedEvent)
+    window.addEventListener('orea:navigate', onNavigateEvent)
+    return () => {
+      window.removeEventListener('orea:shared-image', onSharedEvent)
+      window.removeEventListener('orea:navigate', onNavigateEvent)
+    }
+  }, [navigate])
+
+  return null
+}
+
 export default function App() {
   const theme = useOreaStore((s) => s.profile.theme)
 
@@ -165,6 +206,7 @@ export default function App() {
 
   return (
     <>
+      <NativeIntentBridge />
       <SwipeLeftBackHandler />
       <Routes>
       {/* 设计包 17 屏，一一对应 17 条路由 */}

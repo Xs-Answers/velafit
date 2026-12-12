@@ -5,7 +5,10 @@ import { oreaActions, useOreaStore } from '../lib/store'
 import './onboarding-gender.css'
 
 export default function OnboardingGender() {
-  const gender = useOreaStore((s) => s.profile.gender)
+  const profile = useOreaStore((s) => s.profile)
+  const gender = profile.gender
+  const goalType = profile.goalType ?? 'lose'
+  const birthYear = Math.max(1950, Math.min(2012, 2026 - profile.age))
 
   const selectGender = (next: 'female' | 'male') => {
     oreaActions.updateProfile({ gender: next })
@@ -30,8 +33,25 @@ export default function OnboardingGender() {
 
         <div className="ob-body" style={{ justifyContent: 'flex-start', paddingTop: '6px' }}>
           <h1 className="ob-q" style={{ textAlign: 'center', fontSize: 'var(--fs-20)' }}>
-            请选择你的性别
+            欢迎使用 Orea · 定制你的专属计划
           </h1>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+            {['📷 AI 识热', '📓 Nosh 手帐', '🏋️ 力量计划', '💗 心率洞察'].map((tag) => (
+              <span
+                key={tag}
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  padding: '3px 9px',
+                  borderRadius: 999,
+                  background: 'rgba(11,26,51,0.06)',
+                  color: 'var(--ink-soft)'
+                }}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
 
           <div className="people">
             <button
@@ -100,6 +120,66 @@ export default function OnboardingGender() {
                 男性 <span aria-hidden="true">♂</span>
               </b>
             </button>
+          </div>
+
+          {/* 出生年份 + 核心目标 4 选 1 */}
+          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
+            <div
+              className="card"
+              style={{
+                padding: '12px 14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10
+              }}
+            >
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)' }}>出生年份（{profile.age} 岁）</span>
+              <input
+                type="range"
+                min={1965}
+                max={2010}
+                value={birthYear}
+                onChange={(e) => {
+                  const yr = Number(e.target.value)
+                  oreaActions.updateProfile({ age: Math.max(14, 2026 - yr) })
+                }}
+                style={{ width: 130, accentColor: 'var(--primary)' }}
+              />
+              <b className="num" style={{ fontSize: 14, color: 'var(--primary)' }}>{birthYear}</b>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+              {(
+                [
+                  ['lose', '🔥 减重'],
+                  ['maintain', '⚖️ 维持'],
+                  ['gain', '🍚 增重'],
+                  ['muscle', '💪 增肌']
+                ] as const
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => {
+                    void triggerHaptic('tick')
+                    oreaActions.updateProfile({ goalType: k })
+                  }}
+                  style={{
+                    height: 36,
+                    borderRadius: 12,
+                    border: goalType === k ? '1.5px solid var(--primary)' : '1px solid var(--line)',
+                    background: goalType === k ? 'var(--primary-soft)' : 'var(--surface)',
+                    color: goalType === k ? 'var(--primary)' : 'var(--ink-soft)',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

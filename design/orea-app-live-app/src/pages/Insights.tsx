@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { SectionHead, Statusbar, Tabbar } from '../components'
 import { AiCoachSheet, SharePosterModal } from '../components/LiquidVisuals'
+import { WeightRulerModal } from '../components/WeightRulerModal'
 import { triggerHaptic } from '../lib/native'
 import {
   BASE_WEEK_DATES,
   TODAY_DATE,
   computeTargets,
+  formatWeightDisplay,
   oreaActions,
   summarizeDayMeals,
   useOreaStore
@@ -91,7 +93,15 @@ export default function Insights() {
   const [selectedWeightIdx, setSelectedWeightIdx] = useState<number | null>(null)
   const [selectedBarIdx, setSelectedBarIdx] = useState<number | null>(null)
   const [weightModalOpen, setWeightModalOpen] = useState(quickParam === 'weight')
+  const [weightTargetDate, setWeightTargetDate] = useState<string>(TODAY_DATE)
   const [weightInput, setWeightInput] = useState(profile.currentWeightKg)
+  const [metricTab, setMetricTab] = useState<'overview' | 'weight' | 'water' | 'steps'>(() => {
+    const m = params.get('metric')
+    if (m === 'weight' || m === 'water' || m === 'steps') return m
+    return 'overview'
+  })
+  const [bodyFatDraft, setBodyFatDraft] = useState(String(profile.bodyFatPct ?? ''))
+  const [waistDraft, setWaistDraft] = useState(String(profile.waistCm ?? ''))
   const [posterOpen, setPosterOpen] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
 
@@ -319,9 +329,10 @@ export default function Insights() {
     selectedWeightIdx !== null && chart.coords[selectedWeightIdx] ? chart.coords[selectedWeightIdx] : null
   const activeBar = selectedBarIdx !== null && p.bars[selectedBarIdx] ? p.bars[selectedBarIdx] : null
 
-  const openWeightModal = () => {
+  const openWeightModal = (dateStr = TODAY_DATE, initialKg = profile.currentWeightKg) => {
     void triggerHaptic('light')
-    setWeightInput(profile.currentWeightKg)
+    setWeightTargetDate(dateStr)
+    setWeightInput(initialKg)
     setWeightModalOpen(true)
   }
 
@@ -334,11 +345,33 @@ export default function Insights() {
     }
   }
 
-  const handleSaveWeight = () => {
-    oreaActions.logWeight(TODAY_DATE, weightInput)
-    void triggerHaptic('success')
-    closeWeightModal()
-  }
+  const weekWaterAndSteps = useMemo(() => {
+    return BASE_WEEK_DATES.map((d) => {
+      const m = metricsByDate[d.date]
+      return {
+        ...d,
+        waterMl: m?.waterMl ?? 0,
+        steps: m?.steps ?? 0,
+        weightKg: d.date === TODAY_DATE ? profile.currentWeightKg : (m?.weightKg ?? profile.currentWeightKg)
+      }
+    })
+  }, [metricsByDate, profile.currentWeightKg])
+
+  const badges = useMemo(() => {
+    const waterDays = weekWaterAndSteps.filter((d) => d.waterMl >= targets.waterGoalL * 1000).length
+    const stepDays = weekWaterAndSteps.filter((d) => d.steps >= targets.stepsGoal).length
+    const totalTons = workoutLogs.reduce((s, w) => s + w.totalVolumeKg, 0) / 1000
+    const lostKg = Math.max(0, profile.initialWeightKg - profile.currentWeightKg)
+    return [
+      { icon: '💧', title: '水润达人', desc: `本周 ${waterDays}/7 天达标`, unlocked: waterDays >= 3 },
+      { icon: '👟', title: '步数领跑', desc: `本周 ${stepDays}/7 天破目标`, unlocked: stepDays >= 2 },
+      { icon: '🏋️', title: '举铁进阶', desc: `累计 ${totalTons.toFixed(1)} 吨容量`, unlocked: totalTons >= 5 },
+      { icon: '🏆', title: '轻盈蜕变', desc: `已减重 ${lostKg.toFixed(1)} kg`, unlocked: lostKg >= 0.5 }
+    ]
+  }, [weekWaterAndSteps, targets.waterGoalL, targets.stepsGoal, workoutLogs, profile.initialWeightKg, profile.currentWeightKg])
+
+  const curWeightFmt = formatWeightDisplay(profile.currentWeightKg, profile)
+  const bmiMarkerPct = Math.max(4, Math.min(96, Math.round(((targets.bmi - 15) / (32 - 15)) * 100)))
 
   const posterArgs = useMemo(
     () => ({
@@ -403,10 +436,269 @@ export default function Insights() {
               </a>
             ))}
           </div>
+
+          <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingTop: 8 }}>
+            {(
+              [
+                ['overview', '📊 综合总览'],
+                ['weight', '⚖️ 体重记录'],
+                ['water', '💧 饮水记录'],
+                ['steps', '👟 走路步数']
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => {
+                  void triggerHaptic('tick')
+                  setMetricTab(k)
+                }}
+                style={{
+                  flex: '0 0 auto',
+                  height: 30,
+                  padding: '0 12px',
+                  borderRadius: 999,
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 12,
+                  fontWeight: metricTab === k ? 700 : 500,
+                  background: metricTab === k ? 'var(--ink)' : 'rgba(11,26,51,0.06)',
+                  color: metricTab === k ? '#fff' : 'var(--muted)'
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <main className="content">
-          <section className="card trend" onClick={openWeightModal} style={{ cursor: 'pointer' }}>
+          {metricTab === 'weight' ? (
+            <>
+              <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div>
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>当前体重（支持 kg / 斤）</span>
+                    <div className="num" style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}>
+                      <b style={{ fontSize: 34, color: 'var(--ink)' }}>{curWeightFmt.value}</b>
+                      <span style={{ fontSize: 14, color: 'var(--muted)', fontWeight: 700 }}>{curWeightFmt.unitLabel}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ height: 38, padding: '0 14px', fontSize: 12, borderRadius: 999 }}
+                    onClick={() => openWeightModal(TODAY_DATE, profile.currentWeightKg)}
+                  >
+                    + 标尺记体重
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                    <b style={{ color: 'var(--ink)' }}>BMI {targets.bmi.toFixed(1)} · {targets.bmiLabel}</b>
+                    <span style={{ color: 'var(--muted)' }}>
+                      理想范围 {targets.suggestedRange[0]}–{targets.suggestedRange[1]} kg
+                    </span>
+                  </div>
+                  <div style={{ position: 'relative', paddingTop: 10 }}>
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: 2,
+                        left: `${bmiMarkerPct}%`,
+                        transform: 'translateX(-50%)',
+                        width: 10,
+                        height: 10,
+                        borderRadius: '50%',
+                        background: 'var(--ink)',
+                        border: '2px solid #fff',
+                        boxShadow: '0 2px 6px rgba(0,0,0,0.28)'
+                      }}
+                    />
+                    <div style={{ display: 'grid', gridTemplateColumns: '18% 36% 24% 22%', height: 10, borderRadius: 999, overflow: 'hidden', gap: 2 }}>
+                      <div style={{ background: '#3b82f6' }} />
+                      <div style={{ background: '#22c55e' }} />
+                      <div style={{ background: '#f59e0b' }} />
+                      <div style={{ background: '#ef4444' }} />
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--muted)', marginTop: 4 }}>
+                      <span>偏瘦 &lt;18.5</span>
+                      <span>标准 18.5-23.9</span>
+                      <span>偏重 24-27.9</span>
+                      <span>肥胖 ≥28</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, paddingTop: 6, borderTop: '1px solid var(--line)' }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>体脂率 (%)</span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      placeholder="如 21.5"
+                      value={bodyFatDraft}
+                      onChange={(e) => setBodyFatDraft(e.target.value)}
+                      onBlur={() => {
+                        const v = Number(bodyFatDraft)
+                        if (v > 3 && v < 60) oreaActions.updateProfile({ bodyFatPct: Math.round(v * 10) / 10 })
+                      }}
+                      style={{ width: '100%', height: 34, borderRadius: 10, border: '1px solid var(--line-strong)', padding: '0 10px', font: 'inherit', fontSize: 13 }}
+                    />
+                  </label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>腰围 (cm)</span>
+                    <input
+                      type="number"
+                      step="0.5"
+                      placeholder="如 68.0"
+                      value={waistDraft}
+                      onChange={(e) => setWaistDraft(e.target.value)}
+                      onBlur={() => {
+                        const v = Number(waistDraft)
+                        if (v > 40 && v < 180) oreaActions.updateProfile({ waistCm: Math.round(v * 10) / 10 })
+                      }}
+                      style={{ width: '100%', height: 34, borderRadius: 10, border: '1px solid var(--line-strong)', padding: '0 10px', font: 'inherit', fontSize: 13 }}
+                    />
+                  </label>
+                </div>
+              </section>
+
+              <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <b style={{ fontSize: 'var(--fs-15)' }}>每日体重明细（点击可补记/修改）</b>
+                {weekWaterAndSteps.map((d, i) => {
+                  const prevW = i > 0 ? weekWaterAndSteps[i - 1].weightKg : d.weightKg
+                  const diff = Math.round((d.weightKg - prevW) * 10) / 10
+                  const fmt = formatWeightDisplay(d.weightKg, profile)
+                  return (
+                    <button
+                      key={d.date}
+                      type="button"
+                      onClick={() => openWeightModal(d.date, d.weightKg)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '10px 12px',
+                        borderRadius: 12,
+                        border: '1px solid var(--line)',
+                        background: 'var(--surface-2)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>
+                        {d.date.slice(5)} 周{d.w}
+                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: diff < 0 ? '#16a34a' : diff > 0 ? '#e11d48' : 'var(--muted)' }}>
+                          {diff === 0 ? '持平' : diff < 0 ? `↓ ${Math.abs(diff)} kg` : `↑ ${diff} kg`}
+                        </span>
+                        <b className="num" style={{ fontSize: 14, color: 'var(--ink)' }}>{fmt.full}</b>
+                      </div>
+                    </button>
+                  )
+                })}
+              </section>
+            </>
+          ) : metricTab === 'water' ? (
+            <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div>
+                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>本周每日饮水（目标 {targets.waterGoalL.toFixed(1)} L）</span>
+                  <b className="num" style={{ fontSize: 28, display: 'block', color: '#0284c7' }}>
+                    {((weekWaterAndSteps.reduce((s, d) => s + d.waterMl, 0) / 7) / 1000).toFixed(2)} L <small style={{ fontSize: 12, color: 'var(--muted)' }}>日均</small>
+                  </b>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ height: 36, padding: '0 12px', fontSize: 12, borderRadius: 999 }}
+                  onClick={() => {
+                    oreaActions.addWater(TODAY_DATE, 250)
+                    void triggerHaptic('success')
+                  }}
+                >
+                  +250ml 喝一杯
+                </button>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 8, alignItems: 'end', height: 128 }}>
+                {weekWaterAndSteps.map((d) => {
+                  const pctH = Math.max(8, Math.min(100, Math.round((d.waterMl / Math.max(1000, targets.waterGoalL * 1000)) * 100)))
+                  return (
+                    <div key={d.date} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, height: '100%', justifyContent: 'flex-end' }}>
+                      <span className="num" style={{ fontSize: 10, color: 'var(--muted)' }}>{(d.waterMl / 1000).toFixed(1)}</span>
+                      <div style={{ width: '100%', maxWidth: 24, height: `${pctH}%`, borderRadius: '8px 8px 4px 4px', background: d.waterMl >= targets.waterGoalL * 1000 ? '#0284c7' : 'rgba(56,189,248,0.45)' }} />
+                      <span style={{ fontSize: 11, color: 'var(--muted)' }}>{d.w}</span>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          ) : metricTab === 'steps' ? (
+            <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div>
+                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>本周每日步数（目标 {targets.stepsGoal.toLocaleString()} 步）</span>
+                  <b className="num" style={{ fontSize: 28, display: 'block', color: '#16a34a' }}>
+                    {Math.round(weekWaterAndSteps.reduce((s, d) => s + d.steps, 0) / 7).toLocaleString()} <small style={{ fontSize: 12, color: 'var(--muted)' }}>步/天</small>
+                  </b>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-soft"
+                  style={{ height: 36, padding: '0 12px', fontSize: 12, borderRadius: 999 }}
+                  onClick={() => {
+                    const cur = metricsByDate[TODAY_DATE]?.steps ?? 0
+                    oreaActions.updateDailyMetric(TODAY_DATE, { steps: cur + 1000 })
+                    void triggerHaptic('success')
+                  }}
+                >
+                  +1000 步
+                </button>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 8, alignItems: 'end', height: 128 }}>
+                {weekWaterAndSteps.map((d) => {
+                  const pctH = Math.max(8, Math.min(100, Math.round((d.steps / Math.max(3000, targets.stepsGoal)) * 100)))
+                  return (
+                    <div key={d.date} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, height: '100%', justifyContent: 'flex-end' }}>
+                      <span className="num" style={{ fontSize: 9, color: 'var(--muted)' }}>{(d.steps / 1000).toFixed(1)}k</span>
+                      <div style={{ width: '100%', maxWidth: 24, height: `${pctH}%`, borderRadius: '8px 8px 4px 4px', background: d.steps >= targets.stepsGoal ? '#16a34a' : 'rgba(52,199,123,0.45)' }} />
+                      <span style={{ fontSize: 11, color: 'var(--muted)' }}>{d.w}</span>
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
+          ) : null}
+
+          <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <b style={{ fontSize: 'var(--fs-15)' }}>🏆 习惯成就勋章</b>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
+              {badges.map((b) => (
+                <div
+                  key={b.title}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '10px 10px',
+                    borderRadius: 14,
+                    background: b.unlocked ? 'var(--primary-soft)' : 'var(--surface-2)',
+                    opacity: b.unlocked ? 1 : 0.6
+                  }}
+                >
+                  <span style={{ fontSize: 22 }}>{b.icon}</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <b style={{ fontSize: 12, color: 'var(--ink)' }}>{b.title}</b>
+                    <span style={{ fontSize: 10, color: 'var(--muted)' }}>{b.desc}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="card trend" onClick={() => openWeightModal()} style={{ cursor: 'pointer' }}>
             <div className="trend-top">
               <div className="trend-k">
                 <span>{p.title} · 点击记录今日体重</span>
@@ -605,71 +897,15 @@ export default function Insights() {
         <Tabbar active="home" />
       </div>
 
-      {weightModalOpen ? (
-        <div className="lg-modal-overlay" role="dialog" aria-modal="true" aria-label="记录今日体重" onClick={closeWeightModal}>
-          <section className="lg-coach-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-grip" aria-hidden="true" />
-            <div className="lg-modal-head">
-              <b>记录今日体重</b>
-              <button type="button" className="dot-btn" onClick={closeWeightModal} aria-label="关闭">
-                ✕
-              </button>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '8px 0 4px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                <button
-                  type="button"
-                  className="dot-btn"
-                  aria-label="减少 0.1 千克"
-                  onClick={() => {
-                    void triggerHaptic('tick')
-                    setWeightInput((w) => Math.max(30, Math.round((w - 0.1) * 10) / 10))
-                  }}
-                >
-                  −
-                </button>
-                <div className="num" style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                  <b style={{ fontSize: 44, lineHeight: 1 }}>{weightInput.toFixed(1)}</b>
-                  <span style={{ color: 'var(--muted)', fontWeight: 600 }}>kg</span>
-                </div>
-                <button
-                  type="button"
-                  className="dot-btn"
-                  aria-label="增加 0.1 千克"
-                  onClick={() => {
-                    void triggerHaptic('tick')
-                    setWeightInput((w) => Math.min(200, Math.round((w + 0.1) * 10) / 10))
-                  }}
-                >
-                  +
-                </button>
-              </div>
-              <input
-                type="range"
-                min={40}
-                max={120}
-                step={0.1}
-                value={weightInput}
-                onChange={(e) => setWeightInput(Number(e.target.value))}
-                style={{ width: '100%', accentColor: 'var(--primary)' }}
-              />
-              <span className="num" style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>
-                目标 {profile.goalWeightKg.toFixed(1)} kg · 差值{' '}
-                {weightInput - profile.goalWeightKg >= 0 ? '+' : ''}
-                {(weightInput - profile.goalWeightKg).toFixed(1)} kg
-              </span>
-            </div>
-            <div className="lg-modal-foot">
-              <button type="button" className="btn btn-ghost" onClick={closeWeightModal}>
-                取消
-              </button>
-              <button type="button" className="btn btn-primary" onClick={handleSaveWeight}>
-                保存体重
-              </button>
-            </div>
-          </section>
-        </div>
-      ) : null}
+      <WeightRulerModal
+        open={weightModalOpen}
+        onClose={closeWeightModal}
+        initialKg={weightInput}
+        dateLabel={weightTargetDate === TODAY_DATE ? '今天' : weightTargetDate.slice(5)}
+        onSave={(kg) => {
+          oreaActions.logWeight(weightTargetDate, kg)
+        }}
+      />
 
       <SharePosterModal open={posterOpen} onClose={() => setPosterOpen(false)} posterArgs={posterArgs} />
 

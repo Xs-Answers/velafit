@@ -25,6 +25,7 @@ export type MealItem = {
   carb: number
   protein: number
   fat: number
+  fiber?: number
   per100: { kcal: number; carb: number; protein: number; fat: number }
   img: string
   matched: boolean
@@ -194,6 +195,43 @@ export type UserProfile = {
   reminderTimes: string[]
   joinedDays: number
   customKcalLimit?: number
+  weightUnit?: 'kg' | 'jin'
+  goalType?: 'lose' | 'maintain' | 'gain' | 'muscle'
+  weeklyPaceKg?: number
+  customStepGoal?: number
+  customWaterGoalMl?: number
+  customMacros?: { carb: number; protein: number; fat: number }
+  dynamicKcalBudget?: boolean
+  homeModules?: {
+    workout: boolean
+    steps: boolean
+    water: boolean
+    weight: boolean
+    deficit: boolean
+  }
+  bodyFatPct?: number
+  waistCm?: number
+  weekStartsOn?: 'mon' | 'sun'
+  use24Hour?: boolean
+  hapticsEnabled?: boolean
+  language?: 'zh' | 'en'
+  avatarPhotoUrl?: string
+}
+
+export function formatWeightDisplay(
+  kg: number,
+  profile?: Pick<UserProfile, 'unit' | 'weightUnit'>
+): { value: string; unitLabel: string; full: string } {
+  if (profile?.weightUnit === 'jin') {
+    const jin = (kg * 2).toFixed(1)
+    return { value: jin, unitLabel: '斤', full: `${jin} 斤` }
+  }
+  if (profile?.unit === 'imperial') {
+    const lb = (kg * 2.20462).toFixed(1)
+    return { value: lb, unitLabel: 'lb', full: `${lb} lb` }
+  }
+  const v = kg.toFixed(1)
+  return { value: v, unitLabel: 'kg', full: `${v} kg` }
 }
 
 export type FuturePlanDish = {
@@ -322,10 +360,15 @@ export function computeTargets(profile: UserProfile) {
   const burnGoal = isDefault
     ? 1380
     : { sedentary: 380, light: 520, moderate: 680, active: 860 }[profile.activityLevel]
-  const stepsGoal = { sedentary: 5000, light: 8000, moderate: 10000, active: 12000 }[profile.activityLevel]
-  const carbMax = isDefault ? 220 : Math.round((kcalLimit * 0.45) / 4)
-  const proteinMax = isDefault ? 120 : Math.round((kcalLimit * 0.25) / 4)
-  const fatMax = isDefault ? 60 : Math.round((kcalLimit * 0.3) / 9)
+  const stepsGoal =
+    profile.customStepGoal ??
+    ({ sedentary: 5000, light: 8000, moderate: 10000, active: 12000 }[profile.activityLevel])
+  const waterGoalL = profile.customWaterGoalMl
+    ? Math.round((profile.customWaterGoalMl / 1000) * 10) / 10
+    : 2.0
+  const carbMax = profile.customMacros?.carb ?? (isDefault ? 220 : Math.round((kcalLimit * 0.45) / 4))
+  const proteinMax = profile.customMacros?.protein ?? (isDefault ? 120 : Math.round((kcalLimit * 0.25) / 4))
+  const fatMax = profile.customMacros?.fat ?? (isDefault ? 60 : Math.round((kcalLimit * 0.3) / 9))
   const hM = profile.heightCm / 100
   const bmi = round1(profile.currentWeightKg / (hM * hM))
   const bmiLabel = bmi < 18.5 ? '偏瘦' : bmi < 24 ? '标准' : bmi < 28 ? '超重' : '肥胖'
@@ -334,7 +377,7 @@ export function computeTargets(profile: UserProfile) {
     kcalLimit,
     burnGoal,
     stepsGoal,
-    waterGoalL: 2.0,
+    waterGoalL,
     sleepGoalMin: 480,
     carbMax,
     proteinMax,
@@ -342,6 +385,7 @@ export function computeTargets(profile: UserProfile) {
     bmi,
     bmiLabel,
     suggestedRange,
+    bmr: Math.round(bmr),
     tdee
   }
 }

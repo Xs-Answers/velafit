@@ -1,7 +1,7 @@
-import { useMemo, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Statusbar } from '../components'
-import { triggerHaptic } from '../lib/native'
+import { openAndroidHealthConnect, triggerHaptic } from '../lib/native'
 import { computeTargets, oreaActions, useOreaStore } from '../lib/store'
 import './onboarding-goalweight.css'
 
@@ -14,8 +14,11 @@ function snapHalfKg(v: number) {
 }
 
 export default function OnboardingGoalweight() {
+  const navigate = useNavigate()
   const profile = useOreaStore((s) => s.profile)
   const goalKg = profile.goalWeightKg
+  const weeklyPace = profile.weeklyPaceKg ?? 0.5
+  const [generating, setGenerating] = useState(false)
   const targets = useMemo(() => computeTargets(profile), [profile])
 
   const dragRef = useRef<{ active: boolean; startX: number; startKg: number }>({
@@ -156,14 +159,40 @@ export default function OnboardingGoalweight() {
           />
 
           <section className="suggest">
+            <span className="suggest-k">每周减重 / 增重节奏（{weeklyPace.toFixed(1)} kg / 周）</span>
+            <input
+              type="range"
+              min={0.1}
+              max={1.5}
+              step={0.1}
+              value={weeklyPace}
+              onChange={(e) => {
+                void triggerHaptic('tick')
+                oreaActions.updateProfile({ weeklyPaceKg: Number(e.target.value) })
+              }}
+              style={{ width: '100%', accentColor: 'var(--primary)', margin: '6px 0' }}
+            />
             <span className="suggest-k">健康建议区间（基于身高 {profile.heightCm} cm）：</span>
             <span className="suggest-v">
               {targets.suggestedRange[0].toFixed(1)} kg - {targets.suggestedRange[1].toFixed(1)} kg
             </span>
             <p>
               当前体重 {profile.currentWeightKg.toFixed(1)} kg，每日推荐摄入上限{' '}
-              <b>{targets.kcalLimit.toLocaleString()} kcal</b>。Orea 会基于你的目标为你生成可执行的计划。
+              <b>{targets.kcalLimit.toLocaleString()} kcal</b> · 预计{' '}
+              <b>{Math.max(2, Math.ceil(Math.abs(profile.currentWeightKg - goalKg) / Math.max(0.1, weeklyPace)))} 周</b> 达成。
             </p>
+            <button
+              type="button"
+              className="btn btn-soft"
+              style={{ height: 34, fontSize: 12, marginTop: 8, width: '100%' }}
+              onClick={async () => {
+                void triggerHaptic('light')
+                oreaActions.updateProfile({ healthConnectSynced: true })
+                await openAndroidHealthConnect()
+              }}
+            >
+              ❤️ 一键授权 Health Connect 同步步数与睡眠
+            </button>
           </section>
 
           <p className="ob-note" style={{ alignSelf: 'stretch', marginTop: '14px' }}>
@@ -176,9 +205,20 @@ export default function OnboardingGoalweight() {
         </div>
 
         <div className="ob-foot">
-          <Link to="/onboarding-activity" className="btn btn-primary" onClick={() => void triggerHaptic('light')}>
-            确定
-          </Link>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={generating}
+            onClick={() => {
+              void triggerHaptic('success')
+              setGenerating(true)
+              window.setTimeout(() => {
+                navigate('/onboarding-activity')
+              }, 700)
+            }}
+          >
+            {generating ? '✨ 正在生成你的专属热量与训练计划…' : '确定并继续'}
+          </button>
         </div>
       </div>
     </>

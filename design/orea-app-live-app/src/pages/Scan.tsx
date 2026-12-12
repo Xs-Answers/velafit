@@ -6,6 +6,7 @@ import {
   PhotoIngredientAnchors
 } from '../components/LiquidVisuals'
 import { compressImageFile, recognizeMealInput, searchFoods } from '../lib/api'
+import { estimateDietaryFiber } from '../lib/foodIcons'
 import { triggerHaptic } from '../lib/native'
 import {
   NOSH_STICKERS,
@@ -250,6 +251,13 @@ export default function Scan() {
   const activeItem = items.find((i) => i.id === activeId) ?? items[0]
   const totals = useMemo(() => summarizeMealItems(items), [items])
   const totalGrams = useMemo(() => items.reduce((s, i) => s + i.portion_g, 0), [items])
+  const totalFiberG = useMemo(
+    () =>
+      Math.round(
+        items.reduce((s, i) => s + (i.fiber ?? estimateDietaryFiber(i.name, i.carb)), 0) * 10
+      ) / 10,
+    [items]
+  )
 
   const budgetInsight = useMemo(() => {
     const targets = computeTargets(profile)
@@ -273,6 +281,20 @@ export default function Scan() {
 
   useEffect(() => {
     const src = searchParams.get('source')
+    if (src === 'shared') {
+      const dataUrl = sessionStorage.getItem('orea:shared-image')
+      if (dataUrl) {
+        sessionStorage.removeItem('orea:shared-image')
+        fetch(dataUrl)
+          .then((r) => r.blob())
+          .then((blob) => {
+            const file = new File([blob], `shared-${Date.now()}.jpg`, { type: 'image/jpeg' })
+            void handleFileSelected(file)
+          })
+          .catch(() => {})
+      }
+      return
+    }
     if (src === 'camera') {
       const t = window.setTimeout(() => cameraInputRef.current?.click(), 160)
       return () => window.clearTimeout(t)
@@ -281,6 +303,7 @@ export default function Scan() {
       const t = window.setTimeout(() => albumInputRef.current?.click(), 160)
       return () => window.clearTimeout(t)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
 
   const macroPercents = useMemo(() => {
@@ -1354,8 +1377,8 @@ export default function Scan() {
               }}
             >
               {budgetInsight.remain >= 0
-                ? `今日已摄入 ${budgetInsight.existing} kcal，这顿约占今日预算 ${budgetInsight.pct}%，吃完还剩 ${budgetInsight.remain} kcal，在计划内 😊`
-                : `今日已摄入 ${budgetInsight.existing} kcal，这顿占预算 ${budgetInsight.pct}%，记录后将超出今日上限 ${Math.abs(budgetInsight.remain)} kcal，可适当调小份量或下一餐清淡平衡`}
+                ? `今日已摄入 ${budgetInsight.existing} kcal，这顿约占今日预算 ${budgetInsight.pct}%（膳食纤维约 ${totalFiberG}g），吃完还剩 ${budgetInsight.remain} kcal，在计划内 😊`
+                : `今日已摄入 ${budgetInsight.existing} kcal，这顿占预算 ${budgetInsight.pct}%（膳食纤维约 ${totalFiberG}g），记录后将超出今日上限 ${Math.abs(budgetInsight.remain)} kcal，可适当调小份量或下一餐清淡平衡`}
             </div>
           </section>
 
