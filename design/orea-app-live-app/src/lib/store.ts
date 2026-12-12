@@ -193,10 +193,19 @@ export type UserProfile = {
   customKcalLimit?: number
 }
 
+export type FuturePlanDish = {
+  id: string
+  mealType: MealType
+  name: string
+  kcal: number
+}
+
 export type OreaState = {
   selectedDate: string // '2026-09-18' default baseline
   profile: UserProfile
   mealsByDate: Record<string, MealGroup[]>
+  calendarCoverByDate?: Record<string, string>
+  futureMealPlan?: Record<string, FuturePlanDish[]>
   mealTemplates: MealTemplate[]
   pendingScan: PendingScan | null
   plan: WorkoutPlan
@@ -800,6 +809,40 @@ export const oreaActions = {
       mealType: tpl.mealType,
       photoUrl: tpl.img,
       items: tpl.items.map((it) => ({ ...it, id: uid() }))
+    })
+  },
+
+  setCalendarCover(date: string, imgUrl: string) {
+    setState((s) => ({
+      ...s,
+      calendarCoverByDate: { ...(s.calendarCoverByDate ?? {}), [date]: imgUrl }
+    }))
+  },
+
+  addFuturePlanDish(weekday: string, dish: Omit<FuturePlanDish, 'id'>) {
+    setState((s) => {
+      const prev = s.futureMealPlan ?? {}
+      const list = prev[weekday] ?? []
+      return {
+        ...s,
+        futureMealPlan: {
+          ...prev,
+          [weekday]: [...list, { ...dish, id: `fp-${uid()}` }]
+        }
+      }
+    })
+  },
+
+  removeFuturePlanDish(weekday: string, id: string) {
+    setState((s) => {
+      const prev = s.futureMealPlan ?? {}
+      return {
+        ...s,
+        futureMealPlan: {
+          ...prev,
+          [weekday]: (prev[weekday] ?? []).filter((d) => d.id !== id)
+        }
+      }
     })
   },
 
