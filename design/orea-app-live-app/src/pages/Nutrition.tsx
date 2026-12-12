@@ -369,6 +369,19 @@ export default function Nutrition() {
           <div className="topbar-row">
             <h1 className="page-title">饮食</h1>
             <div className="top-actions">
+              <button
+                type="button"
+                className="dot-btn"
+                aria-label="一键生成饮食 Plog"
+                title="生成饮食 Plog"
+                onClick={() => {
+                  void triggerHaptic('light')
+                  setPlogStudioOpen(true)
+                }}
+                style={{ width: 'auto', padding: '0 10px', fontSize: '12px', fontWeight: 700, gap: '4px' }}
+              >
+                ✨ Plog
+              </button>
               <Link className="dot-btn" to="/meals-calendar" aria-label="饮食日历">
                 <svg width="19" height="19" aria-hidden="true">
                   <use href="/icons.svg#calendar"></use>
