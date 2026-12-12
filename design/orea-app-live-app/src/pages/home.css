@@ -2,37 +2,52 @@
 .p-home .greet .date{ font-size: var(--fs-12); font-weight: 500; color: var(--muted); letter-spacing: .02em; }
 .p-home .top-actions{ display: flex; align-items: center; gap: var(--s2); }
 .p-home .avatar{
-    width: 44px; height: 44px; border-radius: var(--r-pill);
-    background: linear-gradient(150deg, #dfe6ff, #eef1fe 60%, #f6f7ff);
-    display: grid; place-items: center;
-    box-shadow: inset 0 0 0 1px var(--line);
-    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 700; color: var(--primary-deep);
-  }
-.p-home /* —— 能量环 —— */
-  .wk{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  width: 44px; height: 44px; border-radius: var(--r-pill);
+  background: var(--primary-soft);
+  display: grid; place-items: center;
+  box-shadow: var(--fresnel-pill), 0 4px 12px -4px var(--primary-glow);
+  font-family: var(--font-num); font-size: var(--fs-12); font-weight: 700; color: var(--primary-deep);
+  transition: transform var(--dur-fast) var(--ease-liquid);
+}
+.p-home .avatar:active{ transform: scale(.93); }
+
+/* —— 周条 —— */
+.p-home .wk{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .p-home .wk-d{
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 7px 0 6px; border-radius: 11px;
-    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
-  }
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 7px 0 6px; border-radius: 12px;
+  background: var(--surface-glass-strong);
+  box-shadow: var(--fresnel-pill);
+  transition: transform var(--dur-fast) var(--ease-liquid), background var(--dur) var(--ease);
+}
+.p-home .wk-d:active{ transform: scale(.94); }
 .p-home .wk-d b{ font-size: var(--fs-12); font-weight: 500; color: var(--muted-2); }
 .p-home .wk-d span{ font-family: var(--font-num); font-size: var(--fs-13); font-weight: 700; color: var(--ink-soft); }
-.p-home .wk-d.today{ background: var(--ink); box-shadow: none; }
-.p-home .wk-d.today b{ color: rgba(255,255,255,.7); }
-.p-home .wk-d.today span{ color: #fff; }
-.p-home .hero{ padding: var(--s5) var(--s4) var(--s4); display: flex; flex-direction: column; gap: var(--s4); }
+.p-home .wk-d.today{ background: var(--pill-active-bg); box-shadow: var(--pill-active-shadow); }
+.p-home .wk-d.today b{ color: var(--pill-active-muted); }
+.p-home .wk-d.today span{ color: var(--pill-active-fg); }
+
+/* —— 能量环主卡（镜面高光折射层） —— */
+.p-home .hero{
+  padding: var(--s5) var(--s4) var(--s4);
+  display: flex; flex-direction: column; gap: var(--s4);
+  background: var(--surface-hero);
+  box-shadow: var(--fresnel-card), var(--shadow-md);
+}
 .p-home .hero-top{ display: flex; align-items: center; gap: var(--s4); }
 .p-home .ring-wrap{ position: relative; width: 152px; height: 152px; flex: 0 0 152px; }
-.p-home .ring-wrap svg{ width: 152px; height: 152px; display: block; }
+.p-home .ring-wrap svg{ width: 152px; height: 152px; display: block; overflow: visible; }
 .p-home .ring-track{ fill: none; stroke: var(--surface-3); stroke-width: 11; }
 .p-home .ring-val{
-    fill: none; stroke: url(#ringgrad); stroke-width: 11; stroke-linecap: round;
-    transform: rotate(-90deg); transform-origin: 80px 80px;
-  }
+  fill: none; stroke: url(#ringgrad); stroke-width: 11; stroke-linecap: round;
+  transform: rotate(-90deg); transform-origin: 80px 80px;
+  filter: drop-shadow(0 4px 10px var(--primary-glow));
+  transition: stroke-dashoffset .6s var(--ease-liquid-soft);
+}
 .p-home .ring-center{
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 1px;
-  }
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px;
+}
 .p-home .ring-center .lbl{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
 .p-home .ring-center .val{ font-size: var(--fs-34); font-weight: 700; line-height: 1; color: var(--ink); }
 .p-home .ring-center .unit{ font-size: var(--fs-12); color: var(--muted); font-family: var(--font-num); }
@@ -42,43 +57,52 @@
 .p-home .hs-line{ display: flex; align-items: baseline; gap: 4px; }
 .p-home .hs-val{ font-size: var(--fs-20); font-weight: 700; line-height: 1; }
 .p-home .hs-unit{ font-size: var(--fs-12); color: var(--muted); font-family: var(--font-num); }
-.p-home .hs .bar > i.burn{ background: var(--c-burn); }
+.p-home .hs .bar > i.burn{ background: linear-gradient(90deg, #ff997a, var(--c-burn)); }
 .p-home .hero-foot{
-    display: flex; align-items: center; justify-content: space-between;
-    padding-top: var(--s3); border-top: 1px solid var(--line);
-    font-size: var(--fs-12); color: var(--muted);
-  }
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: var(--s3); border-top: 1px solid var(--line);
+  font-size: var(--fs-12); color: var(--muted);
+}
 .p-home .hero-foot b{ font-family: var(--font-num); font-weight: 700; color: var(--ink-soft); }
-.p-home /* —— 宏量营养素 —— */
-  .macros{ display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); padding: var(--s4); }
+
+/* —— 宏量营养素 —— */
+.p-home .macros{ display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); padding: var(--s4); }
 .p-home .m{ display: flex; flex-direction: column; gap: 7px; }
 .p-home .m-name{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
 .p-home .m-top{ display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
 .p-home .m-val{ font-size: var(--fs-17); font-weight: 700; line-height: 1; }
 .p-home .m-max{ font-size: var(--fs-12); color: var(--muted-2); font-family: var(--font-num); }
 .p-home .m .bar{ height: 5px; }
-.p-home .m .bar > i.carb{ background: var(--c-meal); }
-.p-home .m .bar > i.pro{ background: var(--c-food); }
-.p-home .m .bar > i.fat{ background: var(--c-sleep); }
-.p-home /* —— 今日训练 —— */
-  .train{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s4); }
+.p-home .m .bar > i.carb{ background: linear-gradient(90deg, #ffc478, var(--c-meal)); }
+.p-home .m .bar > i.pro{ background: linear-gradient(90deg, #4ce6dc, var(--c-food)); }
+.p-home .m .bar > i.fat{ background: linear-gradient(90deg, #c3b4ff, var(--c-sleep)); }
+
+/* —— 今日训练 —— */
+.p-home .train{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s4); }
 .p-home .train-main{ display: flex; align-items: center; gap: var(--s3); }
-.p-home .train-img{ width: 62px; height: 62px; object-fit: contain; flex: 0 0 62px; }
+.p-home .train-img{ width: 62px; height: 62px; object-fit: contain; flex: 0 0 62px; filter: drop-shadow(0 6px 14px rgba(11, 26, 51, .12)); }
 .p-home .train-body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .p-home .train-body h3{ margin: 0; font-size: var(--fs-17); font-weight: 700; letter-spacing: -.01em; }
 .p-home .train-meta{ font-size: var(--fs-12); color: var(--muted); }
 .p-home .train-next{ font-size: var(--fs-12); color: var(--muted-2); }
 .p-home .train .btn{ height: 46px; font-size: var(--fs-15); }
-.p-home /* —— 今日进度 指标网格 —— */
-  .metrics{ display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+
+/* —— 今日进度 指标网格（镜面高光卡片） —— */
+.p-home .metrics{ display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
 .p-home .metric{
-    background: var(--surface); border-radius: var(--r-md); padding: 13px 14px;
-    box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 9px;
-  }
+  background: var(--surface-card);
+  border-radius: var(--r-md);
+  padding: 13px 14px;
+  box-shadow: var(--fresnel-card), var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 9px;
+  transition: transform var(--dur-fast) var(--ease-liquid), box-shadow var(--dur) var(--ease);
+}
+.p-home .metric:active{ transform: scale(.975); }
 .p-home .metric-head{ display: flex; align-items: center; gap: var(--s2); }
 .p-home .metric-ic{
-    width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: 0 0 30px;
-  }
+  width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: 0 0 30px;
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, .55);
+}
 .p-home .metric-ic svg{ width: 17px; height: 17px; }
 .p-home .metric-name{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
 .p-home .metric-val{ display: flex; align-items: baseline; gap: 3px; }
@@ -93,14 +117,16 @@
 .p-home .bar > i.water{ background: var(--c-water); }
 .p-home .bar > i.sleep{ background: var(--c-sleep); }
 .p-home .bar > i.weight{ background: var(--c-burn); }
-.p-home /* —— 运动记录 —— */
-  .acts{ padding: 4px var(--s4); }
+
+/* —— 运动记录 —— */
+.p-home .acts{ padding: 4px var(--s4); }
 .p-home .act{ display: flex; align-items: center; gap: var(--s3); padding: 13px 0; border-top: 1px solid var(--line); }
 .p-home .act:first-child{ border-top: 0; }
 .p-home .act-ic{
-    width: 42px; height: 42px; border-radius: var(--r-pill); flex: 0 0 42px;
-    display: grid; place-items: center;
-  }
+  width: 42px; height: 42px; border-radius: var(--r-pill); flex: 0 0 42px;
+  display: grid; place-items: center;
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, .45);
+}
 .p-home .act-ic svg{ width: 21px; height: 21px; }
 .p-home .act-ic.walk{ background: var(--primary-soft); color: var(--primary); }
 .p-home .act-ic.strength{ background: var(--c-run-soft); color: #1ea952; }
@@ -110,4 +136,4 @@
 .p-home .act-meta i{ width: 1px; height: 9px; background: var(--line-strong); display: block; }
 .p-home .act-kcal{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; text-align: right; }
 .p-home .act-kcal span{ display: block; font-size: var(--fs-12); color: var(--muted-2); font-weight: 500; }
-.p-home .acts-empty { margin: 0; padding: 14px 2px; font-size: var(--fs-12); line-height: 1.7; color: var(--muted); }
+.p-home .acts-empty{ margin: 0; padding: 14px 2px; font-size: var(--fs-12); line-height: 1.7; color: var(--muted); }

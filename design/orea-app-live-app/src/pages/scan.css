@@ -1,40 +1,1267 @@
-.p-scan .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
-.p-scan .nav-title{ font-size: var(--fs-17); font-weight: 700; }
-.p-scan .shot{ position: relative; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-md); }
-.p-scan .shot img{ width: 100%; height: 232px; object-fit: cover; }
-.p-scan .shot::after{ content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(11,26,51,.08); pointer-events: none; }
-.p-scan .shot-badge{
-    position: absolute; left: 12px; top: 12px;
-    display: inline-flex; align-items: center; gap: 5px;
-    height: 28px; padding: 0 11px; border-radius: var(--r-pill);
-    background: rgba(11, 26, 51, .62); backdrop-filter: blur(8px);
-    color: #fff; font-size: var(--fs-12); font-weight: 600;
-  }
-.p-scan .shot-badge svg{ width: 14px; height: 14px; }
-.p-scan .shot-tag{
-    position: absolute; right: 12px; bottom: 12px;
-    height: 28px; padding: 0 11px; border-radius: var(--r-pill);
-    display: inline-flex; align-items: center;
-    background: rgba(255,255,255,.92); color: var(--ink);
-    font-size: var(--fs-12); font-weight: 600;
-  }
-.p-scan .chips{ display: flex; gap: 8px; overflow: hidden; }
-.p-scan .chips img{ height: 44px; width: auto; flex: 0 0 auto; }
-.p-scan .macros{ display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
-.p-scan .macros img{ width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
-.p-scan .detail{ padding: 2px var(--s4); }
-.p-scan .dr{ display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: 13px 0; border-top: 1px solid var(--line); }
-.p-scan .dr:first-child{ border-top: 0; }
-.p-scan .dr-k{ font-size: var(--fs-15); color: var(--ink-soft); }
-.p-scan .dr-v{ display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-15); font-weight: 600; }
-.p-scan .dr-v svg{ width: 15px; height: 15px; color: var(--muted-2); }
-.p-scan .note{
-    width: 100%; border: 0; resize: none; font-family: inherit;
-    font-size: var(--fs-15); color: var(--ink); line-height: 1.6;
-    background: transparent; padding: 14px var(--s4); min-height: 76px;
-    border-top: 1px solid var(--line);
-  }
-.p-scan .note::placeholder{ color: var(--muted-2); }
-.p-scan .note:focus{ outline: none; }
-.p-scan .hint{ display: flex; align-items: flex-start; gap: 7px; font-size: var(--fs-12); color: var(--muted); line-height: 1.6; }
-.p-scan .hint svg{ width: 15px; height: 15px; flex: 0 0 15px; margin-top: 1px; }
+.p-scan .nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-scan .nav-title { font-size: var(--fs-17); font-weight: 700; }
+
+.p-scan .undo-pill {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  background: var(--surface-glass-strong);
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  box-shadow: var(--fresnel-pill), var(--shadow-xs);
+}
+
+.p-scan .scan-toast {
+  position: fixed;
+  left: 50%;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  transform: translateX(-50%);
+  z-index: 80;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ===== 0. 视图切换栏 + 白边抠图贴纸英雄区 + 膳食结构 + 柔光食物描述 ===== */
+.p-scan .camera-launch-card {
+  padding: 20px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.p-scan .camera-launch-ic {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  background: var(--primary-soft);
+}
+.p-scan .camera-launch-card b {
+  font-size: 17px;
+  color: var(--ink);
+}
+.p-scan .camera-launch-card p {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--muted);
+  line-height: 1.55;
+}
+.p-scan .camera-launch-actions {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.p-scan .camera-launch-actions .btn {
+  flex: 1;
+  height: 44px;
+  font-size: var(--fs-13);
+}
+.p-scan .camera-skip-btn {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Nosh.app 手绘粗线条取景框角标与涂鸦 + Qwen-VL 扫描动效 */
+.p-scan .nosh-corner-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.p-scan .nosh-corner-marks .ncm {
+  position: absolute;
+  filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 2px #ffffff);
+}
+.p-scan .nosh-corner-marks .ncm.tl { left: 8px; top: 8px; }
+.p-scan .nosh-corner-marks .ncm.tr { right: 8px; top: 8px; }
+.p-scan .nosh-corner-marks .ncm.bl { left: 8px; bottom: 8px; }
+.p-scan .nosh-corner-marks .ncm.br { right: 8px; bottom: 8px; }
+.p-scan .nosh-corner-marks .ncm.star { left: 16px; top: 48px; transform: rotate(-12deg); }
+.p-scan .nosh-corner-marks .ncm.arc { right: 44px; top: 14px; transform: rotate(8deg); }
+
+.p-scan .qwen-scan-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: rgba(11, 26, 51, 0.45);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: var(--fs-13);
+}
+.p-scan .qwen-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #6b85f8, #34c77b, transparent);
+  animation: qwenScanSweep 1.6s ease-in-out infinite;
+}
+@keyframes qwenScanSweep {
+  0% { top: 8%; opacity: 0.3; }
+  50% { top: 88%; opacity: 1; }
+  100% { top: 8%; opacity: 0.3; }
+}
+
+.p-scan .scan-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.p-scan .scan-mode-seg {
+  flex: 1;
+}
+.p-scan .scan-dl-btn {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: 700;
+  box-shadow: var(--fresnel-pill), var(--shadow-xs);
+}
+
+.p-scan .sticker-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 6px 4px;
+}
+.p-scan .sticker-cutout-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.p-scan .sticker-cutout {
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  padding: 8px;
+  background: #ffffff;
+  box-shadow:
+    0 18px 38px -14px rgba(11, 26, 51, 0.24),
+    0 4px 12px rgba(11, 26, 51, 0.08),
+    inset 0 0 0 1px rgba(11, 26, 51, 0.04);
+}
+.p-scan .sticker-cutout img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.p-scan .sticker-swap-btn {
+  position: absolute;
+  right: -4px;
+  bottom: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-glass-strong);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: var(--fresnel-pill), var(--shadow-sm);
+}
+.p-scan .sticker-title-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.p-scan .sticker-dish-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.p-scan .sticker-edit-ic {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 15px;
+  box-shadow: var(--fresnel-pill), var(--shadow-xs);
+}
+
+/* 膳食结构纯白卡片（左大 kcal + 右三色环 + 下三列） */
+.p-scan .macro-struct-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.p-scan .macro-struct-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--muted);
+}
+.p-scan .macro-meal-pill {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+.p-scan .macro-struct-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.p-scan .macro-big-kcal {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--ink);
+}
+.p-scan .macro-big-kcal strong {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.p-scan .macro-big-kcal span {
+  font-size: var(--fs-14, 14px);
+  font-weight: 700;
+}
+.p-scan .macro-sub-label {
+  margin-top: 3px;
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.p-scan .macro-struct-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.p-scan .macro-struct-cols > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+.p-scan .macro-struct-cols > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.p-scan .macro-struct-cols .m-k {
+  font-size: 12px;
+  font-weight: 600;
+}
+.p-scan .macro-struct-cols .m-k.is-carb { color: #24a865; }
+.p-scan .macro-struct-cols .m-k.is-fat { color: #3b6ef5; }
+.p-scan .macro-struct-cols .m-k.is-pro { color: #e28616; }
+.p-scan .macro-struct-cols .m-v {
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* 食物描述（彩虹柔光高光重算卡片） */
+.p-scan .desc-glow-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  box-shadow:
+    0 0 0 1.5px rgba(107, 133, 248, 0.28),
+    0 8px 26px -8px rgba(161, 140, 248, 0.35),
+    0 4px 16px -6px rgba(52, 199, 123, 0.25);
+}
+.p-scan .desc-glow-card.is-editing {
+  box-shadow:
+    0 0 0 2px rgba(107, 133, 248, 0.55),
+    0 12px 30px -8px rgba(107, 133, 248, 0.35);
+}
+.p-scan .desc-glow-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.p-scan .desc-glow-hint {
+  font-size: var(--fs-12);
+  color: var(--primary-deep, var(--primary));
+  font-weight: 600;
+}
+.p-scan .desc-glow-text {
+  margin: 0;
+  font-size: var(--fs-15);
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink);
+  cursor: pointer;
+}
+.p-scan .desc-edit-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p-scan .desc-edit-body textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-14, 14px);
+  line-height: 1.55;
+  resize: none;
+}
+
+/* ===== 1. 食物 Plog 卡通/杂志画框卡片 ===== */
+.p-scan .plog-card {
+  position: relative;
+  border-radius: 26px;
+  padding: 12px 12px 16px;
+  background: var(--surface-glass-strong, var(--surface));
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  box-shadow:
+    var(--fresnel-edge),
+    0 18px 42px -16px var(--lg-custom-tint, rgba(11, 26, 51, 0.24)),
+    var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+/* Nosh 卡通贴纸手账风 */
+.p-scan .plog-card.is-nosh {
+  margin-top: 6px;
+  background: #fff9ec;
+  color: #2b2320;
+  border-radius: 24px;
+  border: 2.5px solid #2b2320;
+  box-shadow: 0 5px 0 #2b2320, 0 18px 34px -14px rgba(43, 35, 32, 0.28);
+  padding: 16px 14px 18px;
+}
+.p-scan .nosh-tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 82px;
+  height: 20px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 198, 92, 0.92),
+    rgba(255, 198, 92, 0.92) 7px,
+    rgba(255, 226, 152, 0.92) 7px,
+    rgba(255, 226, 152, 0.92) 14px
+  );
+  border: 1.5px solid rgba(43, 35, 32, 0.55);
+  box-shadow: 0 2px 4px rgba(43, 35, 32, 0.14);
+  z-index: 6;
+}
+.p-scan .plog-card.is-nosh .plog-stamp,
+.p-scan .plog-card.is-nosh .plog-title-btn,
+.p-scan .plog-card.is-nosh .plog-macro-legend {
+  color: #2b2320;
+}
+.p-scan .plog-card.is-nosh .plog-kcal-pill {
+  background: #ff7849;
+  color: #ffffff;
+  border: 1.8px solid #2b2320;
+  box-shadow: 0 2px 0 #2b2320;
+}
+.p-scan .plog-card.is-nosh .plog-mini-btn {
+  background: #ffffff;
+  color: #2b2320;
+  border: 1.5px solid #2b2320;
+}
+.p-scan .plog-card.is-nosh .shot {
+  border-radius: 20px;
+  border: 2.5px solid #2b2320;
+  box-shadow: 0 4px 0 #2b2320;
+}
+.p-scan .shot.is-cartoon img {
+  filter: contrast(1.16) saturate(1.32) brightness(1.04);
+}
+.p-scan .shot.is-cartoon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(43, 35, 32, 0.14) 0.8px, transparent 0.8px);
+  background-size: 7px 7px;
+  opacity: 0.28;
+  mix-blend-mode: multiply;
+}
+.p-scan .nosh-stickers-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.p-scan .nosh-sticker-item {
+  position: absolute;
+  font-size: 32px;
+  line-height: 1;
+  filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 2px #ffffff) drop-shadow(0 3px 0 rgba(43, 35, 32, 0.85));
+}
+.p-scan .nosh-sticker-item.pos-0 {
+  right: 12px;
+  top: 10px;
+  transform: rotate(12deg);
+}
+.p-scan .nosh-sticker-item.pos-1 {
+  left: 12px;
+  bottom: 12px;
+  transform: rotate(-10deg);
+}
+.p-scan .nosh-sticker-item.pos-2 {
+  right: 14px;
+  bottom: 44px;
+  transform: rotate(8deg);
+}
+.p-scan .plog-card.is-nosh .plog-score-tag {
+  background: #ffe066;
+  color: #2b2320;
+  border: 1.8px solid #2b2320;
+  box-shadow: 0 2px 0 #2b2320;
+}
+.p-scan .plog-card.is-nosh .plog-macro-bar {
+  height: 9px;
+  border: 1.5px solid #2b2320;
+  background: #ffffff;
+}
+.p-scan .plog-card.is-nosh .plog-roast-stamp {
+  background: #fff2c6;
+  color: #2b2320;
+  border: 2px solid #2b2320;
+  box-shadow: 0 3px 0 #2b2320;
+  border-radius: 16px;
+}
+.p-scan .plog-card.is-nosh .plog-roast-mark {
+  color: #d94e28;
+}
+.p-scan .plog-card.is-nosh .plog-tag-chip {
+  background: #e9f5ff;
+  color: #2b2320;
+  border: 1.5px solid #2b2320;
+}
+.p-scan .plog-roast-stamp-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.p-scan .nosh-mascot {
+  flex: 0 0 32px;
+  margin-top: 2px;
+}
+.p-scan .nosh-bar-label {
+  flex: 0 0 auto;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 0 2px;
+}
+.p-scan .plog-sticker-pill {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 30px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.p-scan .plog-sticker-pill.is-active {
+  background: #fff2c6;
+  box-shadow: inset 0 0 0 1.8px #2b2320;
+  transform: translateY(-1px);
+}
+
+/* 拍立得风格：宽白底边框 */
+.p-scan .plog-card.is-polaroid {
+  background: #ffffff;
+  color: #1a2138;
+  padding: 14px 14px 22px;
+  border-radius: 18px;
+  box-shadow: 0 20px 44px -16px rgba(11, 26, 51, 0.28), 0 0 0 1px rgba(11, 26, 51, 0.06);
+}
+[data-theme="dark"] .p-scan .plog-card.is-polaroid {
+  background: #f6f4ef;
+  color: #1a2138;
+}
+.p-scan .plog-card.is-polaroid .plog-title-btn,
+.p-scan .plog-card.is-polaroid .plog-stamp,
+.p-scan .plog-card.is-polaroid .plog-macro-legend {
+  color: #1d2438;
+}
+
+/* 暖调胶片风格：暗房低饱和微暖 */
+.p-scan .plog-card.is-film {
+  background: linear-gradient(160deg, #211d1a 0%, #171412 100%);
+  color: #f6efe6;
+  border-radius: 22px;
+  box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 224, 185, 0.16);
+}
+.p-scan .plog-card.is-film .shot img {
+  filter: contrast(1.06) saturate(0.92) sepia(0.14);
+}
+.p-scan .plog-card.is-film .plog-stamp,
+.p-scan .plog-card.is-film .plog-title-btn,
+.p-scan .plog-card.is-film .plog-macro-legend {
+  color: #f6efe6;
+}
+.p-scan .plog-card.is-film .plog-roast-stamp {
+  background: rgba(255, 232, 200, 0.09);
+  color: #f9ecdc;
+  border-color: rgba(255, 220, 175, 0.18);
+}
+
+/* 多巴胺风格：渐变撞色框 */
+.p-scan .plog-card.is-pop {
+  background: linear-gradient(145deg, rgba(255, 240, 225, 0.96) 0%, rgba(235, 240, 255, 0.96) 100%);
+  box-shadow: 0 18px 42px -14px rgba(107, 133, 248, 0.3), inset 0 0 0 1.5px rgba(255, 130, 92, 0.25);
+}
+[data-theme="dark"] .p-scan .plog-card.is-pop {
+  background: linear-gradient(145deg, rgba(58, 36, 48, 0.92) 0%, rgba(30, 38, 66, 0.94) 100%);
+}
+
+.p-scan .plog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.p-scan .plog-stamp {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.p-scan .plog-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.p-scan .plog-mini-btn {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(107, 133, 248, 0.12);
+  color: var(--primary-deep, var(--primary));
+}
+
+.p-scan .plog-kcal-pill {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.p-scan .shot {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px -12px var(--lg-custom-tint, rgba(11, 26, 51, 0.28));
+}
+.p-scan .shot img { width: 100%; height: 242px; object-fit: cover; display: block; }
+.p-scan .shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+}
+.p-scan .shot-badge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: rgba(11, 26, 51, 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(185%);
+  backdrop-filter: blur(14px) saturate(185%);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.36);
+  color: #fff;
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+.p-scan .shot-badge svg { width: 13px; height: 13px; }
+.p-scan .shot-tag {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  cursor: pointer;
+  background: var(--surface-glass-strong);
+  -webkit-backdrop-filter: blur(14px) saturate(185%);
+  backdrop-filter: blur(14px) saturate(185%);
+  box-shadow: var(--fresnel-pill), var(--shadow-sm);
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.p-scan .plog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+.p-scan .plog-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p-scan .plog-title-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-16, 16px);
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+}
+.p-scan .plog-title-btn small {
+  font-size: 12px;
+  opacity: 0.55;
+}
+
+.p-scan .plog-title-input {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--fs-13);
+}
+
+.p-scan .plog-score-tag {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 118, 72, 0.14);
+  color: #d94e28;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.p-scan .plog-macro-bar {
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  background: rgba(120, 130, 160, 0.14);
+}
+.p-scan .plog-macro-bar i { display: block; height: 100%; border-radius: 999px; }
+.p-scan .plog-macro-bar .is-carb { background: #f5a623; }
+.p-scan .plog-macro-bar .is-pro { background: #5a78f0; }
+.p-scan .plog-macro-bar .is-fat { background: #ef6c57; }
+
+.p-scan .plog-macro-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.p-scan .plog-roast-stamp {
+  margin-top: 2px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: rgba(107, 133, 248, 0.08);
+  border: 1px dashed rgba(107, 133, 248, 0.28);
+}
+.p-scan .plog-roast-mark {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary-deep, var(--primary));
+  margin-bottom: 3px;
+}
+.p-scan .plog-roast-stamp p {
+  margin: 0;
+  font-size: var(--fs-12);
+  line-height: 1.55;
+  color: inherit;
+}
+
+.p-scan .plog-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.p-scan .plog-tag-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(107, 133, 248, 0.12);
+  color: var(--primary-deep, var(--primary));
+}
+
+/* 画风 & 情绪标签条 */
+.p-scan .plog-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p-scan .plog-style-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.p-scan .plog-style-pill {
+  height: 32px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-glass);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.p-scan .plog-style-pill.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+.p-scan .plog-mood-scroll {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.p-scan .plog-mood-scroll::-webkit-scrollbar { height: 0; }
+.p-scan .plog-mood-pill {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.p-scan .plog-mood-pill.is-active {
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  box-shadow: inset 0 0 0 1px rgba(107, 133, 248, 0.35);
+}
+
+/* ===== 2. AI 食物锐评互动卡片 ===== */
+.p-scan .roast-card {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.p-scan .roast-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.p-scan .roast-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-14, 14px);
+}
+.p-scan .roast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b4a, #6b85f8);
+}
+.p-scan .roast-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 118, 72, 0.12);
+  color: #d94e28;
+}
+.p-scan .roast-refresh {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+.p-scan .roast-personas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.p-scan .roast-persona {
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--ink-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.p-scan .roast-persona small {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.p-scan .roast-persona.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.p-scan .roast-persona.is-active small {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.p-scan .roast-stale-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(107, 133, 248, 0.16), rgba(255, 136, 92, 0.16));
+  color: var(--ink);
+  font-size: var(--fs-12);
+  text-align: left;
+}
+.p-scan .roast-stale-banner b {
+  flex: 0 0 auto;
+  color: var(--primary-deep, var(--primary));
+}
+
+.p-scan .roast-bubble {
+  padding: 12px 13px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.p-scan .roast-text {
+  margin: 0;
+  font-size: var(--fs-14, 14px);
+  line-height: 1.6;
+  color: var(--ink);
+  font-weight: 500;
+}
+.p-scan .roast-tip {
+  margin: 0;
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.p-scan .roast-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(107, 133, 248, 0.08);
+  font-size: var(--fs-12);
+  line-height: 1.55;
+}
+.p-scan .roast-user-msg {
+  color: var(--muted);
+}
+.p-scan .roast-user-msg span {
+  font-weight: 700;
+  color: var(--ink);
+}
+.p-scan .roast-ai-counter {
+  color: var(--ink);
+}
+.p-scan .roast-ai-counter b {
+  color: var(--primary-deep, var(--primary));
+}
+
+.p-scan .roast-actions {
+  display: flex;
+  gap: 8px;
+}
+.p-scan .roast-act-btn {
+  flex: 1;
+  height: 34px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.p-scan .roast-act-btn.is-active {
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  box-shadow: inset 0 0 0 1px rgba(107, 133, 248, 0.35);
+}
+
+.p-scan .roast-rebuttal-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--line);
+}
+.p-scan .roast-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.p-scan .roast-quick-chips .chip {
+  height: 28px;
+  font-size: var(--fs-12);
+}
+.p-scan .roast-rebuttal-input-row {
+  display: flex;
+  gap: 8px;
+}
+.p-scan .roast-rebuttal-input-row input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--fs-13);
+}
+.p-scan .roast-rebuttal-input-row .btn {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 14px;
+  font-size: var(--fs-13);
+}
+
+/* ===== 3. 食材纠错与修改台 ===== */
+.p-scan .edit-dock {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.p-scan .edit-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.p-scan .edit-dock-head b {
+  display: block;
+  font-size: var(--fs-14, 14px);
+}
+.p-scan .edit-dock-head small {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.p-scan .scale-pills {
+  display: inline-flex;
+  gap: 6px;
+}
+.p-scan .scale-pills button {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.p-scan .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.p-scan .edit-chip {
+  cursor: pointer;
+  height: 34px;
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: 600;
+}
+.p-scan .edit-chip.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.p-scan .edit-chip-g {
+  opacity: 0.78;
+  font-size: var(--fs-12);
+}
+.p-scan .edit-chip-del {
+  margin-left: 2px;
+  padding: 0 2px;
+  color: inherit;
+  opacity: 0.72;
+  font-size: var(--fs-12);
+}
+.p-scan .edit-chip-add {
+  height: 34px;
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  font-weight: 600;
+}
+
+.p-scan .active-editor {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.p-scan .active-editor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.p-scan .active-food-name {
+  display: block;
+  font-size: var(--fs-15);
+}
+.p-scan .active-food-macro {
+  font-size: 11px;
+  color: var(--muted);
+}
+.p-scan .active-food-kcal {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.p-scan .active-food-kcal b { font-size: 20px; }
+.p-scan .active-food-kcal span { font-size: 11px; color: var(--muted); }
+
+.p-scan .gram-steppers {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.p-scan .gram-step-btn {
+  flex: 1;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.p-scan .gram-current {
+  min-width: 56px;
+  text-align: right;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  color: var(--primary-deep, var(--primary));
+}
+
+.p-scan .active-quick-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.p-scan .mini-chip {
+  height: 26px;
+  font-size: var(--fs-12);
+}
+.p-scan .mini-chip.is-on {
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+}
+
+.p-scan .active-fix-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.p-scan .active-fix-row .btn {
+  height: 36px;
+  font-size: var(--fs-12);
+}
+
+.p-scan .custom-macro-box {
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p-scan .custom-macro-box label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.p-scan .custom-macro-box input {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-13);
+}
+.p-scan .custom-macro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.p-scan .db-search-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.p-scan .db-search-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-13);
+}
+.p-scan .db-search-head button {
+  font-size: var(--fs-12);
+  color: var(--muted);
+}
+.p-scan .db-search-box input {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--fs-13);
+}
+.p-scan .db-search-list {
+  max-height: 176px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.p-scan .db-search-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: var(--r-xs);
+  background: var(--surface-3);
+  text-align: left;
+  font-size: var(--fs-13);
+}
+.p-scan .db-search-item small {
+  color: var(--muted);
+  margin-left: 6px;
+}
+.p-scan .db-kcal {
+  font-size: var(--fs-12);
+  font-weight: 600;
+}
+
+/* 详情与备注 */
+.p-scan .detail { padding: 2px var(--s4); }
+.p-scan .dr { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: 13px 0; border-top: 1px solid var(--line); }
+.p-scan .dr:first-child { border-top: 0; }
+.p-scan .dr-k { font-size: var(--fs-15); color: var(--ink-soft); }
+.p-scan .dr-v { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-15); font-weight: 600; }
+.p-scan .dr-v svg { width: 15px; height: 15px; color: var(--muted-2); }
+.p-scan .note {
+  width: 100%;
+  border: 0;
+  resize: none;
+  font-family: inherit;
+  font-size: var(--fs-15);
+  color: var(--ink);
+  line-height: 1.6;
+  background: transparent;
+  padding: 14px 0;
+  min-height: 72px;
+  border-top: 1px solid var(--line);
+}
+.p-scan .note::placeholder { color: var(--muted-2); }
+.p-scan .note:focus { outline: none; }
+.p-scan .hint { display: flex; align-items: flex-start; gap: 7px; font-size: var(--fs-12); color: var(--muted); line-height: 1.6; }
+.p-scan .hint svg { width: 15px; height: 15px; flex: 0 0 15px; margin-top: 1px; }

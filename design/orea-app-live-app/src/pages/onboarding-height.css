@@ -1,26 +1,55 @@
 .p-onboarding-height .ob-step{
-    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
-    border-radius: 8px; background: var(--surface-3); color: var(--muted);
-    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 600;
-  }
+  display: inline-flex; align-items: center; height: 28px; padding: 0 10px;
+  border-radius: var(--r-pill); background: var(--surface-glass-strong);
+  box-shadow: var(--fresnel-pill); color: var(--muted);
+  font-family: var(--font-num); font-size: var(--fs-12); font-weight: 600;
+}
 .p-onboarding-height .ob-head-top{ display: flex; align-items: center; justify-content: space-between; }
 .p-onboarding-height .hbody{ flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
-.p-onboarding-height .hunit{ margin-bottom: 26px; }
-.p-onboarding-height .hunit .segmented a{ min-width: 66px; text-align: center; }
+.p-onboarding-height .hunit{ margin-bottom: 24px; }
+.p-onboarding-height .hunit .segmented a,
+.p-onboarding-height .hunit .segmented button{ min-width: 66px; text-align: center; }
 .p-onboarding-height .hbig{ display: flex; align-items: flex-end; gap: 8px; }
-.p-onboarding-height .hbig b{ font-family: var(--font-num); font-size: 64px; font-weight: 700; line-height: .9; letter-spacing: -.04em; }
+.p-onboarding-height .hbig b{ font-family: var(--font-num); font-size: 64px; font-weight: 700; line-height: .9; letter-spacing: -.04em; color: var(--ink); }
 .p-onboarding-height .hbig span{ font-family: var(--font-num); font-size: var(--fs-17); font-weight: 700; color: var(--muted); padding-bottom: 5px; }
 .p-onboarding-height .hstage{ position: relative; flex: 1; width: 100%; display: flex; justify-content: center; margin-top: 8px; }
-.p-onboarding-height .vruler{ position: relative; width: 74px; height: 100%; min-height: 300px; margin-left: auto; margin-right: 4px; }
+
+/* 可拖动垂直标尺交互态 */
+.p-onboarding-height .vruler{
+  position: relative; width: 92px; height: 100%; min-height: 300px;
+  margin-left: auto; margin-right: 4px;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  border-radius: var(--r-lg);
+  background: var(--surface-card);
+  box-shadow: var(--fresnel-card), var(--shadow-sm);
+  padding: 0 10px;
+  transition: box-shadow var(--dur-fast) var(--ease);
+}
+.p-onboarding-height .vruler:active{
+  cursor: grabbing;
+  box-shadow: var(--fresnel-card), inset 0 0 0 1.5px var(--primary), 0 10px 24px -10px var(--primary-glow);
+}
 .p-onboarding-height .vr-ticks{
-    position: absolute; inset: 0 0 0 auto; width: 34px; right: 0;
-    background-image: repeating-linear-gradient(to bottom, var(--line-strong) 0 1.5px, transparent 1.5px 8px);
-  }
+  position: absolute; inset: 12px 10px 12px auto; width: 32px;
+  background-image: repeating-linear-gradient(to bottom, var(--line-strong) 0 1.5px, transparent 1.5px 8px);
+}
 .p-onboarding-height .vr-lab{
-    position: absolute; right: 42px; transform: translateY(-50%);
-    font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted-2);
-  }
-.p-onboarding-height .vr-lab.on{ color: var(--ink); font-weight: 700; }
-.p-onboarding-height .vr-cur{ position: absolute; left: 0; right: 0; transform: translateY(-50%); display: flex; align-items: center; justify-content: flex-end; }
-.p-onboarding-height .vr-cur::after{ content: ""; height: 2px; flex: 1; background: var(--primary); border-radius: 2px; }
-.p-onboarding-height .vr-cur i{ width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--primary); margin-right: -4px; }
+  position: absolute; right: 48px; transform: translateY(-50%);
+  font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted-2);
+  transition: color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.p-onboarding-height .vr-lab.on{ color: var(--primary-deep); font-weight: 700; transform: translateY(-50%) scale(1.08); }
+.p-onboarding-height .vr-cur{
+  position: absolute; left: 8px; right: 8px; transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: flex-end;
+  pointer-events: none;
+}
+.p-onboarding-height .vr-cur::after{
+  content: ""; height: 2.5px; flex: 1; background: var(--primary); border-radius: 2px;
+  box-shadow: 0 0 10px var(--primary-glow);
+}
+.p-onboarding-height .vr-cur i{
+  width: 10px; height: 10px; border-radius: var(--r-pill); background: var(--primary);
+  margin-right: -4px;
+  box-shadow: 0 0 0 3px var(--primary-soft), 0 0 12px var(--primary-glow);
+}

@@ -1,4 +1,9 @@
 .p-onboarding-activity .opts{ display: flex; flex-direction: column; gap: 10px; }
 .p-onboarding-activity .step-foot{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
-.p-onboarding-activity .mini{ display: flex; align-items: center; gap: 6px; font-size: var(--fs-12); color: var(--muted); }
-.p-onboarding-activity .mini em{ font-family: var(--font-num); font-weight: 700; color: var(--ink-soft); font-style: normal; }
+.p-onboarding-activity .mini{
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: var(--r-pill);
+  background: var(--surface-glass-strong); box-shadow: var(--fresnel-pill);
+  font-size: var(--fs-12); color: var(--muted);
+}
+.p-onboarding-activity .mini em{ font-family: var(--font-num); font-weight: 700; color: var(--primary-deep); font-style: normal; }

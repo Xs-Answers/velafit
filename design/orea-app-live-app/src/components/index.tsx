@@ -1,10 +1,42 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { isNativeAndroid, triggerHaptic } from '../lib/native'
+import { oreaActions, useOreaStore } from '../lib/store'
+import { AiCoachSheet } from './LiquidVisuals'
+
+function formatClock(d: Date): string {
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
 
 export function Statusbar() {
+  const native = isNativeAndroid()
+  const [clock, setClock] = useState(() => formatClock(new Date()))
+
+  useEffect(() => {
+    if (native) return
+    const tick = () => setClock(formatClock(new Date()))
+    tick()
+    const timer = window.setInterval(tick, 15000)
+    return () => window.clearInterval(timer)
+  }, [native])
+
+  if (native) {
+    return (
+      <div
+        className="statusbar is-native"
+        role="presentation"
+        style={{
+          height: 'env(safe-area-inset-top, 0px)',
+          minHeight: 'env(safe-area-inset-top, 0px)',
+          padding: 0
+        }}
+      />
+    )
+  }
+
   return (
     <div className="statusbar" role="presentation">
-      <span className="num sb-time">9:41</span>
+      <span className="num sb-time">{clock}</span>
       <span className="sb-right" aria-hidden="true">
         <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor">
           <rect x="0" y="7" width="3" height="4" rx="1" />
@@ -30,28 +62,290 @@ export function Statusbar() {
 type TbKey = 'home' | 'nutrition' | 'workout' | 'me'
 
 export function Tabbar({ active }: { active: TbKey }) {
+  const navigate = useNavigate()
+  const selectedDate = useOreaStore((s) => s.selectedDate)
+  const currentWaterMl = useOreaStore((s) => s.metricsByDate[s.selectedDate]?.waterMl ?? 0)
+  const [navExpanded, setNavExpanded] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [coachOpen, setCoachOpen] = useState(false)
+  const [toast, setToast] = useState('')
+
+  useEffect(() => {
+    setNavExpanded(false)
+  }, [active])
+
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => setToast(''), 2200)
+    return () => window.clearTimeout(t)
+  }, [toast])
+
   const items: { key: TbKey; to: string; icon: string; label: string }[] = [
     { key: 'home', to: '/', icon: 'home', label: '首页' },
     { key: 'nutrition', to: '/nutrition', icon: 'meal', label: '饮食' },
     { key: 'workout', to: '/workout', icon: 'figure', label: '运动' },
     { key: 'me', to: '/me', icon: 'gear', label: '设置' }
   ]
+
+  const currentItem = items.find((i) => i.key === active) ?? items[0]
+
+  const toggleNav = () => {
+    void triggerHaptic('light')
+    setMenuOpen(false)
+    setNavExpanded((v) => !v)
+  }
+
+  const toggleMenu = () => {
+    void triggerHaptic('light')
+    setNavExpanded(false)
+    setMenuOpen((v) => !v)
+  }
+
+  const handleQuickWater = () => {
+    const nextMl = currentWaterMl + 250
+    oreaActions.addWater(selectedDate, 250)
+    void triggerHaptic('success')
+    setMenuOpen(false)
+    setToast(`💧 饮水 +250 ml · 今日 ${(nextMl / 1000).toFixed(2).replace(/0$/, '')} L`)
+  }
+
   return (
-    <nav className={`tabbar is-${active}`} aria-label="主导航">
-      {items.map((it) => (
-        <Link key={it.key} className={`tb-item tb-${it.key}`} to={it.to}>
-          <svg width="23" height="23" aria-hidden="true">
-            <use href={`/icons.svg#${it.icon}`}></use>
+    <>
+      {toast ? (
+        <div
+          role="status"
+          style={{
+            position: 'fixed',
+            left: '50%',
+            bottom: '118px',
+            transform: 'translateX(-50%)',
+            zIndex: 75,
+            padding: '9px 16px',
+            borderRadius: 'var(--r-pill)',
+            background: 'var(--ink)',
+            color: 'var(--surface)',
+            fontSize: 'var(--fs-12)',
+            fontWeight: 600,
+            boxShadow: 'var(--shadow-md)',
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none'
+          }}
+        >
+          {toast}
+        </div>
+      ) : null}
+
+      {navExpanded ? (
+        <div
+          className="tb-nav-backdrop"
+          aria-hidden="true"
+          onClick={() => {
+            void triggerHaptic('tick')
+            setNavExpanded(false)
+          }}
+        />
+      ) : null}
+
+      {menuOpen ? (
+        <div
+          className="tb-quick-backdrop"
+          onClick={() => setMenuOpen(false)}
+        >
+          <div
+            className="tb-quick-anchor"
+            role="menu"
+            aria-label="快捷记录菜单"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="tb-grouped-menu">
+              <div className="tb-group-title">饮食</div>
+              {[
+                {
+                  label: '拍照识别',
+                  icon: '📷',
+                  bg: 'rgba(248, 168, 72, 0.16)',
+                  color: '#d97706',
+                  act: () => {
+                    setMenuOpen(false)
+                    navigate('/scan?source=camera')
+                  }
+                },
+                {
+                  label: '文字识别',
+                  icon: '✍️',
+                  bg: 'rgba(84, 168, 248, 0.16)',
+                  color: '#2563eb',
+                  act: () => {
+                    setMenuOpen(false)
+                    navigate('/nutrition?quick=text')
+                  }
+                },
+                {
+                  label: '上传图片识别',
+                  icon: '🖼️',
+                  bg: 'rgba(244, 114, 182, 0.16)',
+                  color: '#db2777',
+                  act: () => {
+                    setMenuOpen(false)
+                    navigate('/scan?source=album')
+                  }
+                },
+                {
+                  label: '生成饮食 Plog',
+                  icon: '🧾',
+                  bg: 'rgba(139, 92, 246, 0.15)',
+                  color: '#7c3aed',
+                  act: () => {
+                    setMenuOpen(false)
+                    navigate('/nutrition?plog=1')
+                  }
+                }
+              ].map((m) => (
+                <button
+                  key={m.label}
+                  type="button"
+                  role="menuitem"
+                  className="tb-grouped-item"
+                  onClick={() => {
+                    void triggerHaptic('tick')
+                    m.act()
+                  }}
+                >
+                  <span>{m.label}</span>
+                  <span className="tb-grouped-ic" style={{ background: m.bg, color: m.color }}>
+                    {m.icon}
+                  </span>
+                </button>
+              ))}
+
+              <div className="tb-group-divider" />
+              <div className="tb-group-title">运动与记录</div>
+              {[
+                {
+                  label: '开始训练',
+                  icon: '🏃',
+                  bg: 'rgba(47, 209, 103, 0.16)',
+                  color: '#16a34a',
+                  act: () => {
+                    setMenuOpen(false)
+                    navigate('/workout')
+                  }
+                },
+                {
+                  label: `喝水 +250ml（${(currentWaterMl / 1000).toFixed(1)}L）`,
+                  icon: '💧',
+                  bg: 'rgba(56, 189, 248, 0.16)',
+                  color: '#0284c7',
+                  act: handleQuickWater
+                },
+                {
+                  label: '记录体重',
+                  icon: '⚖️',
+                  bg: 'rgba(251, 146, 60, 0.16)',
+                  color: '#ea580c',
+                  act: () => {
+                    setMenuOpen(false)
+                    navigate('/insights?quick=weight')
+                  }
+                },
+                {
+                  label: 'AI 智能教练',
+                  icon: '✨',
+                  bg: 'rgba(107, 133, 248, 0.16)',
+                  color: '#4f46e5',
+                  act: () => {
+                    setMenuOpen(false)
+                    setCoachOpen(true)
+                  }
+                }
+              ].map((m) => (
+                <button
+                  key={m.label}
+                  type="button"
+                  role="menuitem"
+                  className="tb-grouped-item"
+                  onClick={() => {
+                    void triggerHaptic('tick')
+                    m.act()
+                  }}
+                >
+                  <span>{m.label}</span>
+                  <span className="tb-grouped-ic" style={{ background: m.bg, color: m.color }}>
+                    {m.icon}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <nav className={`tabbar is-${active}${navExpanded ? ' is-expanded' : ' is-collapsed'}`} aria-label="主导航">
+        {navExpanded ? (
+          <div className="tb-island is-expanded" role="tablist" aria-label="切换页面">
+            {items.map((it) => (
+              <Link
+                key={it.key}
+                className={`tb-item tb-${it.key}`}
+                to={it.to}
+                aria-current={it.key === active ? 'page' : undefined}
+                onClick={(e) => {
+                  void triggerHaptic('tick')
+                  if (it.key === active) {
+                    e.preventDefault()
+                    setNavExpanded(false)
+                  } else {
+                    setNavExpanded(false)
+                  }
+                }}
+              >
+                <svg width="22" height="22" aria-hidden="true">
+                  <use href={`/icons.svg#${it.icon}`}></use>
+                </svg>
+                <span>{it.label}</span>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="tb-bubble"
+            title={currentItem.label}
+            aria-label={`当前在${currentItem.label}，点击展开导航栏`}
+            aria-expanded={false}
+            onClick={toggleNav}
+          >
+            <span key={currentItem.key} className="tb-bubble-inner">
+              <svg width="24" height="24" aria-hidden="true">
+                <use href={`/icons.svg#${currentItem.icon}`}></use>
+              </svg>
+            </span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          className={`tb-add${menuOpen ? ' is-open' : ''}`}
+          aria-label="快捷记录"
+          aria-expanded={menuOpen}
+          onClick={toggleMenu}
+        >
+          <svg
+            width="20"
+            height="20"
+            aria-hidden="true"
+            style={{
+              transition: 'transform var(--dur) var(--ease)',
+              transform: menuOpen ? 'rotate(45deg)' : 'none'
+            }}
+          >
+            <use href="/icons.svg#plus"></use>
           </svg>
-          <span>{it.label}</span>
-        </Link>
-      ))}
-      <Link className="tb-add" to="/scan" aria-label="记录">
-        <svg width="20" height="20" aria-hidden="true">
-          <use href="/icons.svg#plus"></use>
-        </svg>
-      </Link>
-    </nav>
+        </button>
+      </nav>
+
+      <AiCoachSheet open={coachOpen} onClose={() => setCoachOpen(false)} />
+    </>
   )
 }
 

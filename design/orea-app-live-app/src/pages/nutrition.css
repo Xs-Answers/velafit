@@ -1,20 +1,26 @@
 .p-nutrition .week{ display: flex; justify-content: space-between; gap: 4px; padding: 0 2px; }
-.p-nutrition .day{ flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 7px 0 6px; border-radius: var(--r-sm); }
+.p-nutrition .day{
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 7px 0 6px; border-radius: var(--r-sm);
+  transition: transform var(--dur-fast) var(--ease-liquid), background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.p-nutrition .day:active{ transform: scale(.93); }
 .p-nutrition .day-w{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
 .p-nutrition .day-n{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; color: var(--ink-soft); }
 .p-nutrition .day-d{ width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--line-strong); }
-.p-nutrition .day.has .day-d{ background: var(--c-food); }
-.p-nutrition .day.on{ background: var(--ink); }
-.p-nutrition .day.on .day-w, .p-nutrition .day.on .day-n{ color: #fff; }
-.p-nutrition .day.on .day-d{ background: rgba(255,255,255,.55); }
-.p-nutrition .budget{ display: flex; flex-direction: column; gap: var(--s3); }
+.p-nutrition .day.has .day-d{ background: var(--c-food); box-shadow: 0 0 6px rgba(20, 207, 196, .55); }
+.p-nutrition .day.on{ background: var(--pill-active-bg); box-shadow: var(--pill-active-shadow); }
+.p-nutrition .day.on .day-w, .p-nutrition .day.on .day-n{ color: var(--pill-active-fg); }
+.p-nutrition .day.on .day-d{ background: rgba(255,255,255,.72); }
+
+.p-nutrition .budget{ display: flex; flex-direction: column; gap: var(--s3); background: var(--surface-hero); box-shadow: var(--fresnel-card), var(--shadow-md); }
 .p-nutrition .budget-top{ display: flex; align-items: flex-end; justify-content: space-between; }
 .p-nutrition .budget-main{ display: flex; align-items: baseline; gap: 5px; }
 .p-nutrition .budget-main b{ font-family: var(--font-num); font-size: var(--fs-34); font-weight: 700; line-height: 1; }
 .p-nutrition .budget-main i{ font-style: normal; font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted); }
 .p-nutrition .budget-cap{ font-size: var(--fs-12); color: var(--muted); text-align: right; line-height: 1.5; }
-.p-nutrition .stack{ display: flex; height: 8px; border-radius: var(--r-pill); overflow: hidden; background: var(--surface-3); gap: 2px; }
-.p-nutrition .stack > i{ display: block; height: 100%; }
+.p-nutrition .stack{ display: flex; height: 8px; border-radius: var(--r-pill); overflow: hidden; background: var(--surface-3); gap: 2px; box-shadow: inset 0 1px 2px rgba(11, 26, 51, .06); }
+.p-nutrition .stack > i{ display: block; height: 100%; transition: width .45s var(--ease-liquid-soft); }
 .p-nutrition .stack .s1{ background: var(--c-meal); }
 .p-nutrition .stack .s2{ background: var(--c-food); }
 .p-nutrition .stack .s3{ background: var(--c-water); }
@@ -22,17 +28,32 @@
 .p-nutrition .legend{ display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-12); color: var(--muted); }
 .p-nutrition .legend span{ display: inline-flex; align-items: center; gap: 5px; }
 .p-nutrition .legend em{ width: 7px; height: 7px; border-radius: 2px; display: block; }
+
 .p-nutrition .quick{ display: flex; gap: var(--s2); }
-.p-nutrition .quick a{ flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-sm); }
-.p-nutrition .quick b{ font-size: var(--fs-12); font-weight: 600; }
+.p-nutrition .quick a,
+.p-nutrition .quick button{
+  flex: 1; display: flex; flex-direction: column; gap: 3px;
+  padding: 11px 12px; border-radius: var(--r-md);
+  background: var(--surface-card);
+  box-shadow: var(--fresnel-card), var(--shadow-sm);
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease-liquid);
+}
+.p-nutrition .quick a:active,
+.p-nutrition .quick button:active{ transform: scale(.965); }
+.p-nutrition .quick b{ font-size: var(--fs-12); font-weight: 600; color: var(--ink); }
 .p-nutrition .quick span{ font-size: var(--fs-12); color: var(--muted); }
+
 .p-nutrition .meal{ padding: var(--s4); display: flex; flex-direction: column; gap: 2px; }
 .p-nutrition .meal-head{ display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; }
 .p-nutrition .meal-name{ display: flex; align-items: center; gap: 7px; font-size: var(--fs-15); font-weight: 700; }
 .p-nutrition .meal-time{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
 .p-nutrition .meal-kcal{ font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted); }
 .p-nutrition .food{ display: flex; align-items: center; gap: var(--s3); padding: 9px 0; border-top: 1px solid var(--line); }
-.p-nutrition .food-img{ width: 46px; height: 46px; border-radius: var(--r-sm); object-fit: cover; flex: 0 0 46px; box-shadow: inset 0 0 0 1px rgba(11,26,51,.06); }
+.p-nutrition .food-img{
+  width: 46px; height: 46px; border-radius: var(--r-sm); object-fit: cover; flex: 0 0 46px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45), 0 4px 12px -4px rgba(11, 26, 51, .16);
+}
 .p-nutrition .food-body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .p-nutrition .food-name{ font-size: var(--fs-15); font-weight: 600; letter-spacing: -.01em; }
 .p-nutrition .food-meta{ font-size: var(--fs-12); color: var(--muted); }
@@ -42,72 +63,91 @@
 .p-nutrition .add-line svg{ width: 14px; height: 14px; }
 .p-nutrition .actions{ display: flex; gap: var(--s2); }
 .p-nutrition .actions .btn{ flex: 1; }
-/* —— 今日食物贴纸 —— */
-.p-nutrition .stickers { display: flex; gap: 12px; padding-top: var(--s3); border-top: 1px solid var(--line); margin-top: 2px; overflow: hidden; }
-.p-nutrition .sticker { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 0 0 auto; }
-.p-nutrition .sticker-img {
-  width: 46px; height: 46px; border-radius: var(--r-pill); overflow: hidden;
-  background: var(--surface-3); display: grid; place-items: center;
-  box-shadow: inset 0 0 0 1px var(--line), 0 2px 6px rgba(11, 26, 51, .06);
-}
-.p-nutrition .sticker-img img { width: 100%; height: 100%; object-fit: cover; }
-.p-nutrition .sticker-k { font-size: var(--fs-12); color: var(--muted); }
-.p-nutrition .sticker-add .sticker-img { background: transparent; border: 1px dashed var(--line-strong); box-shadow: none; color: var(--muted); }
-.p-nutrition .sticker-add .sticker-img svg { width: 18px; height: 18px; }
-.p-nutrition a.add-line { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 0; color: var(--muted); }
 
-/* —— 底部输入面板 —— */
-.p-nutrition .sheet-wrap { position: fixed; inset: 0; z-index: 60; }
-.p-nutrition .sheet-dim { position: absolute; inset: 0; background: rgba(11, 26, 51, .32); }
-.p-nutrition .sheet {
-  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-  width: 390px; max-height: 78vh; overflow-y: auto;
-  background: var(--surface); border-radius: 24px 24px 0 0;
-  padding: 8px 20px 34px; display: flex; flex-direction: column; gap: 14px;
-  box-shadow: 0 -12px 40px rgba(11, 26, 51, .18);
+/* —— 今日食物贴纸（食物主色光晕 + 弹性微抬） —— */
+.p-nutrition .stickers{
+  display: flex; gap: 12px; padding: var(--s3) 2px 2px;
+  border-top: 1px solid var(--line); margin-top: 2px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
 }
-.p-nutrition .sheet-grip { width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); margin: 2px auto 6px; }
-.p-nutrition .sheet-head { display: flex; align-items: center; justify-content: space-between; }
-.p-nutrition .sheet-head b { font-size: var(--fs-17); font-weight: 700; }
-.p-nutrition .sheet-cancel, .p-nutrition .sheet-save { font-size: var(--fs-15); min-height: 44px; min-width: 44px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; }
-.p-nutrition .sheet-cancel { color: var(--muted); }
-.p-nutrition .sheet-save { color: var(--primary-deep); font-weight: 600; }
-.p-nutrition .sheet-tabs { width: 100%; }
-.p-nutrition .sheet-tabs a { flex: 1; text-align: center; }
-.p-nutrition .pane { display: flex; flex-direction: column; gap: 12px; }
-.p-nutrition .pane-hint { margin: 0; font-size: var(--fs-12); line-height: 1.65; color: var(--muted); }
-.p-nutrition .textarea-input {
+.p-nutrition .stickers::-webkit-scrollbar{ height: 0; }
+.p-nutrition .sticker{
+  display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 0 0 auto;
+  transition: transform var(--dur-fast) var(--ease-liquid);
+}
+.p-nutrition .sticker:active{ transform: scale(.92); }
+.p-nutrition .sticker-img{
+  width: 50px; height: 50px; border-radius: var(--r-pill); overflow: hidden;
+  background: var(--surface-3); display: grid; place-items: center;
+  box-shadow:
+    0 0 0 2px var(--surface-solid),
+    0 6px 16px -4px var(--lg-custom-tint, rgba(248, 168, 72, .38)),
+    0 2px 6px rgba(11, 26, 51, .1);
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease-liquid);
+}
+.p-nutrition .sticker-img img{ width: 100%; height: 100%; object-fit: cover; }
+.p-nutrition .sticker-k{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-nutrition .sticker-add .sticker-img{
+  background: var(--surface-2); border: 1.5px dashed var(--line-strong);
+  box-shadow: none; color: var(--muted);
+}
+.p-nutrition .sticker-add .sticker-img svg{ width: 18px; height: 18px; }
+.p-nutrition a.add-line{ display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 0; color: var(--muted); }
+
+/* —— 底部液态玻璃输入面板（继承全视口自适应 .sheet，保留饮食页细项布局） —— */
+.p-nutrition .sheet-head{ display: flex; align-items: center; justify-content: space-between; }
+.p-nutrition .sheet-head b{ font-size: var(--fs-17); font-weight: 700; }
+.p-nutrition .sheet-cancel, .p-nutrition .sheet-save{ font-size: var(--fs-15); min-height: 44px; min-width: 44px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; }
+.p-nutrition .sheet-cancel{ color: var(--muted); }
+.p-nutrition .sheet-save{ color: var(--primary-deep); font-weight: 600; }
+.p-nutrition .sheet-tabs{ width: 100%; }
+.p-nutrition .sheet-tabs a,
+.p-nutrition .sheet-tabs button{ flex: 1; text-align: center; }
+.p-nutrition .pane{ display: flex; flex-direction: column; gap: 12px; }
+.p-nutrition .pane-hint{ margin: 0; font-size: var(--fs-12); line-height: 1.65; color: var(--muted); }
+.p-nutrition .textarea-input{
   min-height: 84px; padding: 14px; border: 0; border-radius: var(--r-md);
-  background: var(--surface-3); font-family: inherit; font-size: var(--fs-15); line-height: 1.6; color: var(--ink); resize: none;
+  background: var(--surface-3);
+  box-shadow: inset 0 1px 2px rgba(11, 26, 51, .06), inset 0 0 0 1px var(--line);
+  font-family: inherit; font-size: var(--fs-15); line-height: 1.6; color: var(--ink); resize: none;
 }
-.p-nutrition .textarea-input:focus { outline: none; }
-.p-nutrition .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.p-nutrition .chips .chip { cursor: pointer; }
-.p-nutrition .shot-box {
+.p-nutrition .textarea-input:focus{ outline: none; box-shadow: inset 0 0 0 1.5px var(--primary), 0 0 0 3px var(--primary-soft); }
+.p-nutrition .chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+.p-nutrition .chips .chip{ cursor: pointer; }
+.p-nutrition .shot-box{
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   padding: 26px 16px; border-radius: var(--r-md);
-  border: 1px dashed var(--line-strong); background: var(--surface-2); color: var(--ink);
+  border: 1.5px dashed var(--line-strong); background: var(--surface-2); color: var(--ink);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
 }
-.p-nutrition .shot-box svg { width: 30px; height: 30px; color: var(--primary-deep); }
-.p-nutrition .shot-box b { font-size: var(--fs-15); font-weight: 600; }
-.p-nutrition .shot-box span { font-size: var(--fs-12); color: var(--muted); }
-.p-nutrition .result { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--r-md); background: var(--surface-3); }
-.p-nutrition .result-img { width: 52px; height: 52px; border-radius: var(--r-sm); overflow: hidden; flex: 0 0 52px; background: var(--surface); }
-.p-nutrition .result-img img { width: 100%; height: 100%; object-fit: cover; }
-.p-nutrition .result-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.p-nutrition .result-body b { font-size: var(--fs-15); font-weight: 600; }
-.p-nutrition .result-body span { font-size: var(--fs-12); color: var(--muted); }
-.p-nutrition .result-macros { font-family: var(--font-num); }
-.p-nutrition .result-kcal { font-size: var(--fs-20); font-weight: 700; }
-.p-nutrition .result-kcal span { font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
-.p-nutrition .sticker-preview { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--line); }
-.p-nutrition .sticker-preview .sticker-img { width: 46px; height: 46px; border-radius: var(--r-pill); overflow: hidden; flex: 0 0 46px; background: var(--surface-3); }
-.p-nutrition .sticker-preview .sticker-img img { width: 100%; height: 100%; object-fit: cover; }
-.p-nutrition .sticker-preview div { display: flex; flex-direction: column; gap: 2px; }
-.p-nutrition .sticker-preview b { font-size: var(--fs-13); font-weight: 600; }
-.p-nutrition .sticker-preview span { font-size: var(--fs-12); color: var(--muted); }
-
-.p-nutrition .shot-preview { width: 100%; height: 150px; object-fit: cover; border-radius: var(--r-md); }
-.p-nutrition .totals-row { display: flex; flex-direction: column; gap: 2px; padding: 10px 2px 0; border-top: 1px solid var(--line); font-size: var(--fs-12); color: var(--muted); }
-.p-nutrition .totals-row span:first-child { font-size: var(--fs-15); font-weight: 600; color: var(--ink); }
-.p-nutrition .pane-error { margin: 0; font-size: var(--fs-12); color: #c0392b; }
+.p-nutrition .shot-box:active{ border-color: var(--primary); background: var(--primary-soft); }
+.p-nutrition .shot-box svg{ width: 30px; height: 30px; color: var(--primary-deep); }
+.p-nutrition .shot-box b{ font-size: var(--fs-15); font-weight: 600; }
+.p-nutrition .shot-box span{ font-size: var(--fs-12); color: var(--muted); }
+.p-nutrition .result{
+  display: flex; align-items: center; gap: 12px; padding: 12px;
+  border-radius: var(--r-md); background: var(--surface-2);
+  box-shadow: var(--fresnel-card);
+}
+.p-nutrition .result-img{ width: 52px; height: 52px; border-radius: var(--r-sm); overflow: hidden; flex: 0 0 52px; background: var(--surface-3); }
+.p-nutrition .result-img img{ width: 100%; height: 100%; object-fit: cover; }
+.p-nutrition .result-body{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.p-nutrition .result-body b{ font-size: var(--fs-15); font-weight: 600; }
+.p-nutrition .result-body span{ font-size: var(--fs-12); color: var(--muted); }
+.p-nutrition .result-macros{ font-family: var(--font-num); }
+.p-nutrition .result-kcal{ font-size: var(--fs-20); font-weight: 700; }
+.p-nutrition .result-kcal span{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-nutrition .sticker-preview{
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border-radius: var(--r-md); background: var(--surface-2);
+  box-shadow: var(--fresnel-card);
+}
+.p-nutrition .sticker-preview .sticker-img{ width: 46px; height: 46px; border-radius: var(--r-pill); overflow: hidden; flex: 0 0 46px; background: var(--surface-3); }
+.p-nutrition .sticker-preview .sticker-img img{ width: 100%; height: 100%; object-fit: cover; }
+.p-nutrition .sticker-preview div{ display: flex; flex-direction: column; gap: 2px; }
+.p-nutrition .sticker-preview b{ font-size: var(--fs-13); font-weight: 600; }
+.p-nutrition .sticker-preview span{ font-size: var(--fs-12); color: var(--muted); }
+.p-nutrition .shot-preview{ width: 100%; height: 156px; object-fit: cover; border-radius: var(--r-md); box-shadow: var(--shadow-sm); }
+.p-nutrition .totals-row{ display: flex; flex-direction: column; gap: 2px; padding: 10px 2px 0; border-top: 1px solid var(--line); font-size: var(--fs-12); color: var(--muted); }
+.p-nutrition .totals-row span:first-child{ font-size: var(--fs-15); font-weight: 600; color: var(--ink); }
+.p-nutrition .pane-error{ margin: 0; font-size: var(--fs-12); color: var(--c-alert-deep); }
