@@ -1,6 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { SectionHead, Statusbar, Tabbar } from '../components'
+import {
+  AiCustomPlanModal,
+  FitnessCalendarModal,
+  ProgramDetailModal,
+  RECOMMENDED_PROGRAMS,
+  programToWorkoutPlan,
+  type RecommendedProgram
+} from '../components/FitnessProgramModals'
 import { AiCoachSheet, AmbientBackdrop, SharePosterModal } from '../components/LiquidVisuals'
 import { resolveMediaUrl } from '../lib/api'
 import { triggerHaptic } from '../lib/native'
@@ -121,9 +129,14 @@ export default function Workout() {
   const qDay = params.get('day')
 
   const [viewMode, setViewMode] = useState<'sport' | 'fitness'>(() =>
-    params.get('view') === 'sport' ? 'sport' : 'fitness'
+    params.get('view') === 'fitness' || params.get('tab') === 'plan' || params.get('tab') === 'history'
+      ? 'fitness'
+      : 'sport'
   )
   const [statsRange, setStatsRange] = useState<'week' | 'month'>('week')
+  const [selectedProgram, setSelectedProgram] = useState<RecommendedProgram | null>(null)
+  const [customPlanModalOpen, setCustomPlanModalOpen] = useState(false)
+  const [fitnessCalendarOpen, setFitnessCalendarOpen] = useState(false)
   const [detailLog, setDetailLog] = useState<WorkoutLog | null>(null)
   const [shareOpts, setShareOpts] = useState({
     progress: true,
@@ -759,17 +772,40 @@ export default function Workout() {
               })}
             </div>
             <div className="top-actions">
-              <button
-                type="button"
-                className="dot-btn"
-                aria-label="快速记录运动"
-                onClick={() => {
-                  void triggerHaptic('light')
-                  setQuickLogOpen(true)
-                }}
-              >
-                <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1 }}>＋</span>
-              </button>
+              {viewMode === 'fitness' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void triggerHaptic('light')
+                    setFitnessCalendarOpen(true)
+                  }}
+                  style={{
+                    height: 34,
+                    padding: '0 12px',
+                    borderRadius: 999,
+                    border: '1px solid var(--line)',
+                    background: 'var(--surface)',
+                    color: 'var(--ink)',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  📅 健身日历
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="dot-btn"
+                  aria-label="快速记录运动"
+                  onClick={() => {
+                    void triggerHaptic('light')
+                    setQuickLogOpen(true)
+                  }}
+                >
+                  <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1 }}>＋</span>
+                </button>
+              )}
               <Link className="dot-btn" to="/insights" aria-label="训练分布">
                 <svg width="19" height="19" aria-hidden="true">
                   <use href="/icons.svg#chart"></use>
@@ -978,13 +1014,12 @@ export default function Workout() {
               <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)', fontWeight: 600 }}>🕒 运动时长</span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                  <b className="num" style={{ fontSize: 24, color: 'var(--ink)' }}>
-                    {sportStats.totalMin}
+                  <b className="num" style={{ fontSize: 22, color: 'var(--ink)' }}>
+                    {Math.floor(sportStats.totalMin / 60)}小时 {sportStats.totalMin % 60}分钟
                   </b>
-                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>min</span>
                 </div>
                 <span style={{ fontSize: 11, color: 'var(--muted)' }}>
-                  约 {(sportStats.totalMin / 60).toFixed(1)} 小时 · 共 {sportStats.count} 次
+                  {statsRange === 'week' ? '9月14日 - 9月20日' : '2026年9月'} · 共 {sportStats.count} 次
                 </span>
               </section>
 
@@ -1236,6 +1271,182 @@ export default function Workout() {
           </main>
         ) : (
           <main className="content">
+            {/* ① 小卡-健身同款：「定制专属运动计划」Hero 卡片 */}
+            <section
+              className="card"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1.25fr 1fr',
+                gap: 10,
+                alignItems: 'center',
+                padding: '16px 14px'
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <b style={{ fontSize: 17, color: 'var(--ink)', lineHeight: 1.25 }}>定制专属运动计划</b>
+                <span style={{ fontSize: 11, color: 'var(--muted)', lineHeight: 1.45 }}>
+                  根据目标、习惯和时间，生成真正适合你的训练安排
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void triggerHaptic('medium')
+                    setCustomPlanModalOpen(true)
+                  }}
+                  style={{
+                    height: 36,
+                    borderRadius: 999,
+                    border: 'none',
+                    background: '#16181d',
+                    color: '#fff',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    marginTop: 2
+                  }}
+                >
+                  开始定制
+                </button>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {[
+                  { k: '目标', v: '量身规划', bg: '#eef2ff', c: '#4f46e5', rot: '-2deg' },
+                  { k: '习惯', v: '轻松坚持', bg: '#fef3c7', c: '#b45309', rot: '1.5deg' },
+                  { k: '时间', v: '灵活安排', bg: '#e0f2fe', c: '#0369a1', rot: '-1.5deg' }
+                ].map((pill) => (
+                  <div
+                    key={pill.k}
+                    style={{
+                      background: pill.bg,
+                      borderRadius: 12,
+                      padding: '6px 10px',
+                      transform: `rotate(${pill.rot})`
+                    }}
+                  >
+                    <span style={{ fontSize: 9, color: pill.c, opacity: 0.78, display: 'block' }}>{pill.k}</span>
+                    <b style={{ fontSize: 12, color: pill.c }}>{pill.v}</b>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* ② 小卡-健身同款：「为你推荐」多日精品课表横向卡片 */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="sec-head" style={{ marginBottom: 0 }}>
+                <h2 className="sec-title">为你推荐</h2>
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>点击查看 7 天课表与肌群分布</span>
+              </div>
+              <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
+                {RECOMMENDED_PROGRAMS.map((prog) => (
+                  <button
+                    key={prog.id}
+                    type="button"
+                    className="card"
+                    onClick={() => {
+                      void triggerHaptic('light')
+                      setSelectedProgram(prog)
+                    }}
+                    style={{
+                      flex: '0 0 258px',
+                      padding: 12,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 8,
+                      textAlign: 'left',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+                      {prog.previewImgs.map((src, i) => (
+                        <img
+                          key={i}
+                          src={src}
+                          alt=""
+                          style={{
+                            width: '100%',
+                            height: 66,
+                            borderRadius: 10,
+                            objectFit: 'cover',
+                            background: 'var(--surface-2)'
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <span style={{ fontSize: 11, color: 'var(--muted)' }}>{prog.level} · {prog.cycleDays}天</span>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                      <b style={{ fontSize: 15, color: 'var(--ink)' }}>{prog.title}</b>
+                      <span
+                        style={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: '50%',
+                          background: '#16181d',
+                          color: '#fff',
+                          display: 'grid',
+                          placeItems: 'center',
+                          fontSize: 13
+                        }}
+                      >
+                        ›
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 999, background: 'var(--surface-2)', color: 'var(--muted)', fontWeight: 600 }}>
+                        {prog.parts[0]}
+                      </span>
+                      <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 999, background: '#e0f2fe', color: '#0369a1', fontWeight: 600 }}>
+                        {prog.equip}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* ③ 小卡-健身同款：「运动库」快捷筛选条直达全部动作 */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <h2 className="sec-title" style={{ margin: 0 }}>运动库</h2>
+                <Link
+                  to="/library"
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    padding: '4px 10px',
+                    borderRadius: 999,
+                    background: 'var(--surface)',
+                    border: '1px solid var(--line)',
+                    color: 'var(--ink-soft)'
+                  }}
+                >
+                  🔍 搜索 1324 动作
+                </Link>
+              </div>
+              <div style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
+                {['热门', '想练', '力量', '肩部', '颈部', '背部', '臀腿'].map((tag, i) => (
+                  <Link
+                    key={tag}
+                    to="/library"
+                    style={{
+                      flex: '0 0 auto',
+                      height: 30,
+                      padding: '0 12px',
+                      borderRadius: 999,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      background: i === 0 ? '#16181d' : 'var(--surface)',
+                      color: i === 0 ? '#fff' : 'var(--ink-soft)',
+                      border: '1px solid var(--line)'
+                    }}
+                  >
+                    {tag}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
             <section className="card plan">
               <div className="plan-top">
                 <div className="plan-name">
@@ -1970,6 +2181,37 @@ export default function Workout() {
           </div>
         )
       })() : null}
+      <ProgramDetailModal
+        program={selectedProgram}
+        onClose={() => setSelectedProgram(null)}
+        onAdopt={(prog) => {
+          oreaActions.savePlan(programToWorkoutPlan(prog))
+          showToast(`已加入「${prog.title}」到我的训练计划`)
+        }}
+      />
+
+      <AiCustomPlanModal
+        open={customPlanModalOpen}
+        onClose={() => setCustomPlanModalOpen(false)}
+        onGenerate={(prompt) => {
+          const picked =
+            prompt.includes('薄肌') || prompt.includes('45')
+              ? RECOMMENDED_PROGRAMS[2]
+              : prompt.includes('减脂')
+                ? RECOMMENDED_PROGRAMS[1]
+                : RECOMMENDED_PROGRAMS[0]
+          const generated = programToWorkoutPlan(picked)
+          generated.name = `AI 定制 · ${prompt.slice(0, 12)}`
+          oreaActions.savePlan(generated)
+          showToast(`已为你生成并应用「${generated.name}」`)
+        }}
+      />
+
+      <FitnessCalendarModal
+        open={fitnessCalendarOpen}
+        onClose={() => setFitnessCalendarOpen(false)}
+        workoutLogs={workoutLogs}
+      />
     </>
   )
 }
