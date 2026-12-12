@@ -1,0 +1,13 @@
+Pro.json [strict]: colors=22 distinct=8 images=0 dims= canvas=1920x1080
+PosterTemplates.json [fixed-trailing-comma(Illegal trailing comma before end of array)]: colors=0 distinct=0 images=0 dims= canvas=-x-
+Subscription_Button.json [strict]: colors=0 distinct=0 images=1 dims=352x417 canvas=335x52
+LaunchScreen.json [strict]: colors=3 distinct=3 images=0 dims= canvas=112x112
+Onboarding_Plan.json [strict]: colors=17 distinct=6 images=11 dims=108x111,108x111,240x246,201x216,348x354,48x48 canvas=375x227
+Onboarding_Scan_Cn.json [strict]: colors=16 distinct=3 images=9 dims=781x698,855x234,216x102,216x102,216x102,192x192 canvas=375x375
+Onboarding_Activity_Cn.json [strict]: colors=42 distinct=7 images=10 dims=2430x260,2430x260,2430x260,233x364,233x364,233x364 canvas=375x587
+Onboarding_Workout_Cn.json [strict]: colors=41 distinct=4 images=16 dims=561x127,120x120,120x120,121x121,96x139,96x140 canvas=375x556
+Onboarding_Building_1.json [strict]: colors=39 distinct=2 images=6 dims=144x144,144x144,144x144,144x144,144x144,144x144 canvas=1300x1300
+Onboarding_Building_2.json [strict]: colors=33 distinct=2 images=6 dims=110x110,110x110,110x110,110x110,110x110,110x110 canvas=1300x1300
+Onboarding_AppleHealth.json [strict]: colors=23 distinct=8 images=5 dims=600x600,256x256,780x780,312x312,512x512 canvas=335x138
+Setting_AppleHealth.json [strict]: colors=23 distinct=7 images=5 dims=600x600,256x256,780x780,312x312,512x512 canvas=335x138
+TextResult.json [strict]: colors=1 distinct=1 images=7 dims=450x402,354x354,354x354,354x354,354x354,354x354 canvas=150x150

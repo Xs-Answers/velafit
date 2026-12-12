@@ -1,0 +1,25 @@
+# 依赖与构建缓存
+node_modules
+dist
+.vite
+
+# Android 工程与本地工具链
+android
+.android-toolchain
+*.apk
+*.aab
+
+# 离线大体积动图（由 GCP Cloud Storage / CDN 提供）
+public/media
+public/assets
+
+# 本地持久化数据与敏感环境文件
+server/.data
+.env
+.env.*
+!.env.example
+
+# 版本控制与日志
+.git
+.gitignore
+*.log

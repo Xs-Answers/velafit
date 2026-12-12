@@ -1,7 +1,7 @@
 # 交接文档 · Orea（吃 + 练）
 
 > 接手方：Antigravity。这份文档假设你**没有**任何上文记忆，读完应该能：跑起来、改对地方、不踩已知的坑。
-> 生成时间：2026-09 · 工作区：`C:\Users\Answers\Desktop\Orea`
+> 生成时间：2026-09（2026-12 已完成 2.0 液态玻璃视觉、全 17 屏闭环、GCP Cloud Run/Agent 与 Android 原生插件升级） · 工作区：`C:\Users\Answers\Desktop\Orea`
 
 ---
 

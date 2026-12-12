@@ -1,0 +1,1534 @@
+{
+  "schemaVersion": 1,
+  "modules": {
+    "workout": {
+      "items": [
+        {
+          "id": "demo-push-day",
+          "name": "Push Day",
+          "icon": "chest",
+          "date": "2026-11-18",
+          "startTime": "19:00",
+          "durationMinutes": 48,
+          "energyKcal": 320,
+          "intensity": 2,
+          "heartRate": [
+            {
+              "offsetSeconds": 0,
+              "bpm": 92
+            },
+            {
+              "offsetSeconds": 30,
+              "bpm": 93
+            },
+            {
+              "offsetSeconds": 60,
+              "bpm": 96
+            },
+            {
+              "offsetSeconds": 90,
+              "bpm": 100
+            },
+            {
+              "offsetSeconds": 120,
+              "bpm": 105
+            },
+            {
+              "offsetSeconds": 150,
+              "bpm": 110
+            },
+            {
+              "offsetSeconds": 180,
+              "bpm": 116
+            },
+            {
+              "offsetSeconds": 210,
+              "bpm": 121
+            },
+            {
+              "offsetSeconds": 240,
+              "bpm": 126
+            },
+            {
+              "offsetSeconds": 270,
+              "bpm": 131
+            },
+            {
+              "offsetSeconds": 300,
+              "bpm": 134
+            },
+            {
+              "offsetSeconds": 330,
+              "bpm": 137
+            },
+            {
+              "offsetSeconds": 360,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 390,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 420,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 450,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 480,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 510,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 540,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 570,
+              "bpm": 140
+            },
+            {
+              "offsetSeconds": 600,
+              "bpm": 142
+            },
+            {
+              "offsetSeconds": 630,
+              "bpm": 143
+            },
+            {
+              "offsetSeconds": 660,
+              "bpm": 144
+            },
+            {
+              "offsetSeconds": 690,
+              "bpm": 146
+            },
+            {
+              "offsetSeconds": 720,
+              "bpm": 147
+            },
+            {
+              "offsetSeconds": 750,
+              "bpm": 148
+            },
+            {
+              "offsetSeconds": 780,
+              "bpm": 150
+            },
+            {
+              "offsetSeconds": 810,
+              "bpm": 151
+            },
+            {
+              "offsetSeconds": 840,
+              "bpm": 154
+            },
+            {
+              "offsetSeconds": 870,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 900,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 930,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 960,
+              "bpm": 161
+            },
+            {
+              "offsetSeconds": 990,
+              "bpm": 162
+            },
+            {
+              "offsetSeconds": 1020,
+              "bpm": 164
+            },
+            {
+              "offsetSeconds": 1050,
+              "bpm": 165
+            },
+            {
+              "offsetSeconds": 1080,
+              "bpm": 166
+            },
+            {
+              "offsetSeconds": 1110,
+              "bpm": 167
+            },
+            {
+              "offsetSeconds": 1140,
+              "bpm": 167
+            },
+            {
+              "offsetSeconds": 1170,
+              "bpm": 168
+            },
+            {
+              "offsetSeconds": 1200,
+              "bpm": 168
+            },
+            {
+              "offsetSeconds": 1230,
+              "bpm": 168
+            },
+            {
+              "offsetSeconds": 1260,
+              "bpm": 168
+            },
+            {
+              "offsetSeconds": 1290,
+              "bpm": 167
+            },
+            {
+              "offsetSeconds": 1320,
+              "bpm": 166
+            },
+            {
+              "offsetSeconds": 1350,
+              "bpm": 165
+            },
+            {
+              "offsetSeconds": 1380,
+              "bpm": 164
+            },
+            {
+              "offsetSeconds": 1410,
+              "bpm": 163
+            },
+            {
+              "offsetSeconds": 1440,
+              "bpm": 162
+            },
+            {
+              "offsetSeconds": 1470,
+              "bpm": 160
+            },
+            {
+              "offsetSeconds": 1500,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 1530,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 1560,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 1590,
+              "bpm": 153
+            },
+            {
+              "offsetSeconds": 1620,
+              "bpm": 151
+            },
+            {
+              "offsetSeconds": 1650,
+              "bpm": 150
+            },
+            {
+              "offsetSeconds": 1680,
+              "bpm": 148
+            },
+            {
+              "offsetSeconds": 1710,
+              "bpm": 147
+            },
+            {
+              "offsetSeconds": 1740,
+              "bpm": 145
+            },
+            {
+              "offsetSeconds": 1770,
+              "bpm": 144
+            },
+            {
+              "offsetSeconds": 1800,
+              "bpm": 143
+            },
+            {
+              "offsetSeconds": 1830,
+              "bpm": 142
+            },
+            {
+              "offsetSeconds": 1860,
+              "bpm": 141
+            },
+            {
+              "offsetSeconds": 1890,
+              "bpm": 141
+            },
+            {
+              "offsetSeconds": 1920,
+              "bpm": 141
+            },
+            {
+              "offsetSeconds": 1950,
+              "bpm": 141
+            },
+            {
+              "offsetSeconds": 1980,
+              "bpm": 141
+            },
+            {
+              "offsetSeconds": 2010,
+              "bpm": 140
+            },
+            {
+              "offsetSeconds": 2040,
+              "bpm": 140
+            },
+            {
+              "offsetSeconds": 2070,
+              "bpm": 140
+            },
+            {
+              "offsetSeconds": 2100,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 2130,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 2160,
+              "bpm": 140
+            },
+            {
+              "offsetSeconds": 2190,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 2220,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 2250,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 2280,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 2310,
+              "bpm": 137
+            },
+            {
+              "offsetSeconds": 2340,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 2370,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 2400,
+              "bpm": 137
+            },
+            {
+              "offsetSeconds": 2430,
+              "bpm": 137
+            },
+            {
+              "offsetSeconds": 2460,
+              "bpm": 136
+            },
+            {
+              "offsetSeconds": 2490,
+              "bpm": 135
+            },
+            {
+              "offsetSeconds": 2520,
+              "bpm": 134
+            },
+            {
+              "offsetSeconds": 2550,
+              "bpm": 131
+            },
+            {
+              "offsetSeconds": 2580,
+              "bpm": 127
+            },
+            {
+              "offsetSeconds": 2610,
+              "bpm": 122
+            },
+            {
+              "offsetSeconds": 2640,
+              "bpm": 117
+            },
+            {
+              "offsetSeconds": 2670,
+              "bpm": 112
+            },
+            {
+              "offsetSeconds": 2700,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 2730,
+              "bpm": 102
+            },
+            {
+              "offsetSeconds": 2760,
+              "bpm": 97
+            },
+            {
+              "offsetSeconds": 2790,
+              "bpm": 94
+            },
+            {
+              "offsetSeconds": 2820,
+              "bpm": 91
+            },
+            {
+              "offsetSeconds": 2850,
+              "bpm": 91
+            },
+            {
+              "offsetSeconds": 2880,
+              "bpm": 96
+            }
+          ],
+          "exercises": [
+            {
+              "exerciseId": "01a09528-3c72-7dc6-8bfe-cf5c3cd2fac9",
+              "nameZh": "史密斯窄握卧推",
+              "nameEn": "Smith Machine Close-Grip Bench Press",
+              "trackByDuration": false,
+              "sets": [
+                {
+                  "weight": 40,
+                  "weightUnit": "kg",
+                  "quantity": 10,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 40,
+                  "weightUnit": "kg",
+                  "quantity": 10,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 40,
+                  "weightUnit": "kg",
+                  "quantity": 10,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 40,
+                  "weightUnit": "kg",
+                  "quantity": 10,
+                  "restTime": 90,
+                  "duration": 0
+                }
+              ]
+            },
+            {
+              "exerciseId": "01a09528-8eeb-7a4c-ae21-55ab336a3ad8",
+              "nameZh": "史密斯站姿推肩",
+              "nameEn": "Standing Smith Machine Shoulder Press",
+              "trackByDuration": false,
+              "sets": [
+                {
+                  "weight": 30,
+                  "weightUnit": "kg",
+                  "quantity": 10,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 30,
+                  "weightUnit": "kg",
+                  "quantity": 10,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 30,
+                  "weightUnit": "kg",
+                  "quantity": 10,
+                  "restTime": 90,
+                  "duration": 0
+                }
+              ]
+            },
+            {
+              "exerciseId": "01a09528-4939-743b-8131-034f4b7a04b7",
+              "nameZh": "器械交替肱二头肌弯举",
+              "nameEn": "Alternating Machine Biceps Curl",
+              "trackByDuration": false,
+              "sets": [
+                {
+                  "weight": 12,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 60,
+                  "duration": 0
+                },
+                {
+                  "weight": 12,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 60,
+                  "duration": 0
+                },
+                {
+                  "weight": 12,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 60,
+                  "duration": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "demo-leg-day",
+          "name": "Leg Day",
+          "icon": "legs",
+          "date": "2026-11-17",
+          "startTime": "18:30",
+          "durationMinutes": 55,
+          "energyKcal": 420,
+          "intensity": 2,
+          "heartRate": [
+            {
+              "offsetSeconds": 0,
+              "bpm": 95
+            },
+            {
+              "offsetSeconds": 30,
+              "bpm": 93
+            },
+            {
+              "offsetSeconds": 60,
+              "bpm": 95
+            },
+            {
+              "offsetSeconds": 90,
+              "bpm": 98
+            },
+            {
+              "offsetSeconds": 120,
+              "bpm": 102
+            },
+            {
+              "offsetSeconds": 150,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 180,
+              "bpm": 112
+            },
+            {
+              "offsetSeconds": 210,
+              "bpm": 118
+            },
+            {
+              "offsetSeconds": 240,
+              "bpm": 123
+            },
+            {
+              "offsetSeconds": 270,
+              "bpm": 128
+            },
+            {
+              "offsetSeconds": 300,
+              "bpm": 132
+            },
+            {
+              "offsetSeconds": 330,
+              "bpm": 135
+            },
+            {
+              "offsetSeconds": 360,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 390,
+              "bpm": 140
+            },
+            {
+              "offsetSeconds": 420,
+              "bpm": 141
+            },
+            {
+              "offsetSeconds": 450,
+              "bpm": 141
+            },
+            {
+              "offsetSeconds": 480,
+              "bpm": 142
+            },
+            {
+              "offsetSeconds": 510,
+              "bpm": 142
+            },
+            {
+              "offsetSeconds": 540,
+              "bpm": 143
+            },
+            {
+              "offsetSeconds": 570,
+              "bpm": 143
+            },
+            {
+              "offsetSeconds": 600,
+              "bpm": 144
+            },
+            {
+              "offsetSeconds": 630,
+              "bpm": 145
+            },
+            {
+              "offsetSeconds": 660,
+              "bpm": 145
+            },
+            {
+              "offsetSeconds": 690,
+              "bpm": 146
+            },
+            {
+              "offsetSeconds": 720,
+              "bpm": 148
+            },
+            {
+              "offsetSeconds": 750,
+              "bpm": 149
+            },
+            {
+              "offsetSeconds": 780,
+              "bpm": 149
+            },
+            {
+              "offsetSeconds": 810,
+              "bpm": 150
+            },
+            {
+              "offsetSeconds": 840,
+              "bpm": 150
+            },
+            {
+              "offsetSeconds": 870,
+              "bpm": 151
+            },
+            {
+              "offsetSeconds": 900,
+              "bpm": 152
+            },
+            {
+              "offsetSeconds": 930,
+              "bpm": 154
+            },
+            {
+              "offsetSeconds": 960,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 990,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 1020,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 1050,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 1080,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 1110,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 1140,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1170,
+              "bpm": 160
+            },
+            {
+              "offsetSeconds": 1200,
+              "bpm": 161
+            },
+            {
+              "offsetSeconds": 1230,
+              "bpm": 162
+            },
+            {
+              "offsetSeconds": 1260,
+              "bpm": 162
+            },
+            {
+              "offsetSeconds": 1290,
+              "bpm": 163
+            },
+            {
+              "offsetSeconds": 1320,
+              "bpm": 163
+            },
+            {
+              "offsetSeconds": 1350,
+              "bpm": 164
+            },
+            {
+              "offsetSeconds": 1380,
+              "bpm": 165
+            },
+            {
+              "offsetSeconds": 1410,
+              "bpm": 166
+            },
+            {
+              "offsetSeconds": 1440,
+              "bpm": 167
+            },
+            {
+              "offsetSeconds": 1470,
+              "bpm": 167
+            },
+            {
+              "offsetSeconds": 1500,
+              "bpm": 168
+            },
+            {
+              "offsetSeconds": 1530,
+              "bpm": 169
+            },
+            {
+              "offsetSeconds": 1560,
+              "bpm": 169
+            },
+            {
+              "offsetSeconds": 1590,
+              "bpm": 170
+            },
+            {
+              "offsetSeconds": 1620,
+              "bpm": 171
+            },
+            {
+              "offsetSeconds": 1650,
+              "bpm": 171
+            },
+            {
+              "offsetSeconds": 1680,
+              "bpm": 172
+            },
+            {
+              "offsetSeconds": 1710,
+              "bpm": 173
+            },
+            {
+              "offsetSeconds": 1740,
+              "bpm": 174
+            },
+            {
+              "offsetSeconds": 1770,
+              "bpm": 174
+            },
+            {
+              "offsetSeconds": 1800,
+              "bpm": 174
+            },
+            {
+              "offsetSeconds": 1830,
+              "bpm": 175
+            },
+            {
+              "offsetSeconds": 1860,
+              "bpm": 175
+            },
+            {
+              "offsetSeconds": 1890,
+              "bpm": 175
+            },
+            {
+              "offsetSeconds": 1920,
+              "bpm": 175
+            },
+            {
+              "offsetSeconds": 1950,
+              "bpm": 174
+            },
+            {
+              "offsetSeconds": 1980,
+              "bpm": 174
+            },
+            {
+              "offsetSeconds": 2010,
+              "bpm": 173
+            },
+            {
+              "offsetSeconds": 2040,
+              "bpm": 173
+            },
+            {
+              "offsetSeconds": 2070,
+              "bpm": 173
+            },
+            {
+              "offsetSeconds": 2100,
+              "bpm": 172
+            },
+            {
+              "offsetSeconds": 2130,
+              "bpm": 171
+            },
+            {
+              "offsetSeconds": 2160,
+              "bpm": 169
+            },
+            {
+              "offsetSeconds": 2190,
+              "bpm": 167
+            },
+            {
+              "offsetSeconds": 2220,
+              "bpm": 166
+            },
+            {
+              "offsetSeconds": 2250,
+              "bpm": 165
+            },
+            {
+              "offsetSeconds": 2280,
+              "bpm": 163
+            },
+            {
+              "offsetSeconds": 2310,
+              "bpm": 162
+            },
+            {
+              "offsetSeconds": 2340,
+              "bpm": 160
+            },
+            {
+              "offsetSeconds": 2370,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 2400,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 2430,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 2460,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 2490,
+              "bpm": 153
+            },
+            {
+              "offsetSeconds": 2520,
+              "bpm": 152
+            },
+            {
+              "offsetSeconds": 2550,
+              "bpm": 150
+            },
+            {
+              "offsetSeconds": 2580,
+              "bpm": 148
+            },
+            {
+              "offsetSeconds": 2610,
+              "bpm": 147
+            },
+            {
+              "offsetSeconds": 2640,
+              "bpm": 146
+            },
+            {
+              "offsetSeconds": 2670,
+              "bpm": 145
+            },
+            {
+              "offsetSeconds": 2700,
+              "bpm": 144
+            },
+            {
+              "offsetSeconds": 2730,
+              "bpm": 144
+            },
+            {
+              "offsetSeconds": 2760,
+              "bpm": 144
+            },
+            {
+              "offsetSeconds": 2790,
+              "bpm": 143
+            },
+            {
+              "offsetSeconds": 2820,
+              "bpm": 143
+            },
+            {
+              "offsetSeconds": 2850,
+              "bpm": 141
+            },
+            {
+              "offsetSeconds": 2880,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 2910,
+              "bpm": 137
+            },
+            {
+              "offsetSeconds": 2940,
+              "bpm": 134
+            },
+            {
+              "offsetSeconds": 2970,
+              "bpm": 131
+            },
+            {
+              "offsetSeconds": 3000,
+              "bpm": 128
+            },
+            {
+              "offsetSeconds": 3030,
+              "bpm": 124
+            },
+            {
+              "offsetSeconds": 3060,
+              "bpm": 119
+            },
+            {
+              "offsetSeconds": 3090,
+              "bpm": 115
+            },
+            {
+              "offsetSeconds": 3120,
+              "bpm": 111
+            },
+            {
+              "offsetSeconds": 3150,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 3180,
+              "bpm": 103
+            },
+            {
+              "offsetSeconds": 3210,
+              "bpm": 99
+            },
+            {
+              "offsetSeconds": 3240,
+              "bpm": 97
+            },
+            {
+              "offsetSeconds": 3270,
+              "bpm": 96
+            },
+            {
+              "offsetSeconds": 3300,
+              "bpm": 99
+            }
+          ],
+          "exercises": [
+            {
+              "exerciseId": "01a09528-0c6b-7c53-816c-e61a9c9fd356",
+              "nameZh": "史密斯哈克深蹲",
+              "nameEn": "Smith Machine Hack Squat",
+              "trackByDuration": false,
+              "sets": [
+                {
+                  "weight": 60,
+                  "weightUnit": "kg",
+                  "quantity": 8,
+                  "restTime": 120,
+                  "duration": 0
+                },
+                {
+                  "weight": 60,
+                  "weightUnit": "kg",
+                  "quantity": 8,
+                  "restTime": 120,
+                  "duration": 0
+                },
+                {
+                  "weight": 60,
+                  "weightUnit": "kg",
+                  "quantity": 8,
+                  "restTime": 120,
+                  "duration": 0
+                },
+                {
+                  "weight": 60,
+                  "weightUnit": "kg",
+                  "quantity": 8,
+                  "restTime": 120,
+                  "duration": 0
+                }
+              ]
+            },
+            {
+              "exerciseId": "01a09528-0f67-7eed-ae58-0d3ddcec79bd",
+              "nameZh": "45°单腿腿举",
+              "nameEn": "45-Degree Single-Leg Press",
+              "trackByDuration": false,
+              "sets": [
+                {
+                  "weight": 80,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 80,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 80,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 90,
+                  "duration": 0
+                }
+              ]
+            },
+            {
+              "exerciseId": "01a09528-0bcc-769c-93f4-041969d77780",
+              "nameZh": "史密斯硬拉",
+              "nameEn": "Smith Machine Deadlift",
+              "trackByDuration": false,
+              "sets": [
+                {
+                  "weight": 70,
+                  "weightUnit": "kg",
+                  "quantity": 8,
+                  "restTime": 120,
+                  "duration": 0
+                },
+                {
+                  "weight": 70,
+                  "weightUnit": "kg",
+                  "quantity": 8,
+                  "restTime": 120,
+                  "duration": 0
+                },
+                {
+                  "weight": 70,
+                  "weightUnit": "kg",
+                  "quantity": 8,
+                  "restTime": 120,
+                  "duration": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "demo-pull-day",
+          "name": "Pull Day",
+          "icon": "back",
+          "date": "2026-11-15",
+          "startTime": "12:30",
+          "durationMinutes": 45,
+          "energyKcal": 300,
+          "intensity": 2,
+          "heartRate": [
+            {
+              "offsetSeconds": 0,
+              "bpm": 88
+            },
+            {
+              "offsetSeconds": 30,
+              "bpm": 88
+            },
+            {
+              "offsetSeconds": 60,
+              "bpm": 92
+            },
+            {
+              "offsetSeconds": 90,
+              "bpm": 96
+            },
+            {
+              "offsetSeconds": 120,
+              "bpm": 101
+            },
+            {
+              "offsetSeconds": 150,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 180,
+              "bpm": 113
+            },
+            {
+              "offsetSeconds": 210,
+              "bpm": 118
+            },
+            {
+              "offsetSeconds": 240,
+              "bpm": 123
+            },
+            {
+              "offsetSeconds": 270,
+              "bpm": 126
+            },
+            {
+              "offsetSeconds": 300,
+              "bpm": 129
+            },
+            {
+              "offsetSeconds": 330,
+              "bpm": 130
+            },
+            {
+              "offsetSeconds": 360,
+              "bpm": 130
+            },
+            {
+              "offsetSeconds": 390,
+              "bpm": 130
+            },
+            {
+              "offsetSeconds": 420,
+              "bpm": 130
+            },
+            {
+              "offsetSeconds": 450,
+              "bpm": 129
+            },
+            {
+              "offsetSeconds": 480,
+              "bpm": 129
+            },
+            {
+              "offsetSeconds": 510,
+              "bpm": 129
+            },
+            {
+              "offsetSeconds": 540,
+              "bpm": 129
+            },
+            {
+              "offsetSeconds": 570,
+              "bpm": 129
+            },
+            {
+              "offsetSeconds": 600,
+              "bpm": 128
+            },
+            {
+              "offsetSeconds": 630,
+              "bpm": 128
+            },
+            {
+              "offsetSeconds": 660,
+              "bpm": 128
+            },
+            {
+              "offsetSeconds": 690,
+              "bpm": 128
+            },
+            {
+              "offsetSeconds": 720,
+              "bpm": 129
+            },
+            {
+              "offsetSeconds": 750,
+              "bpm": 129
+            },
+            {
+              "offsetSeconds": 780,
+              "bpm": 130
+            },
+            {
+              "offsetSeconds": 810,
+              "bpm": 131
+            },
+            {
+              "offsetSeconds": 840,
+              "bpm": 131
+            },
+            {
+              "offsetSeconds": 870,
+              "bpm": 133
+            },
+            {
+              "offsetSeconds": 900,
+              "bpm": 134
+            },
+            {
+              "offsetSeconds": 930,
+              "bpm": 136
+            },
+            {
+              "offsetSeconds": 960,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 990,
+              "bpm": 140
+            },
+            {
+              "offsetSeconds": 1020,
+              "bpm": 142
+            },
+            {
+              "offsetSeconds": 1050,
+              "bpm": 144
+            },
+            {
+              "offsetSeconds": 1080,
+              "bpm": 145
+            },
+            {
+              "offsetSeconds": 1110,
+              "bpm": 146
+            },
+            {
+              "offsetSeconds": 1140,
+              "bpm": 148
+            },
+            {
+              "offsetSeconds": 1170,
+              "bpm": 150
+            },
+            {
+              "offsetSeconds": 1200,
+              "bpm": 151
+            },
+            {
+              "offsetSeconds": 1230,
+              "bpm": 152
+            },
+            {
+              "offsetSeconds": 1260,
+              "bpm": 154
+            },
+            {
+              "offsetSeconds": 1290,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 1320,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 1350,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 1380,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 1410,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 1440,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 1470,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1500,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 1530,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1560,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1590,
+              "bpm": 160
+            },
+            {
+              "offsetSeconds": 1620,
+              "bpm": 160
+            },
+            {
+              "offsetSeconds": 1650,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1680,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1710,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1740,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1770,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1800,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 1830,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 1860,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 1890,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 1920,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 1950,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 1980,
+              "bpm": 154
+            },
+            {
+              "offsetSeconds": 2010,
+              "bpm": 154
+            },
+            {
+              "offsetSeconds": 2040,
+              "bpm": 153
+            },
+            {
+              "offsetSeconds": 2070,
+              "bpm": 151
+            },
+            {
+              "offsetSeconds": 2100,
+              "bpm": 150
+            },
+            {
+              "offsetSeconds": 2130,
+              "bpm": 149
+            },
+            {
+              "offsetSeconds": 2160,
+              "bpm": 147
+            },
+            {
+              "offsetSeconds": 2190,
+              "bpm": 145
+            },
+            {
+              "offsetSeconds": 2220,
+              "bpm": 144
+            },
+            {
+              "offsetSeconds": 2250,
+              "bpm": 143
+            },
+            {
+              "offsetSeconds": 2280,
+              "bpm": 141
+            },
+            {
+              "offsetSeconds": 2310,
+              "bpm": 136
+            },
+            {
+              "offsetSeconds": 2340,
+              "bpm": 130
+            },
+            {
+              "offsetSeconds": 2370,
+              "bpm": 126
+            },
+            {
+              "offsetSeconds": 2400,
+              "bpm": 123
+            },
+            {
+              "offsetSeconds": 2430,
+              "bpm": 119
+            },
+            {
+              "offsetSeconds": 2460,
+              "bpm": 114
+            },
+            {
+              "offsetSeconds": 2490,
+              "bpm": 109
+            },
+            {
+              "offsetSeconds": 2520,
+              "bpm": 103
+            },
+            {
+              "offsetSeconds": 2550,
+              "bpm": 98
+            },
+            {
+              "offsetSeconds": 2580,
+              "bpm": 93
+            },
+            {
+              "offsetSeconds": 2610,
+              "bpm": 89
+            },
+            {
+              "offsetSeconds": 2640,
+              "bpm": 87
+            },
+            {
+              "offsetSeconds": 2670,
+              "bpm": 86
+            },
+            {
+              "offsetSeconds": 2700,
+              "bpm": 92
+            }
+          ],
+          "exercises": [
+            {
+              "exerciseId": "01a09528-66e2-705e-853a-eb659754df66",
+              "nameZh": "器械高位下拉",
+              "nameEn": "Plate-Loaded Lat Pulldown",
+              "trackByDuration": false,
+              "sets": [
+                {
+                  "weight": 50,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 50,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 50,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 90,
+                  "duration": 0
+                }
+              ]
+            },
+            {
+              "exerciseId": "01a09528-63d0-725a-bd12-4a96efef54d3",
+              "nameZh": "史密斯俯身划船",
+              "nameEn": "Bent-Over Smith Machine Row",
+              "trackByDuration": false,
+              "sets": [
+                {
+                  "weight": 40,
+                  "weightUnit": "kg",
+                  "quantity": 10,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 40,
+                  "weightUnit": "kg",
+                  "quantity": 10,
+                  "restTime": 90,
+                  "duration": 0
+                },
+                {
+                  "weight": 40,
+                  "weightUnit": "kg",
+                  "quantity": 10,
+                  "restTime": 90,
+                  "duration": 0
+                }
+              ]
+            },
+            {
+              "exerciseId": "01a09528-4939-743b-8131-034f4b7a04b7",
+              "nameZh": "器械交替肱二头肌弯举",
+              "nameEn": "Alternating Machine Biceps Curl",
+              "trackByDuration": false,
+              "sets": [
+                {
+                  "weight": 12,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 60,
+                  "duration": 0
+                },
+                {
+                  "weight": 12,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 60,
+                  "duration": 0
+                },
+                {
+                  "weight": 12,
+                  "weightUnit": "kg",
+                  "quantity": 12,
+                  "restTime": 60,
+                  "duration": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "plan": {
+        "status": "notTrained",
+        "name": "Push Day",
+        "icon": "chest",
+        "restMessageIndex": 0,
+        "exerciseCount": 4,
+        "setCount": 12,
+        "durationMinutes": 48
+      }
+    }
+  },
+  "name": "Sample Workout Presentation Config",
+  "author": "marketing",
+  "createdAt": "2026-11-18"
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <!-- AndroidX SplashScreen icon (288x288dp canvas, artwork centered inside 160dp safe circle: 64..224) -->
+    <!-- Rounded squircle badge (#0B1A33): 88..200 (112dp) with corner radius 28 -->
+    <path
+        android:fillColor="#FF0B1A33"
+        android:pathData="M116,88L172,88A28,28 0 0,1 200,116L200,172A28,28 0 0,1 172,200L116,200A28,28 0 0,1 88,172L88,116A28,28 0 0,1 116,88Z" />
+    <!-- Crisp white Orea ring centered at (144,144) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M144,114A30,30 0 1,0 174,144A30,30 0 0,0 144,114ZM144,164A20,20 0 1,1 164,144A20,20 0 0,1 144,164Z" />
+    <!-- Brand accent core (#6B85F8) -->
+    <path
+        android:fillColor="#FF6B85F8"
+        android:pathData="M144,135A9,9 0 1,0 153,144A9,9 0 0,0 144,135Z" />
+    <!-- Vitality spark -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M168,115A5,5 0 1,0 173,120A5,5 0 0,0 168,115Z" />
+</vector>

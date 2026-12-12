@@ -1,0 +1,1196 @@
+{
+  "schemaVersion": 1,
+  "name": "Sample Activity Presentation Config",
+  "author": "marketing",
+  "createdAt": "2026-11-17",
+  "modules": {
+    "activity": {
+      "items": [
+        {
+          "id": "demo-morning-run",
+          "type": "running",
+          "date": "2026-11-17",
+          "startTime": "07:30",
+          "durationMinutes": 32,
+          "energyKcal": 356,
+          "distanceKm": 5.2,
+          "isIndoor": false,
+          "heartRate": [
+            {
+              "offsetSeconds": 0,
+              "bpm": 92
+            },
+            {
+              "offsetSeconds": 30,
+              "bpm": 99
+            },
+            {
+              "offsetSeconds": 60,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 90,
+              "bpm": 117
+            },
+            {
+              "offsetSeconds": 120,
+              "bpm": 128
+            },
+            {
+              "offsetSeconds": 150,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 180,
+              "bpm": 147
+            },
+            {
+              "offsetSeconds": 210,
+              "bpm": 152
+            },
+            {
+              "offsetSeconds": 240,
+              "bpm": 154
+            },
+            {
+              "offsetSeconds": 270,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 300,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 330,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 360,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 390,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 420,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 450,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 480,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 510,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 540,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 570,
+              "bpm": 161
+            },
+            {
+              "offsetSeconds": 600,
+              "bpm": 163
+            },
+            {
+              "offsetSeconds": 630,
+              "bpm": 165
+            },
+            {
+              "offsetSeconds": 660,
+              "bpm": 167
+            },
+            {
+              "offsetSeconds": 690,
+              "bpm": 168
+            },
+            {
+              "offsetSeconds": 720,
+              "bpm": 170
+            },
+            {
+              "offsetSeconds": 750,
+              "bpm": 171
+            },
+            {
+              "offsetSeconds": 780,
+              "bpm": 172
+            },
+            {
+              "offsetSeconds": 810,
+              "bpm": 173
+            },
+            {
+              "offsetSeconds": 840,
+              "bpm": 174
+            },
+            {
+              "offsetSeconds": 870,
+              "bpm": 174
+            },
+            {
+              "offsetSeconds": 900,
+              "bpm": 174
+            },
+            {
+              "offsetSeconds": 930,
+              "bpm": 173
+            },
+            {
+              "offsetSeconds": 960,
+              "bpm": 173
+            },
+            {
+              "offsetSeconds": 990,
+              "bpm": 172
+            },
+            {
+              "offsetSeconds": 1020,
+              "bpm": 170
+            },
+            {
+              "offsetSeconds": 1050,
+              "bpm": 169
+            },
+            {
+              "offsetSeconds": 1080,
+              "bpm": 167
+            },
+            {
+              "offsetSeconds": 1110,
+              "bpm": 165
+            },
+            {
+              "offsetSeconds": 1140,
+              "bpm": 164
+            },
+            {
+              "offsetSeconds": 1170,
+              "bpm": 163
+            },
+            {
+              "offsetSeconds": 1200,
+              "bpm": 163
+            },
+            {
+              "offsetSeconds": 1230,
+              "bpm": 162
+            },
+            {
+              "offsetSeconds": 1260,
+              "bpm": 161
+            },
+            {
+              "offsetSeconds": 1290,
+              "bpm": 160
+            },
+            {
+              "offsetSeconds": 1320,
+              "bpm": 160
+            },
+            {
+              "offsetSeconds": 1350,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1380,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1410,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1440,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1470,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 1500,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 1530,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 1560,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 1590,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 1620,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 1650,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 1680,
+              "bpm": 151
+            },
+            {
+              "offsetSeconds": 1710,
+              "bpm": 145
+            },
+            {
+              "offsetSeconds": 1740,
+              "bpm": 136
+            },
+            {
+              "offsetSeconds": 1770,
+              "bpm": 127
+            },
+            {
+              "offsetSeconds": 1800,
+              "bpm": 117
+            },
+            {
+              "offsetSeconds": 1830,
+              "bpm": 108
+            },
+            {
+              "offsetSeconds": 1860,
+              "bpm": 101
+            },
+            {
+              "offsetSeconds": 1890,
+              "bpm": 98
+            },
+            {
+              "offsetSeconds": 1920,
+              "bpm": 97
+            }
+          ]
+        },
+        {
+          "id": "demo-evening-cycling",
+          "type": "cycling",
+          "date": "2026-11-16",
+          "startTime": "18:15",
+          "durationMinutes": 45,
+          "energyKcal": 420,
+          "distanceKm": 15.4,
+          "isIndoor": false,
+          "heartRate": [
+            {
+              "offsetSeconds": 0,
+              "bpm": 95
+            },
+            {
+              "offsetSeconds": 30,
+              "bpm": 95
+            },
+            {
+              "offsetSeconds": 60,
+              "bpm": 97
+            },
+            {
+              "offsetSeconds": 90,
+              "bpm": 101
+            },
+            {
+              "offsetSeconds": 120,
+              "bpm": 106
+            },
+            {
+              "offsetSeconds": 150,
+              "bpm": 112
+            },
+            {
+              "offsetSeconds": 180,
+              "bpm": 118
+            },
+            {
+              "offsetSeconds": 210,
+              "bpm": 124
+            },
+            {
+              "offsetSeconds": 240,
+              "bpm": 129
+            },
+            {
+              "offsetSeconds": 270,
+              "bpm": 134
+            },
+            {
+              "offsetSeconds": 300,
+              "bpm": 137
+            },
+            {
+              "offsetSeconds": 330,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 360,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 390,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 420,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 450,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 480,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 510,
+              "bpm": 140
+            },
+            {
+              "offsetSeconds": 540,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 570,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 600,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 630,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 660,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 690,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 720,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 750,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 780,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 810,
+              "bpm": 138
+            },
+            {
+              "offsetSeconds": 840,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 870,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 900,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 930,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 960,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 990,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 1020,
+              "bpm": 140
+            },
+            {
+              "offsetSeconds": 1050,
+              "bpm": 141
+            },
+            {
+              "offsetSeconds": 1080,
+              "bpm": 142
+            },
+            {
+              "offsetSeconds": 1110,
+              "bpm": 143
+            },
+            {
+              "offsetSeconds": 1140,
+              "bpm": 143
+            },
+            {
+              "offsetSeconds": 1170,
+              "bpm": 144
+            },
+            {
+              "offsetSeconds": 1200,
+              "bpm": 146
+            },
+            {
+              "offsetSeconds": 1230,
+              "bpm": 148
+            },
+            {
+              "offsetSeconds": 1260,
+              "bpm": 149
+            },
+            {
+              "offsetSeconds": 1290,
+              "bpm": 151
+            },
+            {
+              "offsetSeconds": 1320,
+              "bpm": 151
+            },
+            {
+              "offsetSeconds": 1350,
+              "bpm": 152
+            },
+            {
+              "offsetSeconds": 1380,
+              "bpm": 154
+            },
+            {
+              "offsetSeconds": 1410,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 1440,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 1470,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 1500,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 1530,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1560,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1590,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1620,
+              "bpm": 160
+            },
+            {
+              "offsetSeconds": 1650,
+              "bpm": 160
+            },
+            {
+              "offsetSeconds": 1680,
+              "bpm": 160
+            },
+            {
+              "offsetSeconds": 1710,
+              "bpm": 159
+            },
+            {
+              "offsetSeconds": 1740,
+              "bpm": 158
+            },
+            {
+              "offsetSeconds": 1770,
+              "bpm": 157
+            },
+            {
+              "offsetSeconds": 1800,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 1830,
+              "bpm": 156
+            },
+            {
+              "offsetSeconds": 1860,
+              "bpm": 155
+            },
+            {
+              "offsetSeconds": 1890,
+              "bpm": 154
+            },
+            {
+              "offsetSeconds": 1920,
+              "bpm": 153
+            },
+            {
+              "offsetSeconds": 1950,
+              "bpm": 152
+            },
+            {
+              "offsetSeconds": 1980,
+              "bpm": 151
+            },
+            {
+              "offsetSeconds": 2010,
+              "bpm": 150
+            },
+            {
+              "offsetSeconds": 2040,
+              "bpm": 150
+            },
+            {
+              "offsetSeconds": 2070,
+              "bpm": 149
+            },
+            {
+              "offsetSeconds": 2100,
+              "bpm": 148
+            },
+            {
+              "offsetSeconds": 2130,
+              "bpm": 147
+            },
+            {
+              "offsetSeconds": 2160,
+              "bpm": 146
+            },
+            {
+              "offsetSeconds": 2190,
+              "bpm": 146
+            },
+            {
+              "offsetSeconds": 2220,
+              "bpm": 146
+            },
+            {
+              "offsetSeconds": 2250,
+              "bpm": 145
+            },
+            {
+              "offsetSeconds": 2280,
+              "bpm": 144
+            },
+            {
+              "offsetSeconds": 2310,
+              "bpm": 142
+            },
+            {
+              "offsetSeconds": 2340,
+              "bpm": 139
+            },
+            {
+              "offsetSeconds": 2370,
+              "bpm": 136
+            },
+            {
+              "offsetSeconds": 2400,
+              "bpm": 133
+            },
+            {
+              "offsetSeconds": 2430,
+              "bpm": 130
+            },
+            {
+              "offsetSeconds": 2460,
+              "bpm": 126
+            },
+            {
+              "offsetSeconds": 2490,
+              "bpm": 121
+            },
+            {
+              "offsetSeconds": 2520,
+              "bpm": 116
+            },
+            {
+              "offsetSeconds": 2550,
+              "bpm": 111
+            },
+            {
+              "offsetSeconds": 2580,
+              "bpm": 106
+            },
+            {
+              "offsetSeconds": 2610,
+              "bpm": 101
+            },
+            {
+              "offsetSeconds": 2640,
+              "bpm": 99
+            },
+            {
+              "offsetSeconds": 2670,
+              "bpm": 97
+            },
+            {
+              "offsetSeconds": 2700,
+              "bpm": 98
+            }
+          ]
+        },
+        {
+          "id": "demo-lunch-walk",
+          "type": "walking",
+          "date": "2026-11-15",
+          "startTime": "12:20",
+          "durationMinutes": 28,
+          "energyKcal": 110,
+          "distanceKm": 2.3,
+          "isIndoor": false,
+          "heartRate": [
+            {
+              "offsetSeconds": 0,
+              "bpm": 78
+            },
+            {
+              "offsetSeconds": 30,
+              "bpm": 81
+            },
+            {
+              "offsetSeconds": 60,
+              "bpm": 85
+            },
+            {
+              "offsetSeconds": 90,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 120,
+              "bpm": 95
+            },
+            {
+              "offsetSeconds": 150,
+              "bpm": 100
+            },
+            {
+              "offsetSeconds": 180,
+              "bpm": 103
+            },
+            {
+              "offsetSeconds": 210,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 240,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 270,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 300,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 330,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 360,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 390,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 420,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 450,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 480,
+              "bpm": 105
+            },
+            {
+              "offsetSeconds": 510,
+              "bpm": 105
+            },
+            {
+              "offsetSeconds": 540,
+              "bpm": 106
+            },
+            {
+              "offsetSeconds": 570,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 600,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 630,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 660,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 690,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 720,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 750,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 780,
+              "bpm": 108
+            },
+            {
+              "offsetSeconds": 810,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 840,
+              "bpm": 108
+            },
+            {
+              "offsetSeconds": 870,
+              "bpm": 108
+            },
+            {
+              "offsetSeconds": 900,
+              "bpm": 109
+            },
+            {
+              "offsetSeconds": 930,
+              "bpm": 110
+            },
+            {
+              "offsetSeconds": 960,
+              "bpm": 111
+            },
+            {
+              "offsetSeconds": 990,
+              "bpm": 112
+            },
+            {
+              "offsetSeconds": 1020,
+              "bpm": 114
+            },
+            {
+              "offsetSeconds": 1050,
+              "bpm": 115
+            },
+            {
+              "offsetSeconds": 1080,
+              "bpm": 117
+            },
+            {
+              "offsetSeconds": 1110,
+              "bpm": 118
+            },
+            {
+              "offsetSeconds": 1140,
+              "bpm": 120
+            },
+            {
+              "offsetSeconds": 1170,
+              "bpm": 121
+            },
+            {
+              "offsetSeconds": 1200,
+              "bpm": 122
+            },
+            {
+              "offsetSeconds": 1230,
+              "bpm": 122
+            },
+            {
+              "offsetSeconds": 1260,
+              "bpm": 122
+            },
+            {
+              "offsetSeconds": 1290,
+              "bpm": 122
+            },
+            {
+              "offsetSeconds": 1320,
+              "bpm": 121
+            },
+            {
+              "offsetSeconds": 1350,
+              "bpm": 121
+            },
+            {
+              "offsetSeconds": 1380,
+              "bpm": 120
+            },
+            {
+              "offsetSeconds": 1410,
+              "bpm": 118
+            },
+            {
+              "offsetSeconds": 1440,
+              "bpm": 113
+            },
+            {
+              "offsetSeconds": 1470,
+              "bpm": 106
+            },
+            {
+              "offsetSeconds": 1500,
+              "bpm": 100
+            },
+            {
+              "offsetSeconds": 1530,
+              "bpm": 95
+            },
+            {
+              "offsetSeconds": 1560,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 1590,
+              "bpm": 86
+            },
+            {
+              "offsetSeconds": 1620,
+              "bpm": 82
+            },
+            {
+              "offsetSeconds": 1650,
+              "bpm": 80
+            },
+            {
+              "offsetSeconds": 1680,
+              "bpm": 80
+            }
+          ]
+        },
+        {
+          "id": "demo-yoga",
+          "type": "yoga",
+          "date": "2026-11-13",
+          "startTime": "20:00",
+          "durationMinutes": 35,
+          "energyKcal": 95,
+          "distanceKm": 0,
+          "isIndoor": true,
+          "heartRate": [
+            {
+              "offsetSeconds": 0,
+              "bpm": 68
+            },
+            {
+              "offsetSeconds": 30,
+              "bpm": 67
+            },
+            {
+              "offsetSeconds": 60,
+              "bpm": 69
+            },
+            {
+              "offsetSeconds": 90,
+              "bpm": 73
+            },
+            {
+              "offsetSeconds": 120,
+              "bpm": 77
+            },
+            {
+              "offsetSeconds": 150,
+              "bpm": 81
+            },
+            {
+              "offsetSeconds": 180,
+              "bpm": 85
+            },
+            {
+              "offsetSeconds": 210,
+              "bpm": 88
+            },
+            {
+              "offsetSeconds": 240,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 270,
+              "bpm": 91
+            },
+            {
+              "offsetSeconds": 300,
+              "bpm": 91
+            },
+            {
+              "offsetSeconds": 330,
+              "bpm": 92
+            },
+            {
+              "offsetSeconds": 360,
+              "bpm": 92
+            },
+            {
+              "offsetSeconds": 390,
+              "bpm": 92
+            },
+            {
+              "offsetSeconds": 420,
+              "bpm": 92
+            },
+            {
+              "offsetSeconds": 450,
+              "bpm": 92
+            },
+            {
+              "offsetSeconds": 480,
+              "bpm": 91
+            },
+            {
+              "offsetSeconds": 510,
+              "bpm": 91
+            },
+            {
+              "offsetSeconds": 540,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 570,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 600,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 630,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 660,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 690,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 720,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 750,
+              "bpm": 90
+            },
+            {
+              "offsetSeconds": 780,
+              "bpm": 91
+            },
+            {
+              "offsetSeconds": 810,
+              "bpm": 92
+            },
+            {
+              "offsetSeconds": 840,
+              "bpm": 92
+            },
+            {
+              "offsetSeconds": 870,
+              "bpm": 94
+            },
+            {
+              "offsetSeconds": 900,
+              "bpm": 95
+            },
+            {
+              "offsetSeconds": 930,
+              "bpm": 96
+            },
+            {
+              "offsetSeconds": 960,
+              "bpm": 98
+            },
+            {
+              "offsetSeconds": 990,
+              "bpm": 100
+            },
+            {
+              "offsetSeconds": 1020,
+              "bpm": 102
+            },
+            {
+              "offsetSeconds": 1050,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 1080,
+              "bpm": 106
+            },
+            {
+              "offsetSeconds": 1110,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 1140,
+              "bpm": 109
+            },
+            {
+              "offsetSeconds": 1170,
+              "bpm": 110
+            },
+            {
+              "offsetSeconds": 1200,
+              "bpm": 111
+            },
+            {
+              "offsetSeconds": 1230,
+              "bpm": 112
+            },
+            {
+              "offsetSeconds": 1260,
+              "bpm": 112
+            },
+            {
+              "offsetSeconds": 1290,
+              "bpm": 112
+            },
+            {
+              "offsetSeconds": 1320,
+              "bpm": 111
+            },
+            {
+              "offsetSeconds": 1350,
+              "bpm": 111
+            },
+            {
+              "offsetSeconds": 1380,
+              "bpm": 110
+            },
+            {
+              "offsetSeconds": 1410,
+              "bpm": 109
+            },
+            {
+              "offsetSeconds": 1440,
+              "bpm": 107
+            },
+            {
+              "offsetSeconds": 1470,
+              "bpm": 106
+            },
+            {
+              "offsetSeconds": 1500,
+              "bpm": 104
+            },
+            {
+              "offsetSeconds": 1530,
+              "bpm": 103
+            },
+            {
+              "offsetSeconds": 1560,
+              "bpm": 101
+            },
+            {
+              "offsetSeconds": 1590,
+              "bpm": 100
+            },
+            {
+              "offsetSeconds": 1620,
+              "bpm": 99
+            },
+            {
+              "offsetSeconds": 1650,
+              "bpm": 98
+            },
+            {
+              "offsetSeconds": 1680,
+              "bpm": 97
+            },
+            {
+              "offsetSeconds": 1710,
+              "bpm": 96
+            },
+            {
+              "offsetSeconds": 1740,
+              "bpm": 95
+            },
+            {
+              "offsetSeconds": 1770,
+              "bpm": 94
+            },
+            {
+              "offsetSeconds": 1800,
+              "bpm": 93
+            },
+            {
+              "offsetSeconds": 1830,
+              "bpm": 91
+            },
+            {
+              "offsetSeconds": 1860,
+              "bpm": 89
+            },
+            {
+              "offsetSeconds": 1890,
+              "bpm": 87
+            },
+            {
+              "offsetSeconds": 1920,
+              "bpm": 84
+            },
+            {
+              "offsetSeconds": 1950,
+              "bpm": 80
+            },
+            {
+              "offsetSeconds": 1980,
+              "bpm": 76
+            },
+            {
+              "offsetSeconds": 2010,
+              "bpm": 73
+            },
+            {
+              "offsetSeconds": 2040,
+              "bpm": 70
+            },
+            {
+              "offsetSeconds": 2070,
+              "bpm": 68
+            },
+            {
+              "offsetSeconds": 2100,
+              "bpm": 70
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Adaptive icon dark foreground for light pastel aliases -->
+    <path
+        android:fillColor="#FF0B1A33"
+        android:pathData="M54,32A22,22 0 1,0 76,54A22,22 0 0,0 54,32ZM54,68.5A14.5,14.5 0 1,1 68.5,54A14.5,14.5 0 0,1 54,68.5Z" />
+    <path
+        android:fillColor="#FF6B85F8"
+        android:pathData="M54,47.5A6.5,6.5 0 1,0 60.5,54A6.5,6.5 0 0,0 54,47.5Z" />
+    <path
+        android:fillColor="#FF0B1A33"
+        android:pathData="M71,33A4,4 0 1,0 75,37A4,4 0 0,0 71,33Z" />
+</vector>
