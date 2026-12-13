@@ -5,13 +5,13 @@ from ..core.database import get_db
 from ..repositories.orea_repo import OreaRepository, plan_record_to_dict
 from ..schemas.dto import AgentChatRequest, ApplyPlanRequest
 from ..services.agent_service import AgentService
-from .deps import resolve_user_id
+from .deps import rate_limit, resolve_user_id
 
 router = APIRouter(tags=["Orea Coach Agent"])
 
 
-@router.post("/api/agent/chat")
-@router.post("/api/v1/agent/chat")
+@router.post("/api/agent/chat", dependencies=[Depends(rate_limit("agent_chat", 20, 60))])
+@router.post("/api/v1/agent/chat", dependencies=[Depends(rate_limit("agent_chat", 20, 60))])
 async def agent_chat(
     payload: AgentChatRequest,
     uid: str = Depends(resolve_user_id),

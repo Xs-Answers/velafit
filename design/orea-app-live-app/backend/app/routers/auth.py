@@ -17,7 +17,7 @@ from ..schemas.dto import (
 from ..services.auth_service import AuthService, serialize_user
 from ..services.sms_service import sms_service
 from ..services.wechat_client import wechat_client
-from .deps import require_auth_payload
+from .deps import rate_limit, require_auth_payload
 
 router = APIRouter(tags=["Auth"])
 
@@ -90,8 +90,8 @@ async def wechat_login(payload: WeChatLoginRequest, db: AsyncSession = Depends(g
     )
 
 
-@router.post("/api/auth/sms/send")
-@router.post("/api/v1/auth/sms/send")
+@router.post("/api/auth/sms/send", dependencies=[Depends(rate_limit("sms_send", 10, 600))])
+@router.post("/api/v1/auth/sms/send", dependencies=[Depends(rate_limit("sms_send", 10, 600))])
 async def sms_send(payload: SmsSendRequest):
     return await sms_service.send_code(payload.phone)
 

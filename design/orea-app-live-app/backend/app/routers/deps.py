@@ -1,8 +1,37 @@
 from typing import Any, Dict, Optional
-from fastapi import Header, HTTPException, Query
+from fastapi import Header, HTTPException, Query, Request, Response
 
 from ..core.config import get_settings
+from ..core.redis import cache
 from ..core.security import decode_access_token
+
+
+def rate_limit(scope: str, limit: int, window_seconds: int):
+    """FastAPI dependency enforcing distributed Redis ZSET sliding-window rate limiting."""
+
+    async def _dependency(
+        request: Request,
+        response: Response,
+        authorization: Optional[str] = Header(default=None),
+    ) -> None:
+        identity = request.client.host if request.client else "unknown"
+        if authorization and authorization.lower().startswith("bearer "):
+            payload = decode_access_token(authorization[7:].strip())
+            if payload and payload.get("sub"):
+                identity = f"u:{payload['sub']}"
+        allowed, remaining, retry_after = await cache.check_rate_limit(
+            f"{scope}:{identity}", limit=limit, window_seconds=window_seconds
+        )
+        response.headers["X-RateLimit-Limit"] = str(limit)
+        response.headers["X-RateLimit-Remaining"] = str(remaining)
+        if not allowed:
+            raise HTTPException(
+                status_code=429,
+                detail=f"请求过于频繁（{scope} 限流：{limit}次/{window_seconds}秒），请 {retry_after} 秒后再试",
+                headers={"Retry-After": str(retry_after)},
+            )
+
+    return _dependency
 
 
 def resolve_user_id(

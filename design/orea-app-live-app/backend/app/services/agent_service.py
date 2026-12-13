@@ -531,7 +531,7 @@ class AgentService:
                 val = round(val / 2.0, 1)
             metric_args["weight_kg"] = val
 
-        m_gw = re.search(r"目标(?:体重)?\s*(\d{2,3}(?:\.\d+)?)\s*(kg|公斤|斤)?", text, flags=re.I)
+        m_gw = re.search(r"目标(?:体重)?(?:改成|设为|调成|定为|为|是)?\s*(\d{2,3}(?:\.\d+)?)\s*(kg|公斤|斤)?", text, flags=re.I)
         if m_gw:
             val = float(m_gw.group(1))
             if m_gw.group(2) == "斤" or val > 105:
@@ -607,7 +607,7 @@ class AgentService:
 
         # 4. Workout plan generation intent
         is_plan_intent = mode == "generate_plan" or any(
-            k in text for k in ("计划", "定制", "课表", "想练", "肩颈", "薄肌", "减脂", "增肌", "分化", "每天练")
+            k in text for k in ("计划", "定制", "课表", "想练", "肩颈", "薄肌", "减脂", "增肌", "分化", "每天练", "每周", "塑形")
         )
         if is_plan_intent and not replies:
             m_days = re.search(r"([2-7一二三四五六七])\s*[日天练次]", text)

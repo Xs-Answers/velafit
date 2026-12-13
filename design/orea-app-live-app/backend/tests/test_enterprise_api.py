@@ -11,9 +11,17 @@ _TMP_DB = Path(tempfile.gettempdir()) / f"orea_enterprise_test_{os.getpid()}.db"
 
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_TMP_DB.as_posix()}"
 os.environ["OPENAI_API_KEY"] = ""
+os.environ["AI_API_KEY"] = ""
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["WECHAT_MOCK_ENABLED"] = "true"
 os.environ["REQUIRE_AUTH"] = "false"
+
+from backend.app.core.config import get_settings
+get_settings.cache_clear()
+_s = get_settings()
+_s.openai_api_key = ""
+_s.ai_api_key = ""
+_s.gemini_api_key = ""
 
 from backend.app.core.database import engine, init_db_schema
 from backend.app.main import app
@@ -198,4 +206,18 @@ async def test_phone_sms_login_and_cooldown(client: AsyncClient):
     assert l_data["user"]["phoneBound"] is True
     assert l_data["user"]["phone"] == "13800138000"
     assert l_data["refreshToken"]
+
+
+@pytest.mark.asyncio
+async def test_sliding_window_rate_limiter_headers(client: AsyncClient):
+    from backend.app.core.redis import cache
+
+    key = "unit_test_rl_scope"
+    ok1, rem1, _ = await cache.check_rate_limit(key, limit=2, window_seconds=60)
+    ok2, rem2, _ = await cache.check_rate_limit(key, limit=2, window_seconds=60)
+    ok3, rem3, retry3 = await cache.check_rate_limit(key, limit=2, window_seconds=60)
+    assert (ok1, rem1) == (True, 1)
+    assert (ok2, rem2) == (True, 0)
+    assert ok3 is False and rem3 == 0 and retry3 >= 1
+
 

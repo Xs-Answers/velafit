@@ -18,7 +18,7 @@ from ..repositories.orea_repo import (
 from ..schemas.dto import PlogUpsertPayload, RecognizeRequest, RoastRequest, StateSyncPayload
 from ..services.exercise_service import search_exercises
 from ..services.nutrition_service import call_llm_roast, recognize_food_ai, search_foods
-from .deps import resolve_user_id
+from .deps import rate_limit, resolve_user_id
 
 router = APIRouter(tags=["Core Data & AI"])
 
@@ -300,7 +300,7 @@ async def roast_meal(req: RoastRequest):
     return {"ok": False, "provider": "local-fallback", "message": "未配置云端大模型 API Key，前端将使用本地锐评引擎"}
 
 
-@router.post("/api/recognize")
-@router.post("/api/v1/recognize")
+@router.post("/api/recognize", dependencies=[Depends(rate_limit("recognize", 15, 60))])
+@router.post("/api/v1/recognize", dependencies=[Depends(rate_limit("recognize", 15, 60))])
 async def recognize_food(req: RecognizeRequest):
     return await recognize_food_ai(image=req.image, note=req.note)
