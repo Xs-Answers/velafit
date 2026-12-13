@@ -5,7 +5,7 @@
  *   https://github.com/hasaneyldrm/exercises-dataset
  *
  * 用法：
- *   node scripts/build-exercises.mjs                  # 默认读仓库里的 android-app 那份
+ *   node scripts/build-exercises.mjs                  # 默认读仓库根 data/raw/ 那份
  *   node scripts/build-exercises.mjs path/to/exercises-dataset.json
  *
  * 也可以先下载再跑：
@@ -22,7 +22,7 @@ const MEDIA = 'https://cdn.jsdelivr.net/gh/hasaneyldrm/exercises-dataset@main/'
 
 const defaultSrc = resolve(
   ROOT,
-  '../../android-app/apps/api/data/raw/exercises-dataset.json'
+  '../../data/raw/exercises-dataset.json'
 )
 const src = resolve(process.argv[2] ?? defaultSrc)
 const out = resolve(ROOT, 'public/data/exercises.json')

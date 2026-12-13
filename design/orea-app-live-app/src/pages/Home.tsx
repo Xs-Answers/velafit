@@ -1,7 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Play,
+  Settings,
+  SlidersHorizontal,
+  TrendingUp,
+  Zap
+} from 'lucide-react'
 import { SectionHead, Statusbar, Tabbar } from '../components'
 import { AmbientBackdrop } from '../components/LiquidVisuals'
+import {
+  AnimatedNumber,
+  AnimatedProgressBar,
+  MotionCard,
+  OREA_SPRING,
+  SegmentedControl
+} from '../components/MotionUI'
 import { WeightRulerModal } from '../components/WeightRulerModal'
 import { triggerHaptic } from '../lib/native'
 import {
@@ -236,55 +253,40 @@ export default function Home() {
               </h1>
             </div>
             <div className="top-actions">
-              <button
+              <motion.button
                 type="button"
                 className="dot-btn"
                 aria-label="自定义首页模块"
+                whileTap={{ scale: 0.92 }}
                 onClick={() => {
                   void triggerHaptic('light')
                   setModuleSheetOpen(true)
                 }}
               >
-                <span style={{ fontSize: 15, lineHeight: 1 }}>⚙️</span>
-              </button>
+                <SlidersHorizontal size={17} strokeWidth={2} aria-hidden="true" />
+              </motion.button>
               <Link to="/insights" className="dot-btn" aria-label="数据趋势">
-                <svg width="18" height="18" aria-hidden="true">
-                  <use href="/icons.svg#trend"></use>
-                </svg>
+                <TrendingUp size={17} strokeWidth={2} aria-hidden="true" />
               </Link>
-              <Link to="/me" className="avatar" aria-label="我的">
-                {profile.avatarPhotoUrl ? (
-                  <img
-                    src={profile.avatarPhotoUrl}
-                    alt={profile.name}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
-                  />
-                ) : (
-                  profile.avatarText || 'YS'
-                )}
+              <Link to="/me" className="dot-btn" aria-label="设置" title="设置">
+                <Settings size={18} strokeWidth={2} aria-hidden="true" />
               </Link>
             </div>
           </div>
-          <div className="segmented" role="tablist" aria-label="周期">
-            {([
-              ['d', '按天'],
-              ['w', '按周'],
-              ['m', '按月']
-            ] as const).map(([k, label]) => (
-              <a
-                key={k}
-                href="#"
-                aria-current={period === k ? 'true' : undefined}
-                onClick={(e) => {
-                  e.preventDefault()
-                  void triggerHaptic('tick')
-                  setPeriod(k)
-                }}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
+          <SegmentedControl
+            ariaLabel="周期"
+            layoutId="home-period-pill"
+            value={period}
+            options={[
+              { value: 'd', label: '按天' },
+              { value: 'w', label: '按周' },
+              { value: 'm', label: '按月' }
+            ]}
+            onChange={(k) => {
+              void triggerHaptic('tick')
+              setPeriod(k)
+            }}
+          />
         </div>
 
         <main className="content">
@@ -293,52 +295,61 @@ export default function Home() {
               {BASE_WEEK_DATES.map((d) => {
                 const isSel = d.date === activeDate
                 return (
-                  <a
+                  <button
+                    type="button"
                     key={d.date}
-                    className={isSel ? 'wk-d today' : 'wk-d'}
+                    className={isSel ? 'wk-d today has-motion-pill' : 'wk-d'}
                     data-day={d.d}
-                    href="#"
                     aria-current={isSel ? 'date' : undefined}
-                    onClick={(e) => {
-                      e.preventDefault()
+                    onClick={() => {
                       void triggerHaptic('tick')
                       oreaActions.setSelectedDate(d.date)
                     }}
                   >
+                    {isSel ? (
+                      <motion.span
+                        layoutId="home-week-pill"
+                        className="wk-d-bg"
+                        transition={OREA_SPRING.pill}
+                      />
+                    ) : null}
                     <b>{d.w}</b>
                     <span>{d.d}</span>
-                  </a>
+                  </button>
                 )
               })}
             </div>
           ) : null}
 
-          <section className="card hero">
+          <MotionCard className="hero" delay={0.02}>
             <div className="hero-top">
               <Link to={`/nutrition?date=${activeDate}`} className="ring-wrap" aria-label="查看饮食预算">
                 <svg viewBox="0 0 160 160" aria-hidden="true">
                   <defs>
                     <linearGradient id="ringgrad" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#8fa5ff"></stop>
-                      <stop offset="60%" stopColor="#6b85f8"></stop>
-                      <stop offset="100%" stopColor="#4a63d8"></stop>
+                      <stop offset="0%" stopColor="#7b96ff"></stop>
+                      <stop offset="55%" stopColor="#4f6bf6"></stop>
+                      <stop offset="100%" stopColor="#3b53d8"></stop>
                     </linearGradient>
                   </defs>
                   <circle className="ring-track" cx="80" cy="80" r="66"></circle>
-                  <circle
+                  <motion.circle
                     className="ring-val"
                     cx="80"
                     cy="80"
                     r="66"
                     strokeDasharray="414.7"
-                    strokeDashoffset={ringOffset}
-                  ></circle>
+                    initial={{ strokeDashoffset: 414.7 }}
+                    animate={{ strokeDashoffset: ringOffset }}
+                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  />
                 </svg>
                 <div className="ring-center">
                   <span className="lbl">{centerLbl}</span>
-                  <span className="val num">
-                    {(period === 'd' ? dayLeft : centerVal).toLocaleString('en-US')}
-                  </span>
+                  <AnimatedNumber
+                    className="val num"
+                    value={period === 'd' ? dayLeft : centerVal}
+                  />
                   <span className="unit">kcal</span>
                 </div>
               </Link>
@@ -346,22 +357,18 @@ export default function Home() {
                 <div className="hs">
                   <span className="hs-lbl">{period === 'd' ? '摄入热量' : '日均摄入'}</span>
                   <span className="hs-line">
-                    <span className="hs-val num">{displayIntake.toLocaleString('en-US')}</span>
+                    <AnimatedNumber className="hs-val num" value={displayIntake} />
                     <span className="hs-unit">kcal</span>
                   </span>
-                  <div className="bar">
-                    <i style={{ width: `${pct(displayIntake, targets.kcalLimit)}%` }}></i>
-                  </div>
+                  <AnimatedProgressBar percent={pct(displayIntake, targets.kcalLimit)} />
                 </div>
                 <div className="hs">
                   <span className="hs-lbl">{period === 'd' ? '热量消耗' : '日均消耗'}</span>
                   <span className="hs-line">
-                    <span className="hs-val num">{displayBurn.toLocaleString('en-US')}</span>
+                    <AnimatedNumber className="hs-val num" value={displayBurn} />
                     <span className="hs-unit">kcal</span>
                   </span>
-                  <div className="bar">
-                    <i className="burn" style={{ width: `${pct(displayBurn, targets.burnGoal)}%` }}></i>
-                  </div>
+                  <AnimatedProgressBar percent={pct(displayBurn, targets.burnGoal)} barClass="burn" />
                 </div>
               </div>
             </div>
@@ -370,142 +377,129 @@ export default function Home() {
                 {period === 'd' ? '动态预算' : `${period === 'w' ? '本周' : '本月'}摄入`}（上限{' '}
                 <b>{(period === 'd' ? effectiveKcalLimit : targets.kcalLimit).toLocaleString('en-US')}</b> kcal）
               </span>
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.94 }}
                 onClick={() => {
                   void triggerHaptic('tick')
                   oreaActions.updateProfile({ dynamicKcalBudget: !dynamicBudget })
                 }}
                 style={{
                   border: 'none',
-                  background: dynamicBudget ? 'var(--primary-soft)' : 'rgba(11,26,51,0.06)',
+                  background: dynamicBudget ? 'var(--primary-soft)' : 'var(--surface-3)',
                   color: dynamicBudget ? 'var(--primary)' : 'var(--muted)',
                   borderRadius: 999,
-                  padding: '3px 9px',
+                  padding: '4px 10px',
                   fontSize: 11,
-                  fontWeight: 700,
-                  cursor: 'pointer'
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4
                 }}
               >
-                {dynamicBudget ? '⚡ 运动加回预算' : '静态预算'}
-              </button>
+                {dynamicBudget ? <Zap size={12} strokeWidth={2.3} /> : null}
+                {dynamicBudget ? '运动加回预算' : '静态预算'}
+              </motion.button>
             </div>
-          </section>
+          </MotionCard>
 
           {/* 实时热量缺口看板 */}
           {period === 'd' && homeModules.deficit ? (
-            <section
-              className="card"
+            <MotionCard
+              delay={0.05}
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 12,
-                padding: '12px 16px'
+                padding: '13px 16px'
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 500 }}>
                   今日实时热量缺口（支出 {realtimeTotalOut} vs 摄入 {dayIntake}）
                 </span>
-                <b className="num" style={{ fontSize: 18, color: realtimeDeficit > 650 ? '#d97706' : realtimeDeficit >= 0 ? '#16a34a' : '#e11d48' }}>
+                <b
+                  className="num"
+                  style={{
+                    fontSize: 18,
+                    color:
+                      realtimeDeficit > 650
+                        ? 'var(--c-meal)'
+                        : realtimeDeficit >= 0
+                          ? 'var(--c-ok-deep)'
+                          : 'var(--c-alert-deep)'
+                  }}
+                >
                   {realtimeDeficit >= 0 ? `缺口 ${realtimeDeficit} kcal` : `盈余 +${Math.abs(realtimeDeficit)} kcal`}
                 </b>
               </div>
               <span
                 style={{
                   fontSize: 11,
-                  fontWeight: 700,
-                  padding: '4px 10px',
+                  fontWeight: 600,
+                  padding: '5px 10px',
                   borderRadius: 999,
-                  background: realtimeDeficit > 650 ? '#fef3c7' : realtimeDeficit >= 200 ? '#dcfce7' : '#fee2e2',
-                  color: realtimeDeficit > 650 ? '#92400e' : realtimeDeficit >= 200 ? '#166534' : '#991b1b',
-                  whiteSpace: 'nowrap'
+                  background:
+                    realtimeDeficit > 650
+                      ? 'var(--c-meal-soft)'
+                      : realtimeDeficit >= 200
+                        ? 'var(--c-run-soft)'
+                        : 'var(--c-burn-soft)',
+                  color:
+                    realtimeDeficit > 650
+                      ? 'var(--c-meal)'
+                      : realtimeDeficit >= 200
+                        ? 'var(--c-ok-deep)'
+                        : 'var(--c-alert-deep)',
+                  whiteSpace: 'nowrap',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4
                 }}
               >
-                {realtimeDeficit > 650 ? '⚠️ 缺口偏大' : realtimeDeficit >= 200 ? '✓ 黄金燃脂' : '接近平衡'}
+                {realtimeDeficit > 650 ? (
+                  <>
+                    <AlertTriangle size={12} strokeWidth={2.2} /> 缺口偏大
+                  </>
+                ) : realtimeDeficit >= 200 ? (
+                  <>
+                    <CheckCircle2 size={12} strokeWidth={2.2} /> 黄金燃脂
+                  </>
+                ) : (
+                  '接近平衡'
+                )}
               </span>
-            </section>
+            </MotionCard>
           ) : null}
 
-          <section className="card macros" aria-label="每日营养预算">
+          <MotionCard className="macros" delay={0.08} aria-label="每日营养预算">
             <div className="m">
               <span className="m-name">碳水</span>
               <div className="m-top">
-                <span className="m-val num">{displayCarb}</span>
+                <AnimatedNumber className="m-val num" value={displayCarb} />
                 <span className="m-max">/ {targets.carbMax} g</span>
               </div>
-              <div className="bar">
-                <i className="carb" style={{ width: `${pct(displayCarb, targets.carbMax)}%` }}></i>
-              </div>
+              <AnimatedProgressBar percent={pct(displayCarb, targets.carbMax)} barClass="carb" height={5} />
             </div>
             <div className="m">
               <span className="m-name">蛋白质</span>
               <div className="m-top">
-                <span className="m-val num">{displayPro}</span>
+                <AnimatedNumber className="m-val num" value={displayPro} />
                 <span className="m-max">/ {targets.proteinMax} g</span>
               </div>
-              <div className="bar">
-                <i className="pro" style={{ width: `${pct(displayPro, targets.proteinMax)}%` }}></i>
-              </div>
+              <AnimatedProgressBar percent={pct(displayPro, targets.proteinMax)} barClass="pro" height={5} />
             </div>
             <div className="m">
               <span className="m-name">脂肪</span>
               <div className="m-top">
-                <span className="m-val num">{displayFat}</span>
+                <AnimatedNumber className="m-val num" value={displayFat} />
                 <span className="m-max">/ {targets.fatMax} g</span>
               </div>
-              <div className="bar">
-                <i className="fat" style={{ width: `${pct(displayFat, targets.fatMax)}%` }}></i>
-              </div>
+              <AnimatedProgressBar percent={pct(displayFat, targets.fatMax)} barClass="fat" height={5} />
             </div>
-          </section>
-
-          <button
-            type="button"
-            className="card"
-            onClick={() => {
-              void triggerHaptic('light')
-              navigate('/agent')
-            }}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
-              padding: '13px 16px',
-              textAlign: 'left',
-              cursor: 'pointer',
-              background: 'linear-gradient(135deg, rgba(107,133,248,0.12), rgba(56,189,248,0.08))',
-              border: '1px solid rgba(107,133,248,0.22)'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-              <span
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 12,
-                  background: '#0b1a33',
-                  color: '#fff',
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontSize: 16,
-                  flexShrink: 0
-                }}
-              >
-                ✨
-              </span>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>Orea AI 教练</div>
-                <div style={{ fontSize: 12, color: 'var(--muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  一句话记饮食、同步体重或定制 7 日计划
-                </div>
-              </div>
-            </div>
-            <span style={{ fontSize: 16, color: 'var(--primary)', fontWeight: 700, flexShrink: 0 }}>›</span>
-          </button>
+          </MotionCard>
 
           {homeModules.workout ? (
             <>
@@ -514,14 +508,14 @@ export default function Home() {
                 href="/workout"
                 more="查看计划"
               />
-              <section className="card train">
+              <MotionCard className="train" delay={0.12}>
             {period === 'd' ? (
               isTrainDay ? (
                 <>
                   <div className="train-main">
                     <img
-                      className="train-img"
-                      src={planDay.exercises[0]?.img || '/assets/ex-barbell.png'}
+                      className="train-img studio-thumb"
+                      src="/assets/studio-workout.jpg"
                       alt={planDay.title}
                     />
                     <div className="train-body">
@@ -532,25 +526,24 @@ export default function Home() {
                       <span className="train-next">{nextTrainInfo}</span>
                     </div>
                   </div>
-                  <button
+                  <motion.button
                     type="button"
                     className="btn btn-primary btn-block"
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => {
                       void triggerHaptic('medium')
                       oreaActions.startSession({ dayIndex, date: activeDate })
                       navigate('/session')
                     }}
                   >
-                    <svg width="17" height="17" aria-hidden="true">
-                      <use href="/icons.svg#play"></use>
-                    </svg>
+                    <Play size={15} fill="currentColor" aria-hidden="true" />
                     开始训练
-                  </button>
+                  </motion.button>
                 </>
               ) : (
                 <>
                   <div className="train-main">
-                    <img className="train-img" src="/assets/ex-stretch.png" alt="肌肉恢复" />
+                    <img className="train-img studio-thumb" src="/assets/studio-workout.jpg" alt="肌肉恢复" />
                     <div className="train-body">
                       <h3>今日休息 · 肌肉恢复日</h3>
                       <span className="train-meta">主动恢复 · 轻度拉伸与泡沫轴放松</span>
@@ -570,7 +563,7 @@ export default function Home() {
             ) : (
               <>
                 <div className="train-main">
-                  <img className="train-img" src="/assets/ex-barbell.png" alt={plan.name} />
+                  <img className="train-img studio-thumb" src="/assets/studio-workout.jpg" alt={plan.name} />
                   <div className="train-body">
                     <h3>{plan.name}</h3>
                     <span className="train-meta">
@@ -584,7 +577,7 @@ export default function Home() {
                 </Link>
               </>
             )}
-          </section>
+          </MotionCard>
             </>
           ) : null}
 

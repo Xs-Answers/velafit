@@ -393,6 +393,7 @@ export async function sendAgentMessage(opts: {
 export async function streamAgentMessage(
   opts: {
     message: string
+    image?: string
     sessionId?: string
     selectedDate?: string
     mode?: 'chat' | 'diet_insight' | 'period_insight' | 'generate_plan'
@@ -411,6 +412,7 @@ export async function streamAgentMessage(
     headers: { 'content-type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify({
       message: opts.message,
+      image: opts.image,
       sessionId: opts.sessionId,
       selectedDate: opts.selectedDate ?? opts.stateSnapshot?.selectedDate,
       mode: opts.mode ?? 'chat'

@@ -91,6 +91,7 @@ class RecognizeRequest(BaseModel):
 class AgentChatRequest(BaseModel):
     prompt: Optional[str] = Field(default=None, max_length=2000)
     message: Optional[str] = Field(default=None, max_length=2000)
+    image: Optional[str] = Field(default=None)
     sessionId: Optional[str] = Field(default=None, max_length=64)
     selectedDate: Optional[str] = Field(default=None, max_length=16)
     mode: str = Field(default="chat")

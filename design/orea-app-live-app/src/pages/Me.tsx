@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Statusbar, Tabbar } from '../components'
+import { Link, useNavigate } from 'react-router-dom'
+import { ChevronLeft, Pencil } from 'lucide-react'
+import { Statusbar } from '../components'
 import { AmbientBackdrop } from '../components/LiquidVisuals'
 import { getApiBase, setApiBase, testApiConnection } from '../lib/api'
 import { openAndroidHealthConnect, switchLauncherIcon, triggerHaptic } from '../lib/native'
@@ -75,6 +76,7 @@ function estimateTargetDateStr(remainKg: number): string {
 }
 
 export default function Me() {
+  const navigate = useNavigate()
   const store = useOreaStore()
   const { profile } = store
   const auth = useAuth()
@@ -392,7 +394,17 @@ export default function Me() {
 
       <div className="topbar">
         <div className="topbar-row">
-          <h1 className="page-title">设置</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button
+              type="button"
+              className="dot-btn"
+              aria-label="返回"
+              onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+            >
+              <ChevronLeft size={20} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+            <h1 className="page-title">设置</h1>
+          </div>
           <div className="top-actions">
             <button
               type="button"
@@ -400,9 +412,7 @@ export default function Me() {
               aria-label="编辑资料"
               onClick={openProfileSheet}
             >
-              <svg width="18" height="18" aria-hidden="true">
-                <use href="/icons.svg#edit"></use>
-              </svg>
+              <Pencil size={17} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -1733,8 +1743,6 @@ export default function Me() {
           </div>
         </div>
       ) : null}
-
-      <Tabbar active="me" />
     </div>
   )
 }

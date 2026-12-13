@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Bookmark, Calendar, Camera, ChevronDown, PenLine, Plus, Sparkles } from 'lucide-react'
 import { Statusbar, Tabbar } from '../components'
 import { DailyPlogStudio } from '../components/DailyPlogStudio'
+import { OREA_SPRING, SegmentedControl } from '../components/MotionUI'
 import { resolveIllustratedFoodIcon } from '../lib/foodIcons'
 import {
   AiCoachSheet,
@@ -116,6 +119,7 @@ export default function Nutrition() {
   }>(null)
   const [quickToast, setQuickToast] = useState('')
   const [dietView, setDietView] = useState<'list' | 'nosh'>('list')
+  const [expandedMeals, setExpandedMeals] = useState<Record<string, boolean>>({})
   const [showWeekStrip, setShowWeekStrip] = useState(false)
   const [hideKcalNosh, setHideKcalNosh] = useState(false)
   const longPressTimerRef = useRef<number | null>(null)
@@ -403,48 +407,19 @@ export default function Nutrition() {
           <div className="topbar-row">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <h1 className="page-title" style={{ margin: 0 }}>饮食</h1>
-              <div
-                role="tablist"
-                aria-label="饮食视图切换"
-                style={{
-                  display: 'inline-flex',
-                  padding: 3,
-                  borderRadius: 999,
-                  background: 'rgba(11, 26, 51, 0.06)'
+              <SegmentedControl
+                ariaLabel="饮食视图切换"
+                layoutId="nutrition-view-pill"
+                value={dietView}
+                options={[
+                  { value: 'list', label: '清单' },
+                  { value: 'nosh', label: '手帐' }
+                ]}
+                onChange={(v) => {
+                  void triggerHaptic('tick')
+                  setDietView(v)
                 }}
-              >
-                {(
-                  [
-                    ['list', '清单'],
-                    ['nosh', '手帐']
-                  ] as const
-                ).map(([v, lbl]) => (
-                  <button
-                    key={v}
-                    type="button"
-                    role="tab"
-                    aria-selected={dietView === v}
-                    onClick={() => {
-                      void triggerHaptic('tick')
-                      setDietView(v)
-                    }}
-                    style={{
-                      height: 28,
-                      padding: '0 11px',
-                      borderRadius: 999,
-                      border: 'none',
-                      cursor: 'pointer',
-                      fontSize: 12,
-                      fontWeight: dietView === v ? 700 : 500,
-                      background: dietView === v ? '#fff' : 'transparent',
-                      color: dietView === v ? 'var(--ink)' : 'var(--muted)',
-                      boxShadow: dietView === v ? '0 2px 6px rgba(11,26,51,0.08)' : 'none'
-                    }}
-                  >
-                    {lbl}
-                  </button>
-                ))}
-              </div>
+              />
             </div>
 
             <div className="top-actions" style={{ gap: 6 }}>
@@ -457,11 +432,11 @@ export default function Nutrition() {
                   void triggerHaptic('light')
                   setPlogStudioOpen(true)
                 }}
-                style={{ width: 'auto', padding: '0 10px', fontSize: '12px', fontWeight: 700, gap: '4px' }}
+                style={{ width: 'auto', padding: '0 11px', fontSize: '12px', fontWeight: 600, gap: '5px', display: 'inline-flex', alignItems: 'center' }}
               >
-                ✨ Plog
+                <Sparkles size={14} strokeWidth={2.1} aria-hidden="true" />
+                Plog
               </button>
-              {/* 对齐笔记 07/13 右上角双图标液态玻璃胶囊（日历 + 饮食模板） */}
               <div
                 style={{
                   display: 'inline-flex',
@@ -469,7 +444,7 @@ export default function Nutrition() {
                   height: 36,
                   padding: '0 4px',
                   borderRadius: 999,
-                  background: 'rgba(255,255,255,0.85)',
+                  background: 'var(--surface-card)',
                   border: '1px solid var(--line)',
                   boxShadow: 'var(--shadow-sm)'
                 }}
@@ -482,12 +457,10 @@ export default function Nutrition() {
                     height: 30,
                     display: 'grid',
                     placeItems: 'center',
-                    color: 'var(--ink)'
+                    color: 'var(--ink-soft)'
                   }}
                 >
-                  <svg width="17" height="17" aria-hidden="true">
-                    <use href="/icons.svg#calendar"></use>
-                  </svg>
+                  <Calendar size={16} strokeWidth={2} aria-hidden="true" />
                 </Link>
                 <button
                   type="button"
@@ -505,13 +478,13 @@ export default function Nutrition() {
                     height: 30,
                     border: 'none',
                     background: 'transparent',
+                    color: 'var(--ink-soft)',
                     display: 'grid',
                     placeItems: 'center',
-                    fontSize: 15,
                     cursor: 'pointer'
                   }}
                 >
-                  🍱
+                  <Bookmark size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -849,48 +822,92 @@ export default function Nutrition() {
                     )
                   })}
                 </div>
-
-                {/* 内嵌 AI 实时饮食建议气泡（1:1 对标笔记 07 02.png） */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    void triggerHaptic('light')
-                    setCoachOpen(true)
-                  }}
-                  style={{
-                    width: '100%',
-                    textAlign: 'left',
-                    border: 'none',
-                    borderRadius: 14,
-                    padding: '10px 12px',
-                    background: 'rgba(107, 133, 248, 0.08)',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 4
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#4f46e5' }}>✦ AI 实时饮食建议</span>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: '#6366f1' }}>问 AI 教练 ›</span>
-                  </div>
-                  <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-soft)', lineHeight: 1.55 }}>
-                    {aiInsightText}
-                  </p>
-                </button>
               </section>
 
               {dayGroups.length ? (
                 dayGroups.map((group) => {
                   const mealKcal = group.items.reduce((s, i) => s + i.kcal, 0)
+                  const isOpen = Boolean(expandedMeals[group.mealType])
+                  const thumbSrc =
+                    group.photoUrl ||
+                    (group.items[0]?.img && group.items[0].img !== '/assets/food-hero.png'
+                      ? group.items[0].img
+                      : group.items[0]
+                        ? resolveIllustratedFoodIcon(group.items[0].name)
+                        : null)
                   return (
-                    <section className="card meal" key={group.mealType}>
-                  <div className="meal-head">
-                    <span className="meal-name">
-                      {group.mealType} <span className="meal-time">{group.time}</span>
-                    </span>
-                    <span className="meal-kcal">{mealKcal} kcal</span>
-                  </div>
+                    <section className="card meal" key={group.mealType} style={{ padding: isOpen ? 'var(--s4)' : '12px var(--s4)' }}>
+                      <button
+                        type="button"
+                        className="meal-head"
+                        aria-expanded={isOpen}
+                        onClick={() => {
+                          void triggerHaptic('tick')
+                          setExpandedMeals((prev) => ({ ...prev, [group.mealType]: !prev[group.mealType] }))
+                        }}
+                        style={{
+                          width: '100%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 10,
+                          padding: 0,
+                          background: 'transparent',
+                          border: 'none',
+                          cursor: 'pointer',
+                          textAlign: 'left'
+                        }}
+                      >
+                        <span
+                          className="meal-name"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 8,
+                            minWidth: 0
+                          }}
+                        >
+                          <span>{group.mealType}</span>
+                          {thumbSrc ? (
+                            <img
+                              src={thumbSrc}
+                              alt={group.mealType}
+                              style={{
+                                width: 26,
+                                height: 26,
+                                borderRadius: 8,
+                                objectFit: 'cover',
+                                flexShrink: 0,
+                                border: '1px solid var(--line)',
+                                background: 'var(--surface-2)'
+                              }}
+                            />
+                          ) : null}
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                          <span className="meal-kcal num" style={{ fontWeight: 700, color: 'var(--ink)' }}>
+                            {mealKcal} kcal
+                          </span>
+                          <motion.span
+                            animate={{ rotate: isOpen ? 180 : 0 }}
+                            transition={OREA_SPRING.snappy}
+                            style={{ display: 'grid', placeItems: 'center', color: 'var(--muted)' }}
+                          >
+                            <ChevronDown size={16} strokeWidth={2.2} aria-hidden="true" />
+                          </motion.span>
+                        </span>
+                      </button>
+
+                      <AnimatePresence initial={false}>
+                        {isOpen ? (
+                          <motion.div
+                            key="meal-body"
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            style={{ overflow: 'hidden', marginTop: 10 }}
+                          >
                   {group.roast ? (
                     <div
                       style={{
@@ -1056,11 +1073,12 @@ export default function Nutrition() {
                       openAddSheet('text', group.mealType)
                     }}
                   >
-                    <svg aria-hidden="true">
-                      <use href="/icons.svg#plus"></use>
-                    </svg>
+                    <Plus size={15} strokeWidth={2.2} aria-hidden="true" />
                     添加{group.mealType}
                   </a>
+                          </motion.div>
+                        ) : null}
+                      </AnimatePresence>
                 </section>
               )
             })
@@ -1070,6 +1088,31 @@ export default function Nutrition() {
                 <span className="meal-name">这一天还没有记录</span>
                 <span className="meal-kcal">0 kcal</span>
               </div>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '14px 8px 6px',
+                  textAlign: 'center'
+                }}
+              >
+                <img
+                  src="/assets/studio-nutrition.jpg"
+                  alt="记录饮食"
+                  style={{
+                    width: 88,
+                    height: 88,
+                    borderRadius: 20,
+                    objectFit: 'cover',
+                    boxShadow: 'var(--fresnel-pill), var(--shadow-sm)'
+                  }}
+                />
+                <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>
+                  拍照或一句话描述，AI 自动估算热量与三大营养素
+                </span>
+              </div>
               <a
                 className="add-line"
                 href="#"
@@ -1078,10 +1121,8 @@ export default function Nutrition() {
                   openAddSheet('text', '早餐')
                 }}
               >
-                <svg aria-hidden="true">
-                  <use href="/icons.svg#plus"></use>
-                </svg>
-                点此或右下角 ＋ 记录这一天的第一餐
+                <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                记录这一天的第一餐
               </a>
             </section>
           )}
@@ -1090,9 +1131,7 @@ export default function Nutrition() {
 
           <div className="actions">
             <Link className="btn btn-primary" to="/scan?source=camera">
-              <svg width="18" height="18" aria-hidden="true">
-                <use href="/icons.svg#camera"></use>
-              </svg>
+              <Camera size={17} strokeWidth={2.1} aria-hidden="true" />
               拍照识别
             </Link>
             <button
@@ -1100,9 +1139,7 @@ export default function Nutrition() {
               className="btn btn-ghost"
               onClick={() => openAddSheet('text', suggestNextMeal(dayGroups))}
             >
-              <svg width="18" height="18" aria-hidden="true">
-                <use href="/icons.svg#textlog"></use>
-              </svg>
+              <PenLine size={17} strokeWidth={2.1} aria-hidden="true" />
               文字识别
             </button>
           </div>

@@ -32,7 +32,7 @@
     left: 50%;
     right: auto;
     transform: translateX(-50%);
-    width: 402px;
+    width: min(402px, calc(100vw - 28px));
   }
 }
 
@@ -179,9 +179,9 @@
 
 /* 选中态：内部悬浮液态折射光泽垫 */
 .tabbar.is-home .tb-home,
+.tabbar.is-agent .tb-agent,
 .tabbar.is-nutrition .tb-nutrition,
 .tabbar.is-workout .tb-workout,
-.tabbar.is-me .tb-me,
 .tabbar .tb-item.is-active,
 .tabbar .tb-item[aria-current="page"] {
   color: var(--ink);
@@ -193,9 +193,9 @@
 }
 
 .tabbar.is-home .tb-home svg,
+.tabbar.is-agent .tb-agent svg,
 .tabbar.is-nutrition .tb-nutrition svg,
 .tabbar.is-workout .tb-workout svg,
-.tabbar.is-me .tb-me svg,
 .tabbar .tb-item.is-active svg,
 .tabbar .tb-item[aria-current="page"] svg {
   stroke-width: 2.15;

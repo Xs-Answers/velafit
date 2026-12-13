@@ -207,23 +207,24 @@ Orea/                                     ← 工作区根（就是仓库根）
 ## 九、Git 现状（**动手前先读这条**）
 
 ```
-当前分支：design/sport-energy-web   ← 所有新工作都在这里
-main：  c15f62c                     ← 落后当前分支 19 个提交，没有 design/、docs/interview、.github
-origin：https://github.com/Xs-Answers/orea-health.git  ← 该仓库已不存在（remote 失效）
+当前分支：main                        ← 默认分支，与 origin/main 同步
+main：  55b735f                      ← 现行主线（368 个跟踪文件）
+origin：https://github.com/Xs-Answers/orea-health.git   ← 已恢复，private
+archive/legacy-and-fitness：ef31cbc  ← 历史归档（1,583 个文件），2026-12 精简前的全部内容都在这里
 ```
 
-**接手后第一件事**（二选一）：
-
-```bash
-# A. 把工作分支的结果并回 main（推荐，先把主分支做成唯一真相）
-git checkout main
-git merge design/sport-energy-web
-```
+**要翻历史文件时**（`design/app`、`design/shots`、`design/orea-fitness-app`、`design/_archive`、`_archive/` 全部只存在于归档分支）：
 
 ```bash
-# B. 修好远端（否则 CI 无法触发、也没有异地备份）
-gh repo create orea-health --private --source=. --remote=origin --push
+# 看一眼归档里的某个文件
+git show ef31cbc:design/shots/home.png > /tmp/home.png
+
+# 把归档整个挂到旁边的目录（不影响当前工作区）
+git worktree add ../Orea-archive ef31cbc
 ```
+
+数据源已经从归档恢复回仓库根 `data/raw/`（`food_bank.csv`、`nutrients_data_cn.csv`），
+`scripts/build-foods.mjs` 与 `scripts/build-exercises.mjs` 的默认路径已指向那里，见 `data/raw/README.md`。
 
 提交风格：`feat(scope): 中文摘要` / `fix(scope): …` / `docs(scope): …`，正文列要点与实测数字。
 提交身份用 `git -c user.name="YSN" -c user.email="ys@local"`。

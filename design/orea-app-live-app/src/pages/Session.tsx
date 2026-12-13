@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { SectionHead, Statusbar } from '../components'
 import { AmbientBackdrop, SharePosterModal } from '../components/LiquidVisuals'
+import { fireMilestoneConfetti } from '../components/MotionUI'
 import { resolveMediaUrl } from '../lib/api'
 import { cancelNativeRestTimer, startNativeRestTimer, triggerHaptic } from '../lib/native'
 import { getState, oreaActions, setState, useOreaStore } from '../lib/store'
@@ -32,6 +33,16 @@ export default function Session({ forceState }: { forceState?: S } = {}) {
 
   const store = useOreaStore()
   const leavingRef = useRef(false)
+  const confettiFiredRef = useRef(false)
+
+  useEffect(() => {
+    if (viewState === 'done' && !confettiFiredRef.current) {
+      confettiFiredRef.current = true
+      void fireMilestoneConfetti()
+    } else if (viewState !== 'done') {
+      confettiFiredRef.current = false
+    }
+  }, [viewState])
 
   const [quitModalOpen, setQuitModalOpen] = useState(false)
   const [moreSheetOpen, setMoreSheetOpen] = useState(false)

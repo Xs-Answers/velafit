@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
 import { isNativeAndroid, triggerHaptic } from './lib/native'
 import { useOreaStore } from './lib/store'
 import Home from './pages/Home'
@@ -208,33 +209,49 @@ export default function App() {
   }, [theme])
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <NativeIntentBridge />
       <SwipeLeftBackHandler />
-      <Suspense fallback={<div className="screen p-home" style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh', color: 'var(--muted)', fontSize: 13 }}>加载中…</div>}>
-      <Routes>
-      {/* 设计包 17 屏，一一对应 17 条路由 */}
-      <Route path="/" element={<Home />} />
-      <Route path="/nutrition" element={<Nutrition />} />
-      <Route path="/scan" element={<Scan />} />
-      <Route path="/workout" element={<Workout />} />
-      <Route path="/session" element={<Session />} />
-      <Route path="/session-rest" element={<Session forceState="rest" />} />
-      <Route path="/session-done" element={<Session forceState="done" />} />
-      <Route path="/exercise" element={<Exercise />} />
-      <Route path="/library" element={<Library />} />
-      <Route path="/insights" element={<Insights />} />
-      <Route path="/me" element={<Me />} />
-      <Route path="/meals-calendar" element={<MealsCalendar />} />
-      <Route path="/plan-editor" element={<PlanEditor />} />
-      <Route path="/onboarding-gender" element={<OnboardingGender />} />
-      <Route path="/onboarding-height" element={<OnboardingHeight />} />
-      <Route path="/onboarding-goalweight" element={<OnboardingGoalweight />} />
-      <Route path="/onboarding-activity" element={<OnboardingActivity />} />
-      <Route path="/agent" element={<Agent />} />
-      <Route path="*" element={<NotFound />} />
-      </Routes>
+      <Suspense
+        fallback={
+          <div
+            className="screen p-home"
+            style={{
+              display: 'grid',
+              placeItems: 'center',
+              minHeight: '100dvh',
+              color: 'var(--muted)',
+              fontSize: 13,
+              fontWeight: 500
+            }}
+          >
+            加载中…
+          </div>
+        }
+      >
+        <Routes>
+          {/* 设计包 17 屏，一一对应 17 条路由 */}
+          <Route path="/" element={<Home />} />
+          <Route path="/nutrition" element={<Nutrition />} />
+          <Route path="/scan" element={<Scan />} />
+          <Route path="/workout" element={<Workout />} />
+          <Route path="/session" element={<Session />} />
+          <Route path="/session-rest" element={<Session forceState="rest" />} />
+          <Route path="/session-done" element={<Session forceState="done" />} />
+          <Route path="/exercise" element={<Exercise />} />
+          <Route path="/library" element={<Library />} />
+          <Route path="/insights" element={<Insights />} />
+          <Route path="/me" element={<Me />} />
+          <Route path="/meals-calendar" element={<MealsCalendar />} />
+          <Route path="/plan-editor" element={<PlanEditor />} />
+          <Route path="/onboarding-gender" element={<OnboardingGender />} />
+          <Route path="/onboarding-height" element={<OnboardingHeight />} />
+          <Route path="/onboarding-goalweight" element={<OnboardingGoalweight />} />
+          <Route path="/onboarding-activity" element={<OnboardingActivity />} />
+          <Route path="/agent" element={<Agent />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </Suspense>
-    </>
+    </MotionConfig>
   )
 }

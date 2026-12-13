@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '..')
-const RAW = resolve(process.argv[2] ?? join(ROOT, '../../android-app/apps/api/data/raw'))
+const RAW = resolve(process.argv[2] ?? join(ROOT, '../../data/raw'))
 const OUT = join(ROOT, 'public/data/foods.json')
 
 const num = (v) => {

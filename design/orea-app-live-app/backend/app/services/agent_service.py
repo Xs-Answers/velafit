@@ -1,7 +1,7 @@
 import json
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -170,7 +170,47 @@ OPENAI_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "save_user_memory",
+            "description": "P0 长期记忆：保存用户的伤病禁忌（如膝盖/腰/肩伤）、饮食过敏/偏好（如乳糖不耐、不吃香菜、素食）、器械条件（如居家哑铃/无器械）或长期目标，供后续所有对话自动参考。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string",
+                        "enum": ["injury", "allergy", "equipment", "preference", "goal"],
+                    },
+                    "memory_key": {"type": "string", "description": "简短归一化键，如 knee_injury / lactose_intolerance / home_dumbbells"},
+                    "content": {"type": "string", "description": "具体记忆内容，如 右膝半月板不适，避免深蹲和跳跃"},
+                },
+                "required": ["category", "memory_key", "content"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_progress_analytics",
+            "description": "P1 长周期趋势与异常数据审计：分析近 N 天（默认 14 天，最多 60 天）的体重斜率、蛋白质达标率、热量缺口、训练频率与容量，并自动过滤与报告异常/录错数据（如负热量、体重手误、极端低卡等）。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "days": {"type": "integer", "description": "分析天数，7~60，默认 14"},
+                },
+            },
+        },
+    },
 ]
+
+# P1 伤病禁忌高危动作映射（Plan-Verify 安全护栏）
+INJURY_RISK_KEYWORDS: Dict[str, List[str]] = {
+    "膝": ["深蹲", "箭步蹲", "弓步", "跳跃", "波比", "跑", "腿举", "蛙跳", "squat", "lunge", "jump"],
+    "腰": ["硬拉", "仰卧起坐", "早安式", "卷腹", "大重量", "deadlift", "sit-up", "good morning"],
+    "肩": ["推举", "过头", "侧平举", "臂屈伸", "抓举", "overhead", "press", "dip", "upright"],
+    "腕": ["俯卧撑", "平板支撑", "卧推", "倒立", "push-up", "bench", "plank"],
+}
 
 
 def _compute_targets(profile) -> Dict[str, Any]:
@@ -238,6 +278,7 @@ class AgentService:
         intake_fat = round(sum(m.total_fat for m in meals), 1)
         plan = await self.repo.get_active_plan(user_id)
         workouts = await self.repo.get_recent_workouts(user_id, limit=5)
+        memories = await self.repo.list_user_memories(user_id)
 
         return {
             "date": date_str,
@@ -262,6 +303,203 @@ class AgentService:
             },
             "activePlanName": plan.name if plan else None,
             "recentWorkouts": [workout_log_to_dict(w) for w in workouts],
+            "longTermMemories": [
+                {"category": m.category, "key": m.memory_key, "content": m.content}
+                for m in memories
+            ],
+        }
+
+    async def _auto_extract_memories(self, user_id: str, text: str) -> List[Dict[str, str]]:
+        """P0: 轻量规则前置提取明显伤病/过敏/器械记忆，防止漏存。"""
+        saved: List[Dict[str, str]] = []
+        rules = [
+            ("injury", "knee_injury", r"(?:膝盖|半月板|髌骨)[^，。,.]{0,12}(?:痛|疼|伤|不适|积液)", "膝盖不适，训练需规避深蹲/跳跃等高冲击动作"),
+            ("injury", "back_injury", r"(?:腰椎|腰部|下背|腰间盘|腰)[^，。,.]{0,12}(?:痛|疼|伤|不适|突出)", "腰部不适，训练需规避大重量硬拉与仰卧起坐"),
+            ("injury", "shoulder_injury", r"(?:肩膀|肩袖|肩周|肩部)[^，。,.]{0,12}(?:痛|疼|伤|不适|弹响)", "肩部不适，训练需规避大重量过头推举"),
+            ("injury", "wrist_injury", r"(?:手腕|腕关节)[^，。,.]{0,10}(?:痛|疼|伤|不适)", "手腕不适，训练需减轻撑地负荷"),
+            ("allergy", "lactose_intolerance", r"(?:乳糖不耐|不能喝牛奶|牛奶过敏)", "乳糖不耐受，推荐无乳糖奶/豆浆/分离乳清"),
+            ("allergy", "seafood_allergy", r"(?:海鲜过敏|虾过敏|鱼过敏)", "海鲜过敏，蛋白质来源优先禽肉/蛋/豆制品"),
+            ("preference", "vegetarian", r"(?:吃素|素食|不吃肉)", "素食偏好，优先豆制品/鸡蛋/植物蛋白"),
+            ("equipment", "home_dumbbells", r"(?:家里只有哑铃|居家哑铃|一对哑铃)", "居家训练，可用器械为哑铃"),
+            ("equipment", "no_equipment", r"(?:无器械|徒手|宿舍|没器械)", "无器械徒手训练环境"),
+        ]
+        for cat, key, pat, desc in rules:
+            if re.search(pat, text):
+                await self.repo.upsert_user_memory(
+                    user_id, category=cat, memory_key=key, content=desc, confidence=0.92, source="auto"
+                )
+                saved.append({"category": cat, "key": key, "content": desc})
+        return saved
+
+    async def _recognize_image_for_agent(self, image_data_url: str, user_note: str) -> List[Dict[str, Any]]:
+        """P0-2: 调用 Qwen-VL / 视觉模型识别餐食图片中的食材与克数，热量一律交本地食物库确定性计算。"""
+        settings = get_settings()
+        if not settings.effective_openai_key or not image_data_url:
+            return []
+        prompt = (
+            "识别这张餐食照片里的食物名称（中文）和估算克数。"
+            "只输出纯 JSON，不要任何解释：{\"items\":[{\"name\":\"食物名\",\"grams\":150}]}。"
+            f"用户补充说明：{user_note or '无'}"
+        )
+        try:
+            async with httpx.AsyncClient(timeout=25.0) as client:
+                resp = await client.post(
+                    f"{settings.effective_openai_base_url}/chat/completions",
+                    headers={"Authorization": f"Bearer {settings.effective_openai_key}"},
+                    json={
+                        "model": settings.effective_vision_model,
+                        "temperature": 0.2,
+                        "messages": [
+                            {
+                                "role": "user",
+                                "content": [
+                                    {"type": "text", "text": prompt},
+                                    {"type": "image_url", "image_url": {"url": image_data_url}},
+                                ],
+                            }
+                        ],
+                    },
+                )
+                if not resp.is_success:
+                    return []
+                raw = resp.json()["choices"][0]["message"]["content"]
+                m = re.search(r"\{[\s\S]*\}", raw)
+                parsed = json.loads(m.group(0) if m else raw)
+                items = parsed.get("items") or []
+                return [
+                    {"name": str(it.get("name", "")).strip(), "grams": max(10, min(2000, float(it.get("grams", 150) or 150)))}
+                    for it in items
+                    if str(it.get("name", "")).strip()
+                ]
+        except Exception:
+            return []
+
+    async def _compute_progress_analytics(self, user_id: str, end_date: str, days: int = 14) -> Dict[str, Any]:
+        """P1: 长周期（7~60天）趋势分析 + 脏数据/异常值自动检测过滤。"""
+        days = max(7, min(60, int(days or 14)))
+        try:
+            end_dt = datetime.strptime(end_date, "%Y-%m-%d")
+        except Exception:
+            end_dt = datetime.now()
+            end_date = end_dt.strftime("%Y-%m-%d")
+        start_date = (end_dt - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+
+        profile = await self.repo.get_profile(user_id)
+        targets = _compute_targets(profile)
+        metrics = await self.repo.get_metrics_in_range(user_id, start_date, end_date)
+        meals = await self.repo.get_meals_in_range(user_id, start_date, end_date)
+        workouts = await self.repo.get_workouts_in_range(user_id, start_date, end_date)
+
+        anomalies: List[Dict[str, Any]] = []
+
+        # 1. 体重与日常指标清洗（拦截手误如 680kg、负数、单日暴涨 >8kg）
+        clean_weights: List[tuple[str, float]] = []
+        clean_steps: List[int] = []
+        clean_sleep: List[int] = []
+        last_valid_w: Optional[float] = None
+        for m in metrics:
+            w = m.weight_kg
+            if w is not None:
+                if w < 30.0 or w > 220.0:
+                    anomalies.append({"date": m.record_date, "type": "invalid_weight", "value": w, "reason": "体重超出合理生理范围(30~220kg)，已自动剔除"})
+                elif last_valid_w is not None and abs(w - last_valid_w) > 8.0:
+                    anomalies.append({"date": m.record_date, "type": "weight_spike", "value": w, "reason": f"单日体重突变 {round(w - last_valid_w, 1)}kg，疑似录错已剔除"})
+                else:
+                    clean_weights.append((m.record_date, w))
+                    last_valid_w = w
+            if m.steps is not None and m.steps != 0:
+                if m.steps < 0 or m.steps > 100000:
+                    anomalies.append({"date": m.record_date, "type": "invalid_steps", "value": m.steps, "reason": "步数异常(<0或>10万)，已剔除"})
+                else:
+                    clean_steps.append(m.steps)
+            if m.sleep_min is not None and m.sleep_min != 0:
+                if m.sleep_min < 0 or m.sleep_min > 1080:
+                    anomalies.append({"date": m.record_date, "type": "invalid_sleep", "value": m.sleep_min, "reason": "睡眠时长异常，已剔除"})
+                else:
+                    clean_sleep.append(m.sleep_min)
+
+        # 2. 饮食按日聚合与清洗（拦截负热量、>8000kcal、极端节食 <800kcal）
+        daily_meal_map: Dict[str, Dict[str, float]] = {}
+        for meal in meals:
+            if meal.total_kcal < 0 or meal.total_kcal > 6000:
+                anomalies.append({"date": meal.record_date, "type": "invalid_meal_kcal", "value": meal.total_kcal, "reason": f"{meal.meal_type}热量异常({meal.total_kcal}kcal)，已剔除"})
+                continue
+            bucket = daily_meal_map.setdefault(meal.record_date, {"kcal": 0.0, "protein": 0.0, "carb": 0.0, "fat": 0.0})
+            bucket["kcal"] += meal.total_kcal
+            bucket["protein"] += meal.total_protein
+            bucket["carb"] += meal.total_carb
+            bucket["fat"] += meal.total_fat
+
+        clean_day_kcals: List[float] = []
+        clean_day_pros: List[float] = []
+        starvation_days = 0
+        protein_hit_days = 0
+        for d_str, agg in daily_meal_map.items():
+            if agg["kcal"] > 8000:
+                anomalies.append({"date": d_str, "type": "absurd_daily_kcal", "value": round(agg["kcal"]), "reason": "单日总热量 >8000kcal，疑似重复录入已剔除"})
+                continue
+            if 0 < agg["kcal"] < 800:
+                starvation_days += 1
+                anomalies.append({"date": d_str, "type": "extreme_low_kcal", "value": round(agg["kcal"]), "reason": "单日摄入 <800kcal，存在漏记或过度节食风险"})
+            clean_day_kcals.append(agg["kcal"])
+            clean_day_pros.append(agg["protein"])
+            if agg["protein"] >= targets["proteinMax"] * 0.85:
+                protein_hit_days += 1
+
+        # 3. 运动记录清洗（拦截 <=0 或 >360 分钟、负热量或 >4000 kcal）
+        clean_workouts: List[WorkoutLog] = []
+        for wk in workouts:
+            if wk.duration_min <= 0 or wk.duration_min > 360:
+                anomalies.append({"date": wk.record_date, "type": "invalid_workout_duration", "value": wk.duration_min, "reason": f"运动「{wk.title}」时长异常({wk.duration_min}min)，已剔除"})
+                continue
+            if wk.kcal < 0 or wk.kcal > 4000:
+                anomalies.append({"date": wk.record_date, "type": "invalid_workout_kcal", "value": wk.kcal, "reason": f"运动「{wk.title}」消耗异常({wk.kcal}kcal)，已剔除"})
+                continue
+            clean_workouts.append(wk)
+
+        weight_delta = round(clean_weights[-1][1] - clean_weights[0][1], 2) if len(clean_weights) >= 2 else 0.0
+        weeks_span = max(1.0, days / 7.0)
+        weight_slope_per_week = round(weight_delta / weeks_span, 2)
+        avg_kcal = round(sum(clean_day_kcals) / len(clean_day_kcals)) if clean_day_kcals else 0
+        avg_pro = round(sum(clean_day_pros) / len(clean_day_pros), 1) if clean_day_pros else 0.0
+        protein_adherence_pct = round((protein_hit_days / len(clean_day_kcals)) * 100) if clean_day_kcals else 0
+        avg_burn_per_wk = round(sum(w.kcal for w in clean_workouts) / len(clean_workouts)) if clean_workouts else 0
+
+        return {
+            "ok": True,
+            "window": {"startDate": start_date, "endDate": end_date, "days": days},
+            "weight": {
+                "validPoints": len(clean_weights),
+                "startKg": clean_weights[0][1] if clean_weights else profile.current_weight_kg,
+                "endKg": clean_weights[-1][1] if clean_weights else profile.current_weight_kg,
+                "deltaKg": weight_delta,
+                "slopeKgPerWeek": weight_slope_per_week,
+            },
+            "nutrition": {
+                "loggedDays": len(clean_day_kcals),
+                "avgDailyKcal": avg_kcal,
+                "targetKcal": targets["kcalLimit"],
+                "avgDailyProteinG": avg_pro,
+                "targetProteinG": targets["proteinMax"],
+                "proteinAdherencePct": protein_adherence_pct,
+                "starvationDays": starvation_days,
+            },
+            "training": {
+                "validSessions": len(clean_workouts),
+                "sessionsPerWeek": round(len(clean_workouts) / weeks_span, 1),
+                "totalDurationMin": sum(w.duration_min for w in clean_workouts),
+                "totalBurnKcal": sum(w.kcal for w in clean_workouts),
+                "avgBurnPerSession": avg_burn_per_wk,
+                "totalVolumeKg": round(sum(w.total_volume_kg for w in clean_workouts), 1),
+            },
+            "lifestyle": {
+                "avgSteps": round(sum(clean_steps) / len(clean_steps)) if clean_steps else 0,
+                "avgSleepHours": round((sum(clean_sleep) / len(clean_sleep)) / 60.0, 1) if clean_sleep else 0.0,
+            },
+            "dataQuality": {
+                "anomaliesCount": len(anomalies),
+                "anomaliesSample": anomalies[:8],
+            },
         }
 
     async def _execute_tool(
@@ -336,6 +574,21 @@ class AgentService:
             return {"ok": True, "logged": action, "todayIntake": ctx["todayIntake"]}
 
         if name == "log_daily_metrics":
+            # P1 输入护栏：拦截明显手误或极端异常数据，防止污染数据库
+            guardrail_warnings: List[str] = []
+            if args.get("weight_kg") is not None:
+                raw_w = float(args["weight_kg"])
+                if raw_w < 25.0 or raw_w > 250.0:
+                    return {
+                        "ok": False,
+                        "guardrailBlocked": True,
+                        "error": f"检测到体重 {raw_w}kg 超出人类合理范围(25~250kg)，已拦截以防污染历史记录，请用户核对后重新输入。",
+                    }
+            if args.get("steps") is not None and (int(args["steps"]) < 0 or int(args["steps"]) > 100000):
+                return {"ok": False, "guardrailBlocked": True, "error": "检测到步数异常(<0或>10万步)，已拦截，请核对。"}
+            if args.get("sleep_min") is not None and (int(args["sleep_min"]) < 0 or int(args["sleep_min"]) > 1080):
+                return {"ok": False, "guardrailBlocked": True, "error": "检测到睡眠时长异常(<0或>18小时)，已拦截，请核对。"}
+
             profile = await self.repo.get_profile(user_id)
             if args.get("goal_weight_kg") is not None:
                 profile.goal_weight_kg = round(max(30.0, min(200.0, float(args["goal_weight_kg"]))), 1)
@@ -393,10 +646,16 @@ class AgentService:
         if name == "log_workout":
             profile = await self.repo.get_profile(user_id)
             title = str(args.get("title") or "自由运动")
-            duration_min = max(1, int(args.get("duration_min") or 30))
+            raw_dur = int(args.get("duration_min") or 30)
+            if raw_dur <= 0 or raw_dur > 360:
+                return {"ok": False, "guardrailBlocked": True, "error": f"运动时长 {raw_dur} 分钟超出合理范围(1~360分钟)，已拦截。"}
+            duration_min = raw_dur
             inferred_kind, est_kcal = _estimate_workout_kcal(title, duration_min, profile.current_weight_kg)
             kind = str(args.get("kind") or inferred_kind)
-            kcal = int(args.get("kcal") or est_kcal)
+            raw_kcal = args.get("kcal")
+            if raw_kcal is not None and (int(raw_kcal) < 0 or int(raw_kcal) > 4000):
+                return {"ok": False, "guardrailBlocked": True, "error": f"运动消耗 {raw_kcal} kcal 超出合理范围(0~4000kcal)，已拦截。"}
+            kcal = int(raw_kcal) if raw_kcal is not None else est_kcal
             dist = float(args["distance_km"]) if args.get("distance_km") is not None else None
             rec = await self.repo.add_workout_log(
                 user_id,
@@ -427,16 +686,49 @@ class AgentService:
 
         if name == "generate_workout_plan":
             profile = await self.repo.get_profile(user_id)
+            memories = await self.repo.list_user_memories(user_id)
+            injury_memories = [m for m in memories if m.category == "injury"]
+            equip_memories = [m for m in memories if m.category == "equipment"]
+
+            effective_equipment = str(args.get("equipment") or "")
+            if not effective_equipment and equip_memories:
+                if any("无器械" in m.content or "徒手" in m.content for m in equip_memories):
+                    effective_equipment = "无器械"
+                elif any("哑铃" in m.content for m in equip_memories):
+                    effective_equipment = "哑铃"
+
             plan = build_workout_plan(
                 goal=str(args.get("goal") or "减脂塑形"),
                 days_per_week=int(args.get("days_per_week") or 4),
                 minutes_per_day=int(args.get("minutes_per_day") or 30),
-                equipment=str(args.get("equipment") or ""),
+                equipment=effective_equipment,
                 focus_parts=list(args.get("focus_parts") or []),
                 gender=profile.gender,
                 current_weight_kg=profile.current_weight_kg,
                 goal_weight_kg=profile.goal_weight_kg,
             )
+
+            # P1 伤病安全护栏（Plan-Verify）：自动过滤与用户长期伤病记忆冲突的高危动作
+            blocked_keywords: List[str] = []
+            applied_guardrails: List[str] = []
+            for im in injury_memories:
+                for body_kw, risk_words in INJURY_RISK_KEYWORDS.items():
+                    if body_kw in im.content or body_kw in im.memory_key:
+                        blocked_keywords.extend(risk_words)
+                        applied_guardrails.append(f"已触发「{body_kw}部保护护栏」：{im.content}")
+
+            removed_exercises: List[str] = []
+            if blocked_keywords:
+                for day in plan.get("days", []):
+                    safe_exs = []
+                    for ex in day.get("exercises", []):
+                        ex_name = str(ex.get("name", "")) + " " + str(ex.get("en", ""))
+                        if any(rk.lower() in ex_name.lower() for rk in blocked_keywords):
+                            removed_exercises.append(str(ex.get("name", "")))
+                        else:
+                            safe_exs.append(ex)
+                    day["exercises"] = safe_exs
+
             save_now = bool(args.get("save_immediately", False))
             saved_row = await self.repo.save_workout_plan(
                 user_id, plan, source="agent", activate=save_now
@@ -447,11 +739,33 @@ class AgentService:
                 "title": plan_out["name"],
                 "applied": save_now,
                 "plan": plan_out,
+                "safetyGuardrails": applied_guardrails,
+                "filteredRiskyExercises": removed_exercises[:6],
             }
             actions_out.append(action)
             if save_now:
                 state_patch["plan"] = plan_out
-            return {"ok": True, "applied": save_now, "plan": plan_out}
+            return {
+                "ok": True,
+                "applied": save_now,
+                "plan": plan_out,
+                "safetyGuardrails": applied_guardrails,
+                "filteredRiskyExercises": removed_exercises,
+            }
+
+        if name == "save_user_memory":
+            row = await self.repo.upsert_user_memory(
+                user_id,
+                category=str(args.get("category") or "preference"),
+                memory_key=str(args.get("memory_key") or "general_note")[:90],
+                content=str(args.get("content") or "").strip(),
+                confidence=0.95,
+                source="agent",
+            )
+            return {"ok": True, "savedMemory": {"id": row.id, "category": row.category, "key": row.memory_key, "content": row.content}}
+
+        if name == "get_progress_analytics":
+            return await self._compute_progress_analytics(user_id, date_str, int(args.get("days") or 14))
 
         return {"error": f"Unknown tool: {name}"}
 
@@ -712,18 +1026,35 @@ class AgentService:
                     )
         return "已完成全部数据记录与计划编排，请查看下方确认卡片。", model
 
+    def _build_system_prompt(self, ctx: Dict[str, Any]) -> str:
+        return (
+            "你是 Orea（吃 + 练）App 的首席 AI 营养与训练教练 Agent。\n"
+            "你深度了解用户档案、长期记忆（伤病/过敏/器械偏好）、1,780 条中文食物库与 1,324 条动作库，拥有直接读写数据库的确定性工具。\n"
+            "铁律：\n"
+            "1. 当用户说自己吃了什么，必须调用 `log_meal` 工具落库（严禁自己心算热量）。\n"
+            "2. 当用户报体重、喝水、步数、睡眠、体脂、腰围或目标体重，必须调用 `log_daily_metrics` 工具落库；若工具触发护栏拦截（如手误 680kg），必须友好提醒用户核对。\n"
+            "3. 当用户说自己刚跑了步/做了运动，必须调用 `log_workout` 工具落库。\n"
+            "4. 当用户要定制训练计划，必须调用 `generate_workout_plan` 工具（工具会自动按长期伤病记忆过滤高危动作，你需在回复中点明已做出的安全保护）。\n"
+            "5. 当用户提到伤病、过敏、忌口、居家器械条件或长期偏好时，必须调用 `save_user_memory` 记住。\n"
+            "6. 当用户询问近两周/近两个月进展、减脂平台期、复盘趋势或数据有没有异常时，必须调用 `get_progress_analytics` 工具基于清洗后的数据作答，并如实提醒发现的异常/录错记录。\n"
+            "7. 一句话里包含多个意图时，可以并行调用多个工具一次性完成。\n"
+            "8. 回复温暖、专业、精炼（120~240字），绝不提付费或会员。\n"
+            f"当前用户实时上下文与长期记忆：{json.dumps(ctx, ensure_ascii=False)}"
+        )
+
     async def chat(
         self,
         user_id: str,
         message: str,
         *,
+        image: Optional[str] = None,
         session_id: Optional[str] = None,
         selected_date: Optional[str] = None,
         mode: str = "chat",
     ) -> Dict[str, Any]:
         t0 = time.perf_counter()
         date_str = selected_date or datetime.now().strftime("%Y-%m-%d")
-        clean_msg = message.strip() or "帮我看看今天的饮食和训练安排"
+        clean_msg = message.strip() or ("帮我识别这张餐食图片并记入饮食" if image else "帮我看看今天的饮食和训练安排")
 
         session = await self.repo.get_or_create_agent_session(user_id, session_id, clean_msg)
         prior_rows = await self.repo.get_session_messages(user_id, session.id, limit=12)
@@ -731,23 +1062,39 @@ class AgentService:
 
         await self.repo.append_agent_message(session.id, user_id, "user", clean_msg)
 
-        ctx = await self._build_user_context(user_id, date_str)
-        system_prompt = (
-            "你是 Orea（吃 + 练）App 的首席 AI 营养与训练教练 Agent。\n"
-            "你深度了解用户档案、1,780 条食物库与 1,324 条动作库，拥有直接读写数据库的确定性工具。\n"
-            "铁律：\n"
-            "1. 当用户说自己吃了什么，必须调用 `log_meal` 工具落库（严禁自己心算热量）。\n"
-            "2. 当用户报体重、喝水、步数、睡眠、体脂、腰围或目标体重，必须调用 `log_daily_metrics` 工具落库。\n"
-            "3. 当用户说自己刚跑了步/做了运动，必须调用 `log_workout` 工具落库。\n"
-            "4. 当用户要定制训练计划（如7日减脂、肩颈放松、薄肌训练），必须调用 `generate_workout_plan` 工具。\n"
-            "5. 一句话里包含多个意图时，可以并行调用多个工具一次性完成。\n"
-            "6. 回复温暖、专业、精炼（120~220字），绝不提付费或会员。\n"
-            f"当前用户实时上下文：{json.dumps(ctx, ensure_ascii=False)}"
-        )
+        # P0-1: 自动前置提取明显伤病/过敏/器械记忆
+        await self._auto_extract_memories(user_id, clean_msg)
 
         tool_calls_log: List[Dict[str, Any]] = []
         actions_out: List[Dict[str, Any]] = []
         state_patch: Dict[str, Any] = {}
+
+        # P0-2: 多模态发图直接走 Qwen-VL 识别 -> 本地食物库查表落库
+        effective_msg = clean_msg
+        if image:
+            vis_items = await self._recognize_image_for_agent(image, clean_msg)
+            if vis_items:
+                meal_type = _infer_meal_type(clean_msg)
+                res = await self._execute_tool(
+                    user_id,
+                    date_str,
+                    "log_meal",
+                    {"date": date_str, "meal_type": meal_type, "items": vis_items, "note": clean_msg[:120]},
+                    actions_out,
+                    state_patch,
+                )
+                tool_calls_log.append({"name": "vision_recognize_and_log_meal", "args": {"meal_type": meal_type, "items": vis_items}, "ok": bool(res.get("ok"))})
+                if res.get("ok"):
+                    lg = res["logged"]
+                    effective_msg = (
+                        f"{clean_msg}\n[系统已完成餐食照片视觉识别并按本地食物库入库{meal_type}："
+                        f"{' + '.join(i['name'] + str(i['portion_g']) + 'g' for i in lg['addedItems'])}，"
+                        f"合计 {lg['addedKcal']} kcal，蛋白 {lg['addedProtein']}g。请基于此给出简短点评，无需重复调用 log_meal。]"
+                    )
+
+        ctx = await self._build_user_context(user_id, date_str)
+        system_prompt = self._build_system_prompt(ctx)
+
         provider = "local-coach"
         model = "orea-deterministic-agent"
 
@@ -755,7 +1102,7 @@ class AgentService:
         if settings.effective_openai_key:
             try:
                 reply, model = await self._run_openai_loop(
-                    user_id, date_str, system_prompt, history, clean_msg, tool_calls_log, actions_out, state_patch
+                    user_id, date_str, system_prompt, history, effective_msg, tool_calls_log, actions_out, state_patch
                 )
                 provider = "cloud-llm"
             except Exception:
@@ -800,6 +1147,7 @@ class AgentService:
         user_id: str,
         message: str,
         *,
+        image: Optional[str] = None,
         session_id: Optional[str] = None,
         selected_date: Optional[str] = None,
         mode: str = "chat",
@@ -811,34 +1159,48 @@ class AgentService:
             return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
         t0 = time.perf_counter()
-        yield _sse("status", {"stage": "context", "text": "正在读取你的档案、今日热量缺口与课表…"})
+        yield _sse("status", {"stage": "context", "text": "正在读取你的档案、长期记忆与历史趋势…"})
 
         date_str = selected_date or datetime.now().strftime("%Y-%m-%d")
-        clean_msg = message.strip() or "帮我看看今天的饮食和训练安排"
+        clean_msg = message.strip() or ("帮我识别这张餐食图片并记入饮食" if image else "帮我看看今天的饮食和训练安排")
         session = await self.repo.get_or_create_agent_session(user_id, session_id, clean_msg)
         prior_rows = await self.repo.get_session_messages(user_id, session.id, limit=12)
         history = [{"role": m.role, "content": m.content} for m in prior_rows]
         await self.repo.append_agent_message(session.id, user_id, "user", clean_msg)
 
-        ctx = await self._build_user_context(user_id, date_str)
-        yield _sse("status", {"stage": "reasoning", "text": "正在分析意图并调度 Orea 确定性工具…"})
-
-        system_prompt = (
-            "你是 Orea（吃 + 练）App 的首席 AI 营养与训练教练 Agent。\n"
-            "你深度了解用户档案、1,780 条食物库与 1,324 条动作库，拥有直接读写数据库的确定性工具。\n"
-            "铁律：\n"
-            "1. 当用户说自己吃了什么，必须调用 `log_meal` 工具落库（严禁自己心算热量）。\n"
-            "2. 当用户报体重、喝水、步数、睡眠、体脂、腰围或目标体重，必须调用 `log_daily_metrics` 工具落库。\n"
-            "3. 当用户说自己刚跑了步/做了运动，必须调用 `log_workout` 工具落库。\n"
-            "4. 当用户要定制训练计划（如7日减脂、肩颈放松、薄肌训练），必须调用 `generate_workout_plan` 工具。\n"
-            "5. 一句话里包含多个意图时，可以并行调用多个工具一次性完成。\n"
-            "6. 回复温暖、专业、精炼（120~220字），绝不提付费或会员。\n"
-            f"当前用户实时上下文：{json.dumps(ctx, ensure_ascii=False)}"
-        )
+        await self._auto_extract_memories(user_id, clean_msg)
 
         tool_calls_log: List[Dict[str, Any]] = []
         actions_out: List[Dict[str, Any]] = []
         state_patch: Dict[str, Any] = {}
+        effective_msg = clean_msg
+
+        if image:
+            yield _sse("status", {"stage": "vision", "text": "正在调用视觉模型识别餐食并查表算热量…"})
+            vis_items = await self._recognize_image_for_agent(image, clean_msg)
+            if vis_items:
+                meal_type = _infer_meal_type(clean_msg)
+                res = await self._execute_tool(
+                    user_id,
+                    date_str,
+                    "log_meal",
+                    {"date": date_str, "meal_type": meal_type, "items": vis_items, "note": clean_msg[:120]},
+                    actions_out,
+                    state_patch,
+                )
+                tool_calls_log.append({"name": "vision_recognize_and_log_meal", "args": {"meal_type": meal_type, "items": vis_items}, "ok": bool(res.get("ok"))})
+                if res.get("ok"):
+                    lg = res["logged"]
+                    effective_msg = (
+                        f"{clean_msg}\n[系统已完成餐食照片视觉识别并按本地食物库入库{meal_type}："
+                        f"{' + '.join(i['name'] + str(i['portion_g']) + 'g' for i in lg['addedItems'])}，"
+                        f"合计 {lg['addedKcal']} kcal，蛋白 {lg['addedProtein']}g。请基于此给出简短点评，无需重复调用 log_meal。]"
+                    )
+
+        ctx = await self._build_user_context(user_id, date_str)
+        yield _sse("status", {"stage": "reasoning", "text": "正在调度 Orea 确定性工具与安全护栏…"})
+
+        system_prompt = self._build_system_prompt(ctx)
         provider = "local-coach"
         model = "orea-deterministic-agent"
         reply = ""
@@ -847,7 +1209,7 @@ class AgentService:
         if settings.effective_openai_key:
             try:
                 reply, model = await self._run_openai_loop(
-                    user_id, date_str, system_prompt, history, clean_msg, tool_calls_log, actions_out, state_patch
+                    user_id, date_str, system_prompt, history, effective_msg, tool_calls_log, actions_out, state_patch
                 )
                 provider = "cloud-llm"
             except Exception:

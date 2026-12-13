@@ -290,3 +290,26 @@ class AgentMessage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
 
     session: Mapped["AgentSession"] = relationship(back_populates="messages")
+
+
+class UserMemory(Base):
+    """P0: 用户长期记忆表（伤病禁忌 / 饮食过敏 / 器械条件 / 偏好习惯，对标 WHOOP My Memory）"""
+
+    __tablename__ = "user_memories"
+    __table_args__ = (
+        UniqueConstraint("user_id", "category", "memory_key", name="uq_user_memory_key"),
+        Index("ix_user_memories_user_active", "user_id", "is_active"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    category: Mapped[str] = mapped_column(String(32), nullable=False)  # injury | allergy | equipment | preference | goal
+    memory_key: Mapped[str] = mapped_column(String(96), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False, default=0.9)
+    source: Mapped[str] = mapped_column(String(24), nullable=False, default="agent")
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)

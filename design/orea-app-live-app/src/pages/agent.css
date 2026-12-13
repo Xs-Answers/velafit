@@ -241,18 +241,27 @@
   bottom: 0;
   z-index: 30;
   padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(180deg, rgba(245, 246, 250, 0), var(--bg, #f5f6fa) 24%);
+  background: linear-gradient(180deg, transparent, var(--bg) 32%);
+}
+
+@media (min-width: 520px) {
+  .p-agent .ag-input-dock {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: 430px;
+  }
 }
 
 .p-agent .ag-input-bar {
-  max-width: 460px;
+  max-width: 402px;
   margin: 0 auto;
   height: 52px;
   padding: 0 8px 0 18px;
   border-radius: 999px;
-  background: var(--surface, #ffffff);
-  border: 1px solid rgba(15, 23, 42, 0.06);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  background: var(--surface-solid);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-md);
   display: flex;
   align-items: center;
   gap: 8px;

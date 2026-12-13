@@ -22,6 +22,7 @@ async def agent_chat(
     return await AgentService(db).chat(
         user_id=uid,
         message=payload.effective_message,
+        image=payload.image,
         session_id=payload.sessionId,
         selected_date=date_str,
         mode=payload.mode,
@@ -40,6 +41,7 @@ async def agent_chat_stream(
     gen = AgentService(db).chat_stream(
         user_id=uid,
         message=payload.effective_message,
+        image=payload.image,
         session_id=payload.sessionId,
         selected_date=date_str,
         mode=payload.mode,
@@ -113,3 +115,39 @@ async def apply_agent_plan(
     saved = await repo.save_workout_plan(uid, payload.plan, source="agent", activate=True)
     await db.commit()
     return {"ok": True, "plan": plan_record_to_dict(saved)}
+
+
+@router.get("/api/agent/memories")
+@router.get("/api/v1/agent/memories")
+async def list_user_memories(
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    rows = await OreaRepository(db).list_user_memories(uid)
+    return {
+        "ok": True,
+        "memories": [
+            {
+                "id": m.id,
+                "category": m.category,
+                "key": m.memory_key,
+                "content": m.content,
+                "confidence": m.confidence,
+                "source": m.source,
+                "updatedAt": m.updated_at.isoformat() + "Z",
+            }
+            for m in rows
+        ],
+    }
+
+
+@router.delete("/api/agent/memories/{memory_id}")
+@router.delete("/api/v1/agent/memories/{memory_id}")
+async def delete_user_memory(
+    memory_id: int,
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    deleted = await OreaRepository(db).delete_user_memory(uid, memory_id)
+    await db.commit()
+    return {"ok": True, "deleted": deleted}

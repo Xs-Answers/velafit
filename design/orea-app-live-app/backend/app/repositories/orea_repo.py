@@ -15,6 +15,7 @@ from ..models.entities import (
     MealRecord,
     RefreshToken,
     User,
+    UserMemory,
     UserOAuthIdentity,
     UserProfile,
     WorkoutLog,
@@ -529,3 +530,99 @@ class OreaRepository:
         self.db.add(msg)
         await self.db.flush()
         return msg
+
+    # ===== P0: 持久化用户长期记忆 =====
+
+    async def list_user_memories(self, user_id: str, active_only: bool = True) -> List[UserMemory]:
+        stmt = select(UserMemory).where(UserMemory.user_id == user_id)
+        if active_only:
+            stmt = stmt.where(UserMemory.is_active.is_(True))
+        stmt = stmt.order_by(desc(UserMemory.updated_at))
+        res = await self.db.execute(stmt)
+        return list(res.scalars().all())
+
+    async def upsert_user_memory(
+        self,
+        user_id: str,
+        *,
+        category: str,
+        memory_key: str,
+        content: str,
+        confidence: float = 0.9,
+        source: str = "agent",
+    ) -> UserMemory:
+        await self.ensure_user_exists(user_id)
+        stmt = select(UserMemory).where(
+            UserMemory.user_id == user_id,
+            UserMemory.category == category,
+            UserMemory.memory_key == memory_key,
+        )
+        row = (await self.db.execute(stmt)).scalar_one_or_none()
+        if row:
+            row.content = content
+            row.confidence = confidence
+            row.source = source
+            row.is_active = True
+            row.updated_at = utcnow()
+        else:
+            row = UserMemory(
+                user_id=user_id,
+                category=category,
+                memory_key=memory_key,
+                content=content,
+                confidence=confidence,
+                source=source,
+                is_active=True,
+            )
+            self.db.add(row)
+        await self.db.flush()
+        return row
+
+    async def delete_user_memory(self, user_id: str, memory_id: int) -> bool:
+        stmt = (
+            delete(UserMemory)
+            .where(UserMemory.user_id == user_id, UserMemory.id == memory_id)
+        )
+        res = await self.db.execute(stmt)
+        return (res.rowcount or 0) > 0
+
+    # ===== P1: 长周期趋势分析查询 =====
+
+    async def get_metrics_in_range(self, user_id: str, start_date: str, end_date: str) -> List[DailyMetric]:
+        stmt = (
+            select(DailyMetric)
+            .where(
+                DailyMetric.user_id == user_id,
+                DailyMetric.record_date >= start_date,
+                DailyMetric.record_date <= end_date,
+            )
+            .order_by(DailyMetric.record_date.asc())
+        )
+        res = await self.db.execute(stmt)
+        return list(res.scalars().all())
+
+    async def get_meals_in_range(self, user_id: str, start_date: str, end_date: str) -> List[MealRecord]:
+        stmt = (
+            select(MealRecord)
+            .where(
+                MealRecord.user_id == user_id,
+                MealRecord.record_date >= start_date,
+                MealRecord.record_date <= end_date,
+            )
+            .order_by(MealRecord.record_date.asc(), MealRecord.id.asc())
+        )
+        res = await self.db.execute(stmt)
+        return list(res.scalars().all())
+
+    async def get_workouts_in_range(self, user_id: str, start_date: str, end_date: str) -> List[WorkoutLog]:
+        stmt = (
+            select(WorkoutLog)
+            .where(
+                WorkoutLog.user_id == user_id,
+                WorkoutLog.record_date >= start_date,
+                WorkoutLog.record_date <= end_date,
+            )
+            .order_by(WorkoutLog.record_date.asc())
+        )
+        res = await self.db.execute(stmt)
+        return list(res.scalars().all())

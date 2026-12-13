@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Statusbar } from '../components'
+import { motion } from 'framer-motion'
+import { ChevronLeft, ChevronRight, History, ImagePlus, X } from 'lucide-react'
+import { Statusbar, Tabbar } from '../components'
+import { AiOrbMark, OREA_SPRING } from '../components/MotionUI'
 import {
   applyAgentPlan,
+  compressImageFile,
   fetchAgentSessionMessages,
   fetchAgentSessions,
   streamAgentMessage,
@@ -37,7 +41,9 @@ export default function Agent() {
   const [sessionId, setSessionId] = useState<string | undefined>(undefined)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
+  const [attachedImage, setAttachedImage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [streamStatus, setStreamStatus] = useState('')
   const [listening, setListening] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -89,24 +95,39 @@ export default function Agent() {
     setToast('已停止生成')
   }
 
+  const handlePickImage = async (file?: File) => {
+    if (!file) return
+    try {
+      const { dataUrl } = await compressImageFile(file)
+      setAttachedImage(dataUrl)
+      void triggerHaptic('light')
+    } catch {
+      setToast('图片读取失败，请重试')
+    }
+  }
+
   const handleSend = async (rawText?: string) => {
     const text = (rawText ?? input).trim()
-    if (!text || busy) return
+    const imgPayload = attachedImage ?? undefined
+    if ((!text && !imgPayload) || busy) return
     void triggerHaptic('light')
     setInput('')
-    setLastPrompt(text)
-    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: text }
+    setAttachedImage(null)
+    const displayText = text || '帮我识别这张餐食图片并记入饮食'
+    setLastPrompt(displayText)
+    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: imgPayload ? `📷 ${displayText}` : displayText }
     const assistantId = `a-${Date.now()}`
     setMessages((prev) => [...prev, userMsg, { id: assistantId, role: 'assistant', content: '' }])
     setBusy(true)
-    setStreamStatus('正在连接 Orea Coach Agent…')
+    setStreamStatus(imgPayload ? '正在视觉识别餐食并查库算热量…' : '正在连接 Orea Coach Agent…')
     const controller = new AbortController()
     abortRef.current = controller
 
     try {
       const res = await streamAgentMessage(
         {
-          message: text,
+          message: displayText,
+          image: imgPayload,
           sessionId,
           selectedDate: store.selectedDate,
           stateSnapshot: store,
@@ -240,42 +261,55 @@ export default function Agent() {
 
       <header className="ag-header">
         <button type="button" className="ag-icon-btn" aria-label="返回" onClick={() => navigate(-1)}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
+          <ChevronLeft size={22} strokeWidth={2.2} aria-hidden="true" />
         </button>
         <h1>定制计划 · Orea Agent</h1>
         <button type="button" className="ag-icon-btn" aria-label="历史会话" onClick={() => void openHistory()}>
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
-          </svg>
+          <History size={20} strokeWidth={2} aria-hidden="true" />
         </button>
       </header>
 
       <main className="ag-body">
         {messages.length === 0 ? (
-          <section className="ag-welcome">
+          <motion.section
+            className="ag-welcome"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={OREA_SPRING.gentle}
+          >
+            <div style={{ marginBottom: 14 }}>
+              <AiOrbMark size={46} />
+            </div>
             <h2>想练什么？</h2>
             <p>告诉我你的目标、吃了什么或当前身体数据，边聊边记录与生成计划</p>
             <div className="ag-prompts">
-              {QUICK_PROMPTS.map((q) => (
-                <button
+              {QUICK_PROMPTS.map((q, idx) => (
+                <motion.button
                   key={q}
                   type="button"
                   className="ag-prompt-card"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...OREA_SPRING.gentle, delay: 0.04 * idx }}
+                  whileTap={{ scale: 0.985 }}
                   onClick={() => void handleSend(q)}
                 >
                   <span>{q}</span>
-                  <span className="ag-prompt-chev" aria-hidden="true">›</span>
-                </button>
+                  <ChevronRight size={16} strokeWidth={2.2} className="ag-prompt-chev" aria-hidden="true" />
+                </motion.button>
               ))}
             </div>
-          </section>
+          </motion.section>
         ) : (
           <div className="ag-messages">
             {messages.map((m) => (
-              <div key={m.id} className={`ag-msg is-${m.role}`}>
+              <motion.div
+                key={m.id}
+                className={`ag-msg is-${m.role}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={OREA_SPRING.snappy}
+              >
                 <div className="ag-bubble">{m.content}</div>
                 {m.role === 'assistant' && m.model ? (
                   <div style={{ fontSize: 11, color: 'var(--muted)', paddingLeft: 4 }}>
@@ -366,7 +400,7 @@ export default function Agent() {
                     ) : null}
                   </div>
                 ))}
-              </div>
+              </motion.div>
             ))}
             {busy && streamStatus ? (
               <div className="ag-msg is-assistant">
@@ -419,18 +453,76 @@ export default function Agent() {
         </div>
       ) : null}
 
-      <div className="ag-input-dock">
+      <div className="ag-input-dock" style={{ bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}>
+        {attachedImage ? (
+          <div style={{ maxWidth: 402, margin: '0 auto 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ position: 'relative', display: 'inline-block' }}>
+              <img
+                src={attachedImage}
+                alt="待识别餐食"
+                style={{ width: 52, height: 52, borderRadius: 12, objectFit: 'cover', border: '1px solid var(--line-strong)' }}
+              />
+              <button
+                type="button"
+                aria-label="移除图片"
+                onClick={() => setAttachedImage(null)}
+                style={{
+                  position: 'absolute',
+                  top: -6,
+                  right: -6,
+                  width: 20,
+                  height: 20,
+                  borderRadius: '50%',
+                  background: 'var(--ink)',
+                  color: 'var(--surface-solid)',
+                  display: 'grid',
+                  placeItems: 'center'
+                }}
+              >
+                <X size={12} strokeWidth={2.4} />
+              </button>
+            </div>
+            <span style={{ fontSize: 12, color: 'var(--muted)' }}>已附加餐食图片，发送即自动识别入库</span>
+          </div>
+        ) : null}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          style={{ display: 'none' }}
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            void handlePickImage(f)
+            e.target.value = ''
+          }}
+        />
         <div className="ag-input-bar">
+          <button
+            type="button"
+            aria-label="上传餐食图片"
+            onClick={() => fileInputRef.current?.click()}
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: '50%',
+              display: 'grid',
+              placeItems: 'center',
+              color: 'var(--muted)',
+              flexShrink: 0
+            }}
+          >
+            <ImagePlus size={19} strokeWidth={2} />
+          </button>
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="你想定制什么计划，或刚吃了什么？"
+            placeholder="发餐食图、记饮食、或让 AI 复盘趋势…"
             onKeyDown={(e) => {
               if (e.key === 'Enter') void handleSend()
             }}
           />
-          {input.trim() ? (
+          {input.trim() || attachedImage ? (
             <button type="button" className="ag-send-btn" disabled={busy} onClick={() => void handleSend()}>
               发送
             </button>
@@ -482,6 +574,8 @@ export default function Agent() {
           </div>
         </div>
       ) : null}
+
+      <Tabbar active="agent" />
     </div>
   )
 }
