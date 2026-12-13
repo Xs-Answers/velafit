@@ -17,6 +17,7 @@ import OnboardingGender from './pages/OnboardingGender'
 import OnboardingHeight from './pages/OnboardingHeight'
 import OnboardingGoalweight from './pages/OnboardingGoalweight'
 import OnboardingActivity from './pages/OnboardingActivity'
+import Agent from './pages/Agent'
 
 function NotFound(): ReactNode {
   return (
@@ -227,6 +228,7 @@ export default function App() {
       <Route path="/onboarding-height" element={<OnboardingHeight />} />
       <Route path="/onboarding-goalweight" element={<OnboardingGoalweight />} />
       <Route path="/onboarding-activity" element={<OnboardingActivity />} />
+      <Route path="/agent" element={<Agent />} />
       <Route path="*" element={<NotFound />} />
       </Routes>
     </>

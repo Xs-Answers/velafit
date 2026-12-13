@@ -4,7 +4,7 @@ import { Statusbar, Tabbar } from '../components'
 import { AmbientBackdrop } from '../components/LiquidVisuals'
 import { getApiBase, setApiBase, testApiConnection } from '../lib/api'
 import { openAndroidHealthConnect, switchLauncherIcon, triggerHaptic } from '../lib/native'
-import { loginAccount, loginAsGuest, logoutAccount, registerAccount, useAuth } from '../lib/auth'
+import { loginAccount, loginAsGuest, loginWithWeChat, logoutAccount, registerAccount, useAuth } from '../lib/auth'
 import { hydrateFromDatabase, oreaActions, TODAY_DATE, useOreaStore, type UserProfile } from '../lib/store'
 import './me.css'
 
@@ -1426,6 +1426,27 @@ export default function Me() {
                         已加入 {auth.user.joinedDays} 天 · 请求自动携带 Bearer JWT
                       </span>
                     </div>
+                    {!auth.user.wechatBound ? (
+                      <button
+                        type="button"
+                        className="btn btn-block"
+                        disabled={authBusy}
+                        style={{ background: '#07C160', color: '#fff', fontWeight: 700 }}
+                        onClick={async () => {
+                          setAuthBusy(true)
+                          const r = await loginWithWeChat({ bindCurrent: true, mockNickname: auth.user?.nickname })
+                          setAuthBusy(false)
+                          if (r.ok) {
+                            showToast('已成功绑定微信账号，历史记录已保留')
+                            setSheet(null)
+                          } else {
+                            setAuthErr(r.error || '绑定微信失败')
+                          }
+                        }}
+                      >
+                        绑定微信账号（保留当前数据）
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className="btn btn-primary btn-block"
@@ -1528,6 +1549,28 @@ export default function Me() {
                       onClick={() => void handleAuthSubmit()}
                     >
                       {authBusy ? '提交中…' : authMode === 'register' ? '注册并登录' : '登录并同步数据库'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-block"
+                      disabled={authBusy}
+                      style={{ background: '#07C160', color: '#fff', fontWeight: 700 }}
+                      onClick={async () => {
+                        setAuthBusy(true)
+                        setAuthErr('')
+                        const r = await loginWithWeChat()
+                        setAuthBusy(false)
+                        if (r.ok && r.user) {
+                          void hydrateFromDatabase()
+                          void triggerHaptic('success')
+                          showToast(`微信登录成功 · 欢迎 ${r.user.nickname}`)
+                          setSheet(null)
+                        } else if (!r.ok) {
+                          setAuthErr(r.error || '微信登录失败')
+                        }
+                      }}
+                    >
+                      微信一键登录
                     </button>
                     <button
                       type="button"

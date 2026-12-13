@@ -1,0 +1,94 @@
+from typing import Any, Dict, List, Optional
+from pydantic import BaseModel, Field
+
+
+class RegisterRequest(BaseModel):
+    username: str = Field(min_length=2, max_length=64)
+    password: str = Field(min_length=4, max_length=128)
+    nickname: Optional[str] = Field(default=None, max_length=64)
+    deviceInfo: Optional[str] = Field(default=None, max_length=160)
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=128)
+    deviceInfo: Optional[str] = Field(default=None, max_length=160)
+
+
+class GuestLoginRequest(BaseModel):
+    deviceId: Optional[str] = Field(default=None, max_length=64)
+    nickname: Optional[str] = Field(default="访客", max_length=64)
+    deviceInfo: Optional[str] = Field(default=None, max_length=160)
+
+
+class RefreshTokenRequest(BaseModel):
+    refreshToken: str = Field(min_length=10, max_length=256)
+    deviceInfo: Optional[str] = Field(default=None, max_length=160)
+
+
+class LogoutRequest(BaseModel):
+    refreshToken: Optional[str] = Field(default=None, max_length=256)
+    revokeAll: bool = False
+
+
+class WeChatLoginRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=256)
+    state: Optional[str] = Field(default=None, max_length=128)
+    scene: str = Field(default="app", pattern="^(app|web|mini|mock)$")
+    mockNickname: Optional[str] = Field(default=None, max_length=64)
+    deviceInfo: Optional[str] = Field(default=None, max_length=160)
+
+
+class StateSyncPayload(BaseModel):
+    userId: Optional[str] = Field(default=None)
+    state: Dict[str, Any]
+
+
+class PlogUpsertPayload(BaseModel):
+    userId: str = Field(default="default")
+    date: str
+    mealType: str
+    time: str = "12:00"
+    dish: Optional[str] = None
+    photoUrl: Optional[str] = None
+    gcsUri: Optional[str] = None
+    tintColor: Optional[str] = None
+    note: Optional[str] = None
+    plogStyle: Optional[str] = "nosh"
+    plogTags: List[str] = Field(default_factory=list)
+    items: List[Dict[str, Any]] = Field(default_factory=list)
+    roast: Optional[Dict[str, Any]] = None
+
+
+class RoastRequest(BaseModel):
+    dish: str = ""
+    mealType: str = "午餐"
+    items: List[Dict[str, Any]] = Field(default_factory=list)
+    totals: Dict[str, float] = Field(default_factory=dict)
+    persona: str = "spicy"
+    variant: int = 0
+    userReply: Optional[str] = None
+
+
+class RecognizeRequest(BaseModel):
+    image: Optional[str] = None
+    gcsUri: Optional[str] = None
+    note: Optional[str] = ""
+    meal: Optional[str] = "午餐"
+
+
+class AgentChatRequest(BaseModel):
+    prompt: Optional[str] = Field(default=None, max_length=2000)
+    message: Optional[str] = Field(default=None, max_length=2000)
+    sessionId: Optional[str] = Field(default=None, max_length=64)
+    selectedDate: Optional[str] = Field(default=None, max_length=16)
+    mode: str = Field(default="chat")
+    context: Optional[Dict[str, Any]] = None
+
+    @property
+    def effective_message(self) -> str:
+        return (self.message or self.prompt or "").strip()
+
+
+class ApplyPlanRequest(BaseModel):
+    plan: Dict[str, Any]

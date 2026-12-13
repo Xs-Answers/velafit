@@ -198,13 +198,13 @@ export function Tabbar({ active }: { active: TbKey }) {
                         }
                       },
                       {
-                        label: 'AI 智能教练',
+                        label: 'AI 教练 · 一句话计划/记录',
                         icon: '✨',
                         bg: 'rgba(107, 133, 248, 0.16)',
                         color: '#4f46e5',
                         act: () => {
                           setMenuOpen(false)
-                          setCoachOpen(true)
+                          navigate('/agent')
                         }
                       }
                     ]
@@ -268,6 +268,16 @@ export function Tabbar({ active }: { active: TbKey }) {
                     title: '运动与健身',
                     items: [
                       {
+                        label: 'AI 一句话定制计划',
+                        icon: '✨',
+                        bg: 'rgba(107, 133, 248, 0.16)',
+                        color: '#4f46e5',
+                        act: () => {
+                          setMenuOpen(false)
+                          navigate('/agent')
+                        }
+                      },
+                      {
                         label: '记录自由运动',
                         icon: '🏃',
                         bg: 'rgba(47, 209, 103, 0.16)',
@@ -313,13 +323,13 @@ export function Tabbar({ active }: { active: TbKey }) {
                     title: '个人与偏好',
                     items: [
                       {
-                        label: 'AI 智能教练',
+                        label: 'AI 教练 · 一句话计划/记录',
                         icon: '✨',
                         bg: 'rgba(107, 133, 248, 0.16)',
                         color: '#4f46e5',
                         act: () => {
                           setMenuOpen(false)
-                          setCoachOpen(true)
+                          navigate('/agent')
                         }
                       },
                       {

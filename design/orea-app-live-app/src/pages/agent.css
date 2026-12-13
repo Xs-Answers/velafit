@@ -1,0 +1,337 @@
+.p-agent {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg, #f5f6fa);
+  color: var(--ink, #0b1a33);
+}
+
+.p-agent .ag-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  padding: 6px 12px 10px;
+  background: rgba(245, 246, 250, 0.86);
+  backdrop-filter: blur(16px);
+}
+
+[data-theme='dark'] .p-agent .ag-header {
+  background: rgba(15, 20, 32, 0.86);
+}
+
+.p-agent .ag-header h1 {
+  margin: 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.p-agent .ag-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.p-agent .ag-icon-btn:active {
+  background: var(--surface-2);
+}
+
+.p-agent .ag-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 18px 104px;
+  overflow-y: auto;
+}
+
+.p-agent .ag-welcome {
+  margin-top: auto;
+  margin-bottom: auto;
+  padding: 24px 0 36px;
+}
+
+.p-agent .ag-welcome h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.p-agent .ag-welcome p {
+  margin: 0 0 24px;
+  font-size: 14px;
+  color: var(--muted, #6b7280);
+  line-height: 1.5;
+}
+
+.p-agent .ag-prompts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.p-agent .ag-prompt-card {
+  width: 100%;
+  min-height: 54px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  background: var(--surface, #ffffff);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.p-agent .ag-prompt-card:active {
+  transform: scale(0.985);
+}
+
+.p-agent .ag-prompt-chev {
+  color: var(--muted);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.p-agent .ag-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.p-agent .ag-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 90%;
+}
+
+.p-agent .ag-msg.is-user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.p-agent .ag-msg.is-assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+  max-width: 96%;
+}
+
+.p-agent .ag-bubble {
+  padding: 12px 15px;
+  border-radius: 18px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.p-agent .ag-msg.is-user .ag-bubble {
+  background: #0b1a33;
+  color: #ffffff;
+  border-bottom-right-radius: 6px;
+}
+
+.p-agent .ag-msg.is-assistant .ag-bubble {
+  background: var(--surface, #ffffff);
+  color: var(--ink);
+  border-bottom-left-radius: 6px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.p-agent .ag-action-card {
+  width: 100%;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line, rgba(15, 23, 42, 0.08));
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p-agent .ag-action-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p-agent .ag-action-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(107, 133, 248, 0.14);
+  color: #4f46e5;
+}
+
+.p-agent .ag-action-badge.is-meal {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.p-agent .ag-action-badge.is-metric {
+  background: rgba(56, 189, 248, 0.16);
+  color: #0284c7;
+}
+
+.p-agent .ag-action-badge.is-workout {
+  background: rgba(249, 115, 22, 0.15);
+  color: #ea580c;
+}
+
+.p-agent .ag-plan-days {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.p-agent .ag-plan-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface-2, #f3f5f9);
+  font-size: 12.5px;
+}
+
+.p-agent .ag-meal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.p-agent .ag-meal-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2, #f3f5f9);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.p-agent .ag-input-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(245, 246, 250, 0), var(--bg, #f5f6fa) 24%);
+}
+
+.p-agent .ag-input-bar {
+  max-width: 460px;
+  margin: 0 auto;
+  height: 52px;
+  padding: 0 8px 0 18px;
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.p-agent .ag-input-bar input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px;
+}
+
+.p-agent .ag-mic-btn,
+.p-agent .ag-send-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.p-agent .ag-mic-btn {
+  background: transparent;
+  color: var(--ink);
+}
+
+.p-agent .ag-mic-btn.is-listening {
+  background: rgba(239, 68, 68, 0.14);
+  color: #dc2626;
+}
+
+.p-agent .ag-send-btn {
+  background: #0b1a33;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  width: auto;
+  padding: 0 14px;
+}
+
+.p-agent .ag-send-btn:disabled {
+  opacity: 0.45;
+}
+
+.p-agent .ag-drawer-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(11, 26, 51, 0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.p-agent .ag-drawer {
+  width: min(310px, 84vw);
+  height: 100%;
+  background: var(--surface, #ffffff);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.p-agent .ag-session-item {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2, #f5f6fa);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

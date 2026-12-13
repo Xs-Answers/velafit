@@ -332,13 +332,106 @@ export async function recognizeMealInput(opts: {
   }
 }
 
+export type AgentActionCard = {
+  type: 'PLAN_GENERATED' | 'MEAL_LOGGED' | 'METRIC_UPDATED' | 'WORKOUT_LOGGED'
+  title: string
+  applied?: boolean
+  plan?: WorkoutPlan
+  mealType?: MealType
+  addedItems?: MealItem[]
+  addedKcal?: number
+  addedProtein?: number
+  remainingKcal?: number
+  summary?: string
+  kcal?: number
+  distanceKm?: number
+}
+
+export type AgentSessionSummary = {
+  id: string
+  title: string
+  createdAt: string
+  updatedAt: string
+}
+
 export type AgentChatReply = {
   ok: boolean
+  sessionId?: string
   reply: string
   provider: string
   model: string
+  actions?: AgentActionCard[]
+  statePatch?: Record<string, unknown>
+  toolCalls?: { name: string; ok: boolean }[]
   suggestedPlan?: WorkoutPlan
   suggestedFoods?: { name: string; grams: number; kcal: number }[]
+}
+
+export async function sendAgentMessage(opts: {
+  message: string
+  sessionId?: string
+  selectedDate?: string
+  mode?: 'chat' | 'diet_insight' | 'period_insight' | 'generate_plan'
+  stateSnapshot?: OreaState
+}): Promise<AgentChatReply> {
+  const base = getApiBase()
+  const res = await fetch(`${base}/api/v1/agent/chat`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+    body: JSON.stringify({
+      message: opts.message,
+      sessionId: opts.sessionId,
+      selectedDate: opts.selectedDate ?? opts.stateSnapshot?.selectedDate,
+      mode: opts.mode ?? 'chat'
+    }),
+    signal: AbortSignal.timeout(30000)
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return (await res.json()) as AgentChatReply
+}
+
+export async function fetchAgentSessions(): Promise<AgentSessionSummary[]> {
+  try {
+    const res = await fetch(`${getApiBase()}/api/v1/agent/sessions`, {
+      headers: { ...getAuthHeaders() },
+      signal: AbortSignal.timeout(6000)
+    })
+    if (!res.ok) return []
+    const data = await res.json()
+    return Array.isArray(data.sessions) ? (data.sessions as AgentSessionSummary[]) : []
+  } catch {
+    return []
+  }
+}
+
+export async function fetchAgentSessionMessages(sessionId: string): Promise<
+  { id: number; role: string; content: string; actions?: AgentActionCard[]; toolCalls?: { name: string; ok: boolean }[] }[]
+> {
+  try {
+    const res = await fetch(`${getApiBase()}/api/v1/agent/sessions/${encodeURIComponent(sessionId)}/messages`, {
+      headers: { ...getAuthHeaders() },
+      signal: AbortSignal.timeout(6000)
+    })
+    if (!res.ok) return []
+    const data = await res.json()
+    return Array.isArray(data.messages) ? data.messages : []
+  } catch {
+    return []
+  }
+}
+
+export async function applyAgentPlan(plan: WorkoutPlan): Promise<boolean> {
+  try {
+    const res = await fetch(`${getApiBase()}/api/v1/agent/apply-plan`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+      body: JSON.stringify({ plan }),
+      signal: AbortSignal.timeout(8000)
+    })
+    return res.ok
+  } catch {
+    return false
+  }
 }
 
 export async function askOreaAgent(opts: {
@@ -354,10 +447,11 @@ export async function askOreaAgent(opts: {
     const base = getApiBase()
     const res = await fetch(`${base}/api/agent/chat`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...getAuthHeaders() },
       body: JSON.stringify({
         prompt: opts.prompt,
         mode: opts.mode ?? 'chat',
+        selectedDate: snap?.selectedDate,
         context: snap
           ? {
               selectedDate: snap.selectedDate,

@@ -1,0 +1,91 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..core.database import get_db
+from ..repositories.orea_repo import OreaRepository, plan_record_to_dict
+from ..schemas.dto import AgentChatRequest, ApplyPlanRequest
+from ..services.agent_service import AgentService
+from .deps import resolve_user_id
+
+router = APIRouter(tags=["Orea Coach Agent"])
+
+
+@router.post("/api/agent/chat")
+@router.post("/api/v1/agent/chat")
+async def agent_chat(
+    payload: AgentChatRequest,
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    date_str = payload.selectedDate or (payload.context or {}).get("selectedDate")
+    return await AgentService(db).chat(
+        user_id=uid,
+        message=payload.effective_message,
+        session_id=payload.sessionId,
+        selected_date=date_str,
+        mode=payload.mode,
+    )
+
+
+@router.get("/api/agent/sessions")
+@router.get("/api/v1/agent/sessions")
+async def list_sessions(
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    rows = await OreaRepository(db).list_agent_sessions(uid)
+    return {
+        "ok": True,
+        "sessions": [
+            {
+                "id": s.id,
+                "title": s.title,
+                "createdAt": s.created_at.isoformat() + "Z",
+                "updatedAt": s.updated_at.isoformat() + "Z",
+            }
+            for s in rows
+        ],
+    }
+
+
+@router.get("/api/agent/sessions/{session_id}/messages")
+@router.get("/api/v1/agent/sessions/{session_id}/messages")
+async def get_session_messages(
+    session_id: str,
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    rows = await OreaRepository(db).get_session_messages(uid, session_id)
+    return {
+        "ok": True,
+        "sessionId": session_id,
+        "messages": [
+            {
+                "id": m.id,
+                "role": m.role,
+                "content": m.content,
+                "actions": m.actions_json or [],
+                "toolCalls": m.tool_calls_json or [],
+                "provider": m.provider,
+                "model": m.model,
+                "latencyMs": m.latency_ms,
+                "createdAt": m.created_at.isoformat() + "Z",
+            }
+            for m in rows
+        ],
+    }
+
+
+@router.post("/api/agent/apply-plan")
+@router.post("/api/v1/agent/apply-plan")
+async def apply_agent_plan(
+    payload: ApplyPlanRequest,
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    if not payload.plan or not payload.plan.get("days"):
+        raise HTTPException(status_code=400, detail="无效的训练计划数据")
+    repo = OreaRepository(db)
+    saved = await repo.save_workout_plan(uid, payload.plan, source="agent", activate=True)
+    await db.commit()
+    return {"ok": True, "plan": plan_record_to_dict(saved)}

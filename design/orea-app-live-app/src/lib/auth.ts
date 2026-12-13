@@ -4,13 +4,17 @@ export type AuthUser = {
   id: string
   username: string
   nickname: string
+  avatarUrl?: string | null
   isGuest: boolean
+  wechatBound?: boolean
+  providers?: string[]
   joinedDays: number
   createdAt?: string
 }
 
 type AuthState = {
   token: string | null
+  refreshToken: string | null
   user: AuthUser | null
 }
 
@@ -28,17 +32,18 @@ function getAuthApiBase(): string {
 }
 
 function loadAuth(): AuthState {
-  if (typeof window === 'undefined') return { token: null, user: null }
+  if (typeof window === 'undefined') return { token: null, refreshToken: null, user: null }
   try {
     const raw = window.localStorage.getItem(AUTH_STORAGE_KEY)
-    if (!raw) return { token: null, user: null }
+    if (!raw) return { token: null, refreshToken: null, user: null }
     const parsed = JSON.parse(raw) as Partial<AuthState>
     return {
       token: typeof parsed.token === 'string' ? parsed.token : null,
+      refreshToken: typeof parsed.refreshToken === 'string' ? parsed.refreshToken : null,
       user: parsed.user ?? null
     }
   } catch {
-    return { token: null, user: null }
+    return { token: null, refreshToken: null, user: null }
   }
 }
 
@@ -90,13 +95,38 @@ export function useAuth(): AuthState {
   )
 }
 
+export async function refreshAccessToken(): Promise<boolean> {
+  if (!authState.refreshToken) return false
+  try {
+    const res = await fetch(`${getAuthApiBase()}/api/v1/auth/refresh`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ refreshToken: authState.refreshToken }),
+      signal: AbortSignal.timeout(8000)
+    })
+    const data = await res.json()
+    if (!res.ok || !data.ok) {
+      saveAuth({ token: null, refreshToken: null, user: null })
+      return false
+    }
+    saveAuth({
+      token: data.accessToken || data.token,
+      refreshToken: data.refreshToken || authState.refreshToken,
+      user: data.user || authState.user
+    })
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function registerAccount(opts: {
   username: string
   password: string
   nickname?: string
 }): Promise<{ ok: boolean; user?: AuthUser; error?: string }> {
   try {
-    const res = await fetch(`${getAuthApiBase()}/api/auth/register`, {
+    const res = await fetch(`${getAuthApiBase()}/api/v1/auth/register`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(opts),
@@ -106,7 +136,7 @@ export async function registerAccount(opts: {
     if (!res.ok || !data.ok) {
       return { ok: false, error: data.detail || '注册失败，请检查账号和密码' }
     }
-    saveAuth({ token: data.token, user: data.user })
+    saveAuth({ token: data.accessToken || data.token, refreshToken: data.refreshToken ?? null, user: data.user })
     return { ok: true, user: data.user }
   } catch {
     return { ok: false, error: '无法连接 FastAPI 服务器，请确认后端已启动' }
@@ -118,7 +148,7 @@ export async function loginAccount(opts: {
   password: string
 }): Promise<{ ok: boolean; user?: AuthUser; error?: string }> {
   try {
-    const res = await fetch(`${getAuthApiBase()}/api/auth/login`, {
+    const res = await fetch(`${getAuthApiBase()}/api/v1/auth/login`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(opts),
@@ -128,7 +158,7 @@ export async function loginAccount(opts: {
     if (!res.ok || !data.ok) {
       return { ok: false, error: data.detail || '账号或密码不正确' }
     }
-    saveAuth({ token: data.token, user: data.user })
+    saveAuth({ token: data.accessToken || data.token, refreshToken: data.refreshToken ?? null, user: data.user })
     return { ok: true, user: data.user }
   } catch {
     return { ok: false, error: '无法连接 FastAPI 服务器，请确认后端已启动' }
@@ -137,7 +167,7 @@ export async function loginAccount(opts: {
 
 export async function loginAsGuest(nickname?: string): Promise<{ ok: boolean; user?: AuthUser; error?: string }> {
   try {
-    const res = await fetch(`${getAuthApiBase()}/api/auth/guest`, {
+    const res = await fetch(`${getAuthApiBase()}/api/v1/auth/guest`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ deviceId: getOrCreateDeviceId(), nickname }),
@@ -147,13 +177,67 @@ export async function loginAsGuest(nickname?: string): Promise<{ ok: boolean; us
     if (!res.ok || !data.ok) {
       return { ok: false, error: data.detail || '游客登录失败' }
     }
-    saveAuth({ token: data.token, user: data.user })
+    saveAuth({ token: data.accessToken || data.token, refreshToken: data.refreshToken ?? null, user: data.user })
     return { ok: true, user: data.user }
   } catch {
     return { ok: false, error: '无法连接 FastAPI 服务器，请确认后端已启动' }
   }
 }
 
+export async function loginWithWeChat(opts?: {
+  code?: string
+  scene?: 'app' | 'web' | 'mini' | 'mock'
+  mockNickname?: string
+  bindCurrent?: boolean
+}): Promise<{ ok: boolean; user?: AuthUser; isNewUser?: boolean; error?: string }> {
+  try {
+    const base = getAuthApiBase()
+    const cfgRes = await fetch(`${base}/api/v1/auth/wechat/config?scene=${opts?.scene || 'web'}`, {
+      signal: AbortSignal.timeout(6000)
+    })
+    const cfg = await cfgRes.json()
+
+    // If real WeChat Web OAuth is configured and no code is passed yet, redirect to WeChat QR login
+    if (cfg.configured && cfg.authorizeUrl && !opts?.code && opts?.scene !== 'mock') {
+      window.location.href = cfg.authorizeUrl
+      return { ok: true }
+    }
+
+    const endpoint = opts?.bindCurrent ? '/api/v1/auth/wechat/bind' : '/api/v1/auth/wechat/login'
+    const code = opts?.code || `wx_${getOrCreateDeviceId()}`
+    const scene = opts?.code ? opts.scene || 'app' : 'mock'
+
+    const res = await fetch(`${base}${endpoint}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+      body: JSON.stringify({
+        code,
+        state: cfg.state,
+        scene,
+        mockNickname: opts?.mockNickname
+      }),
+      signal: AbortSignal.timeout(8000)
+    })
+    const data = await res.json()
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.detail || '微信登录失败' }
+    }
+    saveAuth({ token: data.accessToken || data.token, refreshToken: data.refreshToken ?? null, user: data.user })
+    return { ok: true, user: data.user, isNewUser: Boolean(data.isNewUser) }
+  } catch {
+    return { ok: false, error: '无法连接服务器完成微信登录' }
+  }
+}
+
 export function logoutAccount() {
-  saveAuth({ token: null, user: null })
+  const prevRefresh = authState.refreshToken
+  const prevHeaders = getAuthHeaders()
+  saveAuth({ token: null, refreshToken: null, user: null })
+  if (prevRefresh) {
+    void fetch(`${getAuthApiBase()}/api/v1/auth/logout`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...prevHeaders },
+      body: JSON.stringify({ refreshToken: prevRefresh })
+    }).catch(() => {})
+  }
 }
