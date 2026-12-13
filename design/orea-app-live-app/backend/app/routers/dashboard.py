@@ -149,26 +149,34 @@ async def admin_overview(
         for m in recent_agent_rows
     ]
 
-    # Recent Meals
+    # Recent Meals (sorted by updated_at DESC and displaying actual meal_items!)
     recent_meal_rows = (
-        await db.execute(select(MealRecord).order_by(desc(MealRecord.id)).limit(20))
+        await db.execute(
+            select(MealRecord)
+            .options(selectinload(MealRecord.items))
+            .order_by(desc(MealRecord.updated_at), desc(MealRecord.id))
+            .limit(20)
+        )
     ).scalars().all()
-    recent_meals = [
-        {
-            "id": r.id,
-            "userId": r.user_id,
-            "date": r.record_date,
-            "mealType": r.meal_type,
-            "dish": r.dish_name or "餐食记录",
-            "kcal": r.total_kcal,
-            "protein": r.total_protein,
-            "carb": r.total_carb,
-            "fat": r.total_fat,
-            "source": r.source,
-            "createdAt": _fmt_bj(r.created_at),
-        }
-        for r in recent_meal_rows
-    ]
+    recent_meals = []
+    for r in recent_meal_rows:
+        item_names = [f"{it.name}({round(it.portion_g)}g)" for it in (r.items or [])]
+        display_dish = " + ".join(item_names) if item_names else (r.dish_name or "餐食记录")
+        recent_meals.append(
+            {
+                "id": r.id,
+                "userId": r.user_id,
+                "date": r.record_date,
+                "mealType": r.meal_type,
+                "dish": display_dish,
+                "kcal": r.total_kcal,
+                "protein": r.total_protein,
+                "carb": r.total_carb,
+                "fat": r.total_fat,
+                "source": r.source,
+                "createdAt": _fmt_bj(r.updated_at or r.created_at),
+            }
+        )
 
     # 7-day trend (Beijing local date)
     now_bj = datetime.now(BJ_TZ)
