@@ -83,6 +83,9 @@ class Settings(BaseSettings):
     ai_model: str = ""
     ai_agent_model: str = ""
 
+    # Optional Dashboard Admin Token (leave empty for open demo access)
+    dashboard_token: str = ""
+
     @property
     def async_database_url(self) -> str:
         return _normalize_async_db_url(self.database_url or DEFAULT_SQLITE_URL)

@@ -812,7 +812,9 @@ export function FitnessCalendarModal({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <b style={{ fontSize: 18 }}>📅 健身日历 · 9 月 2026</b>
+          <b style={{ fontSize: 18 }}>
+            📅 健身日历 · {new Date().getMonth() + 1} 月 {new Date().getFullYear()}
+          </b>
           <button type="button" className="dot-btn" onClick={onClose} aria-label="关闭">
             ✕
           </button>

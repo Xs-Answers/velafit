@@ -258,17 +258,31 @@ export type OreaState = {
   pickerContext: null | { source: 'plan-editor' | 'workout' | 'session'; dayIndex?: number; replaceIdx?: number }
 }
 
-export const BASE_WEEK_DATES = [
-  { date: '2026-09-14', d: '14', w: '一', label: '周一' },
-  { date: '2026-09-15', d: '15', w: '二', label: '周二' },
-  { date: '2026-09-16', d: '16', w: '三', label: '周三' },
-  { date: '2026-09-17', d: '17', w: '四', label: '昨天' },
-  { date: '2026-09-18', d: '18', w: '五', label: '今天' },
-  { date: '2026-09-19', d: '19', w: '六', label: '周六' },
-  { date: '2026-09-20', d: '20', w: '日', label: '周日' }
-] as const
+function toLocalDateStr(dt: Date): string {
+  const y = dt.getFullYear()
+  const m = String(dt.getMonth() + 1).padStart(2, '0')
+  const d = String(dt.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
 
-export const TODAY_DATE = '2026-09-18'
+function buildCurrentWeekDates(): { date: string; d: string; w: string; label: string }[] {
+  const now = new Date()
+  const todayStr = toLocalDateStr(now)
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+  const yesterdayStr = toLocalDateStr(yesterday)
+  const mondayOffset = (now.getDay() + 6) % 7 // Mon=0 .. Sun=6
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset)
+  const weekdays = ['一', '二', '三', '四', '五', '六', '日']
+  return weekdays.map((w, idx) => {
+    const cur = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + idx)
+    const dateStr = toLocalDateStr(cur)
+    const label = dateStr === todayStr ? '今天' : dateStr === yesterdayStr ? '昨天' : `周${w}`
+    return { date: dateStr, d: String(cur.getDate()), w, label }
+  })
+}
+
+export const TODAY_DATE: string = toLocalDateStr(new Date())
+export const BASE_WEEK_DATES = buildCurrentWeekDates()
 
 const round1 = (n: number) => Math.round(n * 10) / 10
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -415,32 +429,36 @@ function buildInitialState(): OreaState {
     { exerciseId: '0201', name: '绳索下压', en: 'Cable pushdown', img: '/assets/ex-rope.png', sets: 3, reps: 15, weightKg: 20, muscle: '肱三头肌' }
   ]
 
+  const d0 = BASE_WEEK_DATES[0].date
+  const d1 = BASE_WEEK_DATES[1].date
+  const d2 = BASE_WEEK_DATES[2].date
+  const d3 = BASE_WEEK_DATES[3].date
+  const d4 = TODAY_DATE
+  const d5 = BASE_WEEK_DATES[5].date
+  const d6 = BASE_WEEK_DATES[6].date
+
   const mealsByDate: Record<string, MealGroup[]> = {
-    '2026-09-14': [
+    [d0]: [
       { mealType: '早餐', time: '07:20', items: [makeMealItem('希腊酸奶燕麦碗', 'food-yogurt', 250, 248, 34, 18, 4.5), makeMealItem('水煮蛋', 'food-sushi', 50, 54, 0.6, 6.5, 2.8)] },
       { mealType: '午餐', time: '12:30', items: [makeMealItem('鸡胸肉谷物沙拉', 'food-hero', 320, 341, 22, 46.5, 8.5), makeMealItem('照烧鸡便当', 'food-bento', 180, 251, 36, 14, 5.2)] },
-      { mealType: '晚餐', time: '18:50', items: [makeMealItem('三文鱼藜麦碗', 'food-salmon', 300, 486, 48, 22, 22)] },
-      { mealType: '加餐', time: '21:10', items: [makeMealItem('牛肉汉堡', 'food-burger', 180, 321, 34, 16, 13), makeMealItem('照烧鸡便当', 'food-bento', 90, 141, 23.4, 9, 2)] }
+      { mealType: '晚餐', time: '18:50', items: [makeMealItem('三文鱼藜麦碗', 'food-salmon', 300, 486, 48, 22, 22)] }
     ],
-    '2026-09-15': [
+    [d1]: [
       { mealType: '早餐', time: '07:35', items: [makeMealItem('希腊酸奶燕麦碗', 'food-yogurt', 250, 248, 34, 18, 4.5), makeMealItem('水煮蛋', 'food-sushi', 50, 54, 0.6, 6.5, 2.8)] },
       { mealType: '午餐', time: '12:10', items: [makeMealItem('鸡胸肉谷物沙拉', 'food-hero', 320, 341, 22, 46.5, 8.5), makeMealItem('照烧鸡便当', 'food-bento', 180, 230, 35, 16, 4.2)] },
-      { mealType: '晚餐', time: '18:30', items: [makeMealItem('三文鱼藜麦碗', 'food-salmon', 300, 486, 48, 22, 22)] },
-      { mealType: '加餐', time: '20:40', items: [makeMealItem('牛肉汉堡', 'food-burger', 180, 321, 34, 16, 11), makeMealItem('希腊酸奶', 'food-yogurt', 80, 80, 14.4, 5, 1)] }
+      { mealType: '晚餐', time: '18:30', items: [makeMealItem('三文鱼藜麦碗', 'food-salmon', 300, 486, 48, 22, 22)] }
     ],
-    '2026-09-16': [
+    [d2]: [
       { mealType: '早餐', time: '07:50', items: [makeMealItem('希腊酸奶燕麦碗', 'food-yogurt', 250, 248, 34, 18, 4.5), makeMealItem('水煮蛋', 'food-sushi', 50, 54, 0.6, 6.5, 2.8)] },
       { mealType: '午餐', time: '12:20', items: [makeMealItem('鸡胸肉谷物沙拉', 'food-hero', 320, 341, 22, 46.5, 8.5), makeMealItem('照烧鸡便当', 'food-bento', 180, 230, 35, 14, 4.2)] },
-      { mealType: '晚餐', time: '19:05', items: [makeMealItem('三文鱼藜麦碗', 'food-salmon', 300, 486, 48, 20, 22)] },
-      { mealType: '加餐', time: '21:00', items: [makeMealItem('希腊酸奶燕麦碗', 'food-yogurt', 250, 248, 34, 12, 6), makeMealItem('照烧鸡便当', 'food-bento', 90, 135, 22.4, 7, 4)] }
+      { mealType: '晚餐', time: '19:05', items: [makeMealItem('三文鱼藜麦碗', 'food-salmon', 300, 486, 48, 20, 22)] }
     ],
-    '2026-09-17': [
+    [d3]: [
       { mealType: '早餐', time: '07:10', items: [makeMealItem('希腊酸奶燕麦碗', 'food-yogurt', 250, 248, 34, 18, 4.5), makeMealItem('水煮蛋', 'food-sushi', 50, 54, 0.6, 6.5, 2.8)] },
       { mealType: '午餐', time: '12:05', items: [makeMealItem('鸡胸肉谷物沙拉', 'food-hero', 320, 341, 22, 36.5, 8.5), makeMealItem('照烧鸡便当', 'food-bento', 180, 230, 38, 12, 6.2)] },
-      { mealType: '晚餐', time: '18:45', items: [makeMealItem('三文鱼藜麦碗', 'food-salmon', 300, 486, 52, 18, 22)] },
-      { mealType: '加餐', time: '22:15', items: [makeMealItem('牛肉汉堡', 'food-burger', 180, 321, 34, 12, 13), makeMealItem('照烧鸡便当', 'food-bento', 90, 216, 29.4, 9, 5)] }
+      { mealType: '晚餐', time: '18:45', items: [makeMealItem('三文鱼藜麦碗', 'food-salmon', 300, 486, 52, 18, 22)] }
     ],
-    '2026-09-18': [
+    [d4]: [
       { mealType: '早餐', time: '07:40', items: [makeMealItem('希腊酸奶燕麦碗', 'food-yogurt', 250, 248, 32, 16, 4.5), makeMealItem('水煮蛋', 'food-sushi', 50, 54, 0.6, 6.5, 2.8)] },
       {
         mealType: '午餐',
@@ -449,20 +467,7 @@ function buildInitialState(): OreaState {
           makeMealItem('鸡胸肉谷物沙拉', 'food-hero', 320, 341, 22, 46.5, 8.5, { anchor: [52, 42] }),
           makeMealItem('照烧鸡便当', 'food-bento', 180, 230, 39.4, 13, 5.2)
         ]
-      },
-      { mealType: '晚餐', time: '18:40', items: [makeMealItem('三文鱼藜麦碗', 'food-salmon', 300, 486, 56, 16, 21)] },
-      { mealType: '加餐', time: '21:30', items: [makeMealItem('牛肉汉堡', 'food-burger', 180, 321, 36, 10, 14)] }
-    ]
-  }
-
-  // Seed early September days for interactive MealsCalendar
-  for (let d = 1; d <= 13; d++) {
-    const key = `2026-09-${String(d).padStart(2, '0')}`
-    mealsByDate[key] = [
-      { mealType: '早餐', time: '07:45', items: [makeMealItem('希腊酸奶燕麦碗', 'food-yogurt', 250, 248, 34, 18, 4.5)] },
-      { mealType: '午餐', time: '12:20', items: [makeMealItem('鸡胸肉谷物沙拉', 'food-hero', 320, 341, 22, 46.5, 8.5), makeMealItem('照烧鸡便当', 'food-bento', 200, 260, 38, 16, 5)] },
-      ...(d % 3 !== 0 ? [{ mealType: '晚餐' as MealType, time: '18:50', items: [makeMealItem('三文鱼藜麦碗', 'food-salmon', 300, 486, 48, 22, 22)] }] : []),
-      ...(d % 4 === 0 ? [{ mealType: '加餐' as MealType, time: '21:00', items: [makeMealItem('牛肉汉堡', 'food-burger', 160, 295, 31, 14, 12)] }] : [])
+      }
     ]
   }
 
@@ -544,27 +549,26 @@ function buildInitialState(): OreaState {
     },
     activeSession: null,
     workoutLogs: [
-      { id: 'wl-1', date: '2026-09-14', weekdayLabel: '周一', title: '胸部训练日', kind: 'strength', durationMin: 48, completedSets: 15, totalVolumeKg: 3180, kcal: 420, intensity: 3, exerciseIds: ['0025', '0308', '0314', '0662'] },
-      { id: 'wl-2', date: '2026-09-16', weekdayLabel: '周三', title: '腿部训练日', kind: 'strength', durationMin: 56, completedSets: 16, totalVolumeKg: 4260, kcal: 512, intensity: 4, exerciseIds: ['0043', '0085', '0585', '0417'] },
-      { id: 'wl-3', date: '2026-09-17', weekdayLabel: '周四', title: '室外步行', kind: 'walk', durationMin: 24, completedSets: 1, totalVolumeKg: 0, distanceKm: 2.73, kcal: 136, intensity: 2 },
-      { id: 'wl-4', date: '2026-09-18', weekdayLabel: '周五', title: '室外步行', kind: 'walk', durationMin: 24, completedSets: 1, totalVolumeKg: 0, distanceKm: 2.73, kcal: 136, intensity: 2 },
-      { id: 'wl-5', date: '2026-09-18', weekdayLabel: '周五', title: '传统力量训练', kind: 'strength', durationMin: 52, completedSets: 16, totalVolumeKg: 3240, kcal: 486, intensity: 3, exerciseIds: ['0027', '0150', '0292', '0203'] }
+      { id: 'wl-1', date: d0, weekdayLabel: '周一', title: '胸部训练日', kind: 'strength', durationMin: 48, completedSets: 15, totalVolumeKg: 3180, kcal: 420, intensity: 3, exerciseIds: ['0025', '0308', '0314', '0662'] },
+      { id: 'wl-2', date: d2, weekdayLabel: '周三', title: '腿部训练日', kind: 'strength', durationMin: 56, completedSets: 16, totalVolumeKg: 4260, kcal: 512, intensity: 4, exerciseIds: ['0043', '0085', '0585', '0417'] },
+      { id: 'wl-3', date: d3, weekdayLabel: '周四', title: '室外步行', kind: 'walk', durationMin: 24, completedSets: 1, totalVolumeKg: 0, distanceKm: 2.73, kcal: 136, intensity: 2 },
+      { id: 'wl-4', date: d4, weekdayLabel: '今天', title: '室外步行', kind: 'walk', durationMin: 24, completedSets: 1, totalVolumeKg: 0, distanceKm: 2.73, kcal: 136, intensity: 2 }
     ],
     personalRecords: {
-      '0027': { weightKg: 20, reps: 10, date: '2026-09-17' },
-      '0025': { weightKg: 45, reps: 8, date: '2026-09-14' },
-      '0043': { weightKg: 65, reps: 8, date: '2026-09-16' },
-      '0150': { weightKg: 40, reps: 12, date: '2026-09-17' }
+      '0027': { weightKg: 20, reps: 10, date: d3 },
+      '0025': { weightKg: 45, reps: 8, date: d0 },
+      '0043': { weightKg: 65, reps: 8, date: d2 },
+      '0150': { weightKg: 40, reps: 12, date: d3 }
     },
     favoriteExercises: ['0027', '0025', '0043', '0150'],
     metricsByDate: {
-      '2026-09-14': { steps: 9120, waterMl: 1800, sleepMin: 425, weightKg: 68.6, extraBurnKcal: 640 },
-      '2026-09-15': { steps: 7430, waterMl: 1600, sleepMin: 442, weightKg: 68.6, extraBurnKcal: 705 },
-      '2026-09-16': { steps: 8760, waterMl: 2000, sleepMin: 418, weightKg: 68.5, extraBurnKcal: 610 },
-      '2026-09-17': { steps: 11204, waterMl: 2100, sleepMin: 408, weightKg: 68.4, extraBurnKcal: 585 },
-      '2026-09-18': { steps: 6842, waterMl: 1400, sleepMin: 432, weightKg: 68.4, extraBurnKcal: 720 },
-      '2026-09-19': { steps: 0, waterMl: 0, sleepMin: 0, weightKg: 68.4, extraBurnKcal: 0 },
-      '2026-09-20': { steps: 0, waterMl: 0, sleepMin: 0, weightKg: 68.4, extraBurnKcal: 0 }
+      [d0]: { steps: 9120, waterMl: 1800, sleepMin: 425, weightKg: 68.6, extraBurnKcal: 640 },
+      [d1]: { steps: 7430, waterMl: 1600, sleepMin: 442, weightKg: 68.6, extraBurnKcal: 705 },
+      [d2]: { steps: 8760, waterMl: 2000, sleepMin: 418, weightKg: 68.5, extraBurnKcal: 610 },
+      [d3]: { steps: 11204, waterMl: 2100, sleepMin: 408, weightKg: 68.4, extraBurnKcal: 585 },
+      [d4]: { steps: 6842, waterMl: 1400, sleepMin: 432, weightKg: 68.4, extraBurnKcal: 720 },
+      [d5]: { steps: 0, waterMl: 0, sleepMin: 0, weightKg: 68.4, extraBurnKcal: 0 },
+      [d6]: { steps: 0, waterMl: 0, sleepMin: 0, weightKg: 68.4, extraBurnKcal: 0 }
     },
     pickerContext: null
   }
@@ -621,9 +625,14 @@ export async function hydrateFromDatabase(): Promise<boolean> {
     if (data.ok && data.exists && data.state) {
       const base = buildInitialState()
       isHydratingFromDb = true
+      const resolvedDate =
+        data.state.selectedDate && !data.state.selectedDate.startsWith('2026-09-')
+          ? data.state.selectedDate
+          : TODAY_DATE
       state = {
         ...base,
         ...data.state,
+        selectedDate: resolvedDate,
         profile: { ...base.profile, ...(data.state.profile ?? {}) },
         plan: { ...base.plan, ...(data.state.plan ?? {}) }
       }
@@ -655,9 +664,12 @@ function loadPersistedState(): OreaState {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return base
     const parsed = JSON.parse(raw) as Partial<OreaState>
+    const resolvedDate =
+      parsed.selectedDate && !parsed.selectedDate.startsWith('2026-09-') ? parsed.selectedDate : TODAY_DATE
     return {
       ...base,
       ...parsed,
+      selectedDate: resolvedDate,
       profile: { ...base.profile, ...(parsed.profile ?? {}) },
       plan: { ...base.plan, ...(parsed.plan ?? {}) }
     }

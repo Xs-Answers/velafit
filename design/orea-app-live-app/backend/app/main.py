@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .core.config import get_settings
 from .core.database import engine, init_db_schema
-from .routers import agent, auth, core_api
+from .routers import agent, auth, core_api, dashboard
 
 
 @asynccontextmanager
@@ -45,6 +45,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(agent.router)
     app.include_router(core_api.router)
+    app.include_router(dashboard.router)
     return app
 
 
