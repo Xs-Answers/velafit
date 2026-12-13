@@ -179,16 +179,18 @@ async def put_state(
     if isinstance(plan_in, dict) and plan_in.get("days"):
         await repo.save_workout_plan(effective_uid, plan_in, source="sync", activate=True)
 
-    await db.execute(delete(MealRecord).where(MealRecord.user_id == effective_uid))
-    await db.flush()
+    # Incremental UPSERT for meal_records (no full-table DELETE+INSERT lock contention)
+    incoming_meal_keys: set[tuple[str, str]] = set()
     for date_str, groups in meals_by_date.items():
         if not isinstance(groups, list):
             continue
         for g in groups:
+            mtype = str(g.get("mealType", "午餐"))
+            incoming_meal_keys.add((str(date_str), mtype))
             await repo.upsert_meal_record(
                 user_id=effective_uid,
                 date_str=str(date_str),
-                meal_type=str(g.get("mealType", "午餐")),
+                meal_type=mtype,
                 items=g.get("items") or [],
                 meal_time=str(g.get("time", "12:00")),
                 dish=g.get("dish"),
@@ -202,29 +204,60 @@ async def put_state(
                 source="sync",
                 append_items=False,
             )
+    existing_meals = (
+        await db.execute(select(MealRecord).where(MealRecord.user_id == effective_uid))
+    ).scalars().all()
+    for em in existing_meals:
+        if (em.record_date, em.meal_type) not in incoming_meal_keys:
+            await db.delete(em)
 
-    await db.execute(delete(DailyMetric).where(DailyMetric.user_id == effective_uid))
-    await db.flush()
+    # Incremental UPSERT for daily_metrics (preserving existing PKs & avoiding write amplification)
+    existing_metrics = {
+        m.record_date: m
+        for m in (
+            await db.execute(select(DailyMetric).where(DailyMetric.user_id == effective_uid))
+        ).scalars().all()
+    }
     for date_str, m in metrics_by_date.items():
         if not isinstance(m, dict):
             continue
-        db.add(
-            DailyMetric(
-                user_id=effective_uid,
-                record_date=str(date_str),
-                steps=int(m.get("steps", 0) or 0),
-                water_ml=int(m.get("waterMl", 0) or 0),
-                sleep_min=int(m.get("sleepMin", 0) or 0),
-                weight_kg=float(m.get("weightKg", prof.current_weight_kg) or prof.current_weight_kg),
-                extra_burn_kcal=int(m.get("extraBurnKcal", 0) or 0),
-            )
-        )
+        ds = str(date_str)
+        row = existing_metrics.get(ds)
+        if not row:
+            row = DailyMetric(user_id=effective_uid, record_date=ds)
+            db.add(row)
+        row.steps = int(m.get("steps", 0) or 0)
+        row.water_ml = int(m.get("waterMl", 0) or 0)
+        row.sleep_min = int(m.get("sleepMin", 0) or 0)
+        row.weight_kg = float(m.get("weightKg", prof.current_weight_kg) or prof.current_weight_kg)
+        row.extra_burn_kcal = int(m.get("extraBurnKcal", 0) or 0)
 
-    await db.execute(delete(WorkoutLog).where(WorkoutLog.user_id == effective_uid))
-    await db.flush()
+    # Incremental UPSERT for workout_logs
+    existing_workouts = {
+        w.id: w
+        for w in (
+            await db.execute(select(WorkoutLog).where(WorkoutLog.user_id == effective_uid))
+        ).scalars().all()
+    }
+    incoming_wk_ids: set[str] = set()
     for w in workout_logs:
-        if isinstance(w, dict) and w.get("id"):
+        if not isinstance(w, dict) or not w.get("id"):
+            continue
+        wid = str(w["id"])
+        incoming_wk_ids.add(wid)
+        existing_w = existing_workouts.get(wid)
+        if existing_w:
+            existing_w.record_date = str(w.get("date", existing_w.record_date))
+            existing_w.title = str(w.get("title", existing_w.title))
+            existing_w.duration_min = int(w.get("durationMin", existing_w.duration_min) or 0)
+            existing_w.kcal = int(w.get("kcal", existing_w.kcal) or 0)
+            existing_w.completed_sets = int(w.get("completedSets", existing_w.completed_sets) or 0)
+            existing_w.total_volume_kg = float(w.get("totalVolumeKg", existing_w.total_volume_kg) or 0)
+        else:
             await repo.add_workout_log(effective_uid, w)
+    for wid, ew in existing_workouts.items():
+        if wid not in incoming_wk_ids:
+            await db.delete(ew)
 
     await db.commit()
     return {"ok": True, "userId": effective_uid, "savedAt": datetime.utcnow().isoformat() + "Z"}

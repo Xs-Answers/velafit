@@ -794,3 +794,107 @@ class AgentService:
             "model": model,
             "latencyMs": latency_ms,
         }
+
+    async def chat_stream(
+        self,
+        user_id: str,
+        message: str,
+        *,
+        session_id: Optional[str] = None,
+        selected_date: Optional[str] = None,
+        mode: str = "chat",
+    ):
+        """Async generator emitting real-time SSE events (status -> tool -> delta -> done)."""
+        import asyncio
+
+        def _sse(event: str, data: Dict[str, Any]) -> str:
+            return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+        t0 = time.perf_counter()
+        yield _sse("status", {"stage": "context", "text": "正在读取你的档案、今日热量缺口与课表…"})
+
+        date_str = selected_date or datetime.now().strftime("%Y-%m-%d")
+        clean_msg = message.strip() or "帮我看看今天的饮食和训练安排"
+        session = await self.repo.get_or_create_agent_session(user_id, session_id, clean_msg)
+        prior_rows = await self.repo.get_session_messages(user_id, session.id, limit=12)
+        history = [{"role": m.role, "content": m.content} for m in prior_rows]
+        await self.repo.append_agent_message(session.id, user_id, "user", clean_msg)
+
+        ctx = await self._build_user_context(user_id, date_str)
+        yield _sse("status", {"stage": "reasoning", "text": "正在分析意图并调度 Orea 确定性工具…"})
+
+        system_prompt = (
+            "你是 Orea（吃 + 练）App 的首席 AI 营养与训练教练 Agent。\n"
+            "你深度了解用户档案、1,780 条食物库与 1,324 条动作库，拥有直接读写数据库的确定性工具。\n"
+            "铁律：\n"
+            "1. 当用户说自己吃了什么，必须调用 `log_meal` 工具落库（严禁自己心算热量）。\n"
+            "2. 当用户报体重、喝水、步数、睡眠、体脂、腰围或目标体重，必须调用 `log_daily_metrics` 工具落库。\n"
+            "3. 当用户说自己刚跑了步/做了运动，必须调用 `log_workout` 工具落库。\n"
+            "4. 当用户要定制训练计划（如7日减脂、肩颈放松、薄肌训练），必须调用 `generate_workout_plan` 工具。\n"
+            "5. 一句话里包含多个意图时，可以并行调用多个工具一次性完成。\n"
+            "6. 回复温暖、专业、精炼（120~220字），绝不提付费或会员。\n"
+            f"当前用户实时上下文：{json.dumps(ctx, ensure_ascii=False)}"
+        )
+
+        tool_calls_log: List[Dict[str, Any]] = []
+        actions_out: List[Dict[str, Any]] = []
+        state_patch: Dict[str, Any] = {}
+        provider = "local-coach"
+        model = "orea-deterministic-agent"
+        reply = ""
+
+        settings = get_settings()
+        if settings.effective_openai_key:
+            try:
+                reply, model = await self._run_openai_loop(
+                    user_id, date_str, system_prompt, history, clean_msg, tool_calls_log, actions_out, state_patch
+                )
+                provider = "cloud-llm"
+            except Exception:
+                reply = await self._run_local_fallback(
+                    user_id, date_str, clean_msg, mode, tool_calls_log, actions_out, state_patch
+                )
+        else:
+            reply = await self._run_local_fallback(
+                user_id, date_str, clean_msg, mode, tool_calls_log, actions_out, state_patch
+            )
+
+        for tc in tool_calls_log:
+            yield _sse("tool", {"name": tc["name"], "ok": tc["ok"]})
+
+        # Stream reply text in smooth chunks for immediate visual cadence
+        chunk_size = 12
+        for i in range(0, len(reply), chunk_size):
+            yield _sse("delta", {"text": reply[i : i + chunk_size]})
+            await asyncio.sleep(0.015)
+
+        latency_ms = int((time.perf_counter() - t0) * 1000)
+        await self.repo.append_agent_message(
+            session.id,
+            user_id,
+            "assistant",
+            reply,
+            tool_calls=tool_calls_log,
+            actions=actions_out,
+            provider=provider,
+            model=model,
+            latency_ms=latency_ms,
+        )
+        await self.db.commit()
+
+        suggested_plan = next((a["plan"] for a in actions_out if a["type"] == "PLAN_GENERATED"), None)
+        yield _sse(
+            "done",
+            {
+                "ok": True,
+                "sessionId": session.id,
+                "reply": reply,
+                "actions": actions_out,
+                "statePatch": state_patch,
+                "suggestedPlan": suggested_plan,
+                "toolCalls": tool_calls_log,
+                "provider": provider,
+                "model": model,
+                "latencyMs": latency_ms,
+            },
+        )

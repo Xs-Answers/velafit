@@ -390,6 +390,76 @@ export async function sendAgentMessage(opts: {
   return (await res.json()) as AgentChatReply
 }
 
+export async function streamAgentMessage(
+  opts: {
+    message: string
+    sessionId?: string
+    selectedDate?: string
+    mode?: 'chat' | 'diet_insight' | 'period_insight' | 'generate_plan'
+    stateSnapshot?: OreaState
+  },
+  callbacks: {
+    onStatus?: (text: string) => void
+    onTool?: (name: string, ok: boolean) => void
+    onDelta?: (chunk: string) => void
+  }
+): Promise<AgentChatReply> {
+  const base = getApiBase()
+  const res = await fetch(`${base}/api/v1/agent/chat/stream`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+    body: JSON.stringify({
+      message: opts.message,
+      sessionId: opts.sessionId,
+      selectedDate: opts.selectedDate ?? opts.stateSnapshot?.selectedDate,
+      mode: opts.mode ?? 'chat'
+    }),
+    signal: AbortSignal.timeout(45000)
+  })
+  if (!res.ok || !res.body) {
+    return sendAgentMessage(opts)
+  }
+
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder('utf-8')
+  let buffer = ''
+  let currentEvent = ''
+  let finalReply: AgentChatReply | null = null
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    const lines = buffer.split('\n')
+    buffer = lines.pop() ?? ''
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim()
+      if (!line) {
+        currentEvent = ''
+        continue
+      }
+      if (line.startsWith('event:')) {
+        currentEvent = line.slice(6).trim()
+      } else if (line.startsWith('data:')) {
+        const jsonStr = line.slice(5).trim()
+        try {
+          const payload = JSON.parse(jsonStr)
+          if (currentEvent === 'status' && payload.text) callbacks.onStatus?.(String(payload.text))
+          else if (currentEvent === 'tool' && payload.name) callbacks.onTool?.(String(payload.name), Boolean(payload.ok))
+          else if (currentEvent === 'delta' && payload.text) callbacks.onDelta?.(String(payload.text))
+          else if (currentEvent === 'done') finalReply = payload as AgentChatReply
+        } catch {
+          // ignore partial JSON
+        }
+      }
+    }
+  }
+
+  if (finalReply) return finalReply
+  throw new Error('SSE stream ended without final payload')
+}
+
 export async function fetchAgentSessions(): Promise<AgentSessionSummary[]> {
   try {
     const res = await fetch(`${getApiBase()}/api/v1/agent/sessions`, {

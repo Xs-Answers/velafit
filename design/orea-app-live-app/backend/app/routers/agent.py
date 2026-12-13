@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.database import get_db
@@ -24,6 +25,29 @@ async def agent_chat(
         session_id=payload.sessionId,
         selected_date=date_str,
         mode=payload.mode,
+    )
+
+
+@router.post("/api/agent/chat/stream", dependencies=[Depends(rate_limit("agent_chat", 20, 60))])
+@router.post("/api/v1/agent/chat/stream", dependencies=[Depends(rate_limit("agent_chat", 20, 60))])
+async def agent_chat_stream(
+    payload: AgentChatRequest,
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Server-Sent Events (SSE) streaming endpoint for real-time tool progress and reply streaming."""
+    date_str = payload.selectedDate or (payload.context or {}).get("selectedDate")
+    gen = AgentService(db).chat_stream(
+        user_id=uid,
+        message=payload.effective_message,
+        session_id=payload.sessionId,
+        selected_date=date_str,
+        mode=payload.mode,
+    )
+    return StreamingResponse(
+        gen,
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 

@@ -5,7 +5,7 @@ import {
   applyAgentPlan,
   fetchAgentSessionMessages,
   fetchAgentSessions,
-  sendAgentMessage,
+  streamAgentMessage,
   type AgentActionCard,
   type AgentSessionSummary
 } from '../lib/api'
@@ -38,6 +38,7 @@ export default function Agent() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
+  const [streamStatus, setStreamStatus] = useState('')
   const [listening, setListening] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [sessions, setSessions] = useState<AgentSessionSummary[]>([])
@@ -84,41 +85,61 @@ export default function Agent() {
     void triggerHaptic('light')
     setInput('')
     const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: text }
-    setMessages((prev) => [...prev, userMsg])
+    const assistantId = `a-${Date.now()}`
+    setMessages((prev) => [...prev, userMsg, { id: assistantId, role: 'assistant', content: '' }])
     setBusy(true)
+    setStreamStatus('正在连接 Orea Coach Agent…')
 
     try {
-      const res = await sendAgentMessage({
-        message: text,
-        sessionId,
-        selectedDate: store.selectedDate,
-        stateSnapshot: store
-      })
+      const res = await streamAgentMessage(
+        {
+          message: text,
+          sessionId,
+          selectedDate: store.selectedDate,
+          stateSnapshot: store
+        },
+        {
+          onStatus: (st) => setStreamStatus(st),
+          onTool: (name) => setStreamStatus(`已执行工具 ${name}…`),
+          onDelta: (chunk) => {
+            setStreamStatus('')
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, content: m.content + chunk } : m))
+            )
+          }
+        }
+      )
       if (res.sessionId) setSessionId(res.sessionId)
       mergeStatePatch(res.statePatch)
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          content: res.reply,
-          actions: res.actions,
-          toolCalls: res.toolCalls,
-          provider: res.provider,
-          model: res.model,
-          latencyMs: (res as { latencyMs?: number }).latencyMs
-        }
-      ])
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId
+            ? {
+                ...m,
+                content: res.reply,
+                actions: res.actions,
+                toolCalls: res.toolCalls,
+                provider: res.provider,
+                model: res.model,
+                latencyMs: (res as { latencyMs?: number }).latencyMs
+              }
+            : m
+        )
+      )
       if (res.actions && res.actions.length > 0) {
         void triggerHaptic('success')
       }
     } catch {
-      setMessages((prev) => [
-        ...prev,
-        { id: `e-${Date.now()}`, role: 'assistant', content: '网络开了个小差，请确认后端服务已启动后重试。' }
-      ])
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId
+            ? { ...m, content: '网络开了个小差，请确认后端服务已启动后重试。' }
+            : m
+        )
+      )
     } finally {
       setBusy(false)
+      setStreamStatus('')
     }
   }
 
@@ -331,10 +352,10 @@ export default function Agent() {
                 ))}
               </div>
             ))}
-            {busy ? (
+            {busy && streamStatus ? (
               <div className="ag-msg is-assistant">
-                <div className="ag-bubble" style={{ color: 'var(--muted)' }}>
-                  Orea Coach 正在查库核算并执行…
+                <div className="ag-bubble" style={{ color: 'var(--muted)', fontSize: 13 }}>
+                  ⏳ {streamStatus}
                 </div>
               </div>
             ) : null}
