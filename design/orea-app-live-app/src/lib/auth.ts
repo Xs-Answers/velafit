@@ -3,9 +3,11 @@ import { useSyncExternalStore } from 'react'
 export type AuthUser = {
   id: string
   username: string
+  phone?: string | null
   nickname: string
   avatarUrl?: string | null
   isGuest: boolean
+  phoneBound?: boolean
   wechatBound?: boolean
   providers?: string[]
   joinedDays: number
@@ -226,6 +228,51 @@ export async function loginWithWeChat(opts?: {
     return { ok: true, user: data.user, isNewUser: Boolean(data.isNewUser) }
   } catch {
     return { ok: false, error: '无法连接服务器完成微信登录' }
+  }
+}
+
+export async function sendSmsCode(
+  phone: string
+): Promise<{ ok: boolean; cooldown?: number; debugCode?: string; error?: string }> {
+  try {
+    const res = await fetch(`${getAuthApiBase()}/api/v1/auth/sms/send`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ phone }),
+      signal: AbortSignal.timeout(8000)
+    })
+    const data = await res.json()
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.detail || '发送验证码失败' }
+    }
+    return { ok: true, cooldown: data.cooldown ?? 60, debugCode: data.debugCode }
+  } catch {
+    return { ok: false, error: '无法连接服务器发送短信验证码' }
+  }
+}
+
+export async function loginWithSms(opts: {
+  phone: string
+  code: string
+  nickname?: string
+  bindCurrent?: boolean
+}): Promise<{ ok: boolean; user?: AuthUser; isNewUser?: boolean; error?: string }> {
+  try {
+    const endpoint = opts.bindCurrent ? '/api/v1/auth/sms/bind' : '/api/v1/auth/sms/login'
+    const res = await fetch(`${getAuthApiBase()}${endpoint}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+      body: JSON.stringify({ phone: opts.phone, code: opts.code, nickname: opts.nickname }),
+      signal: AbortSignal.timeout(8000)
+    })
+    const data = await res.json()
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.detail || '短信登录失败' }
+    }
+    saveAuth({ token: data.accessToken || data.token, refreshToken: data.refreshToken ?? null, user: data.user })
+    return { ok: true, user: data.user, isNewUser: Boolean(data.isNewUser) }
+  } catch {
+    return { ok: false, error: '无法连接服务器完成短信登录' }
   }
 }
 

@@ -39,6 +39,17 @@ class WeChatLoginRequest(BaseModel):
     deviceInfo: Optional[str] = Field(default=None, max_length=160)
 
 
+class SmsSendRequest(BaseModel):
+    phone: str = Field(min_length=11, max_length=20)
+
+
+class SmsLoginRequest(BaseModel):
+    phone: str = Field(min_length=11, max_length=20)
+    code: str = Field(min_length=4, max_length=8)
+    nickname: Optional[str] = Field(default=None, max_length=64)
+    deviceInfo: Optional[str] = Field(default=None, max_length=160)
+
+
 class StateSyncPayload(BaseModel):
     userId: Optional[str] = Field(default=None)
     state: Dict[str, Any]

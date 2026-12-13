@@ -60,6 +60,15 @@ class Settings(BaseSettings):
     wechat_redirect_uri: str = ""
     wechat_mock_enabled: bool = True
 
+    # Phone SMS Verification Login (Aliyun SMS / Webhook / Sandbox Mock)
+    sms_provider: str = "mock"
+    sms_mock_enabled: bool = True
+    sms_webhook_url: str = ""
+    aliyun_sms_access_key_id: str = ""
+    aliyun_sms_access_key_secret: str = ""
+    aliyun_sms_sign_name: str = ""
+    aliyun_sms_template_code: str = ""
+
     # LLM Providers (OpenAI-compatible DashScope/DeepSeek/OpenAI & Google Gemini)
     openai_api_key: str = ""
     openai_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"

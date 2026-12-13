@@ -14,6 +14,7 @@ from ..core.security import (
 )
 from ..models.entities import User, UserOAuthIdentity, UserProfile
 from ..repositories.orea_repo import OreaRepository
+from .sms_service import sms_service
 from .wechat_client import wechat_client
 
 
@@ -21,7 +22,12 @@ def serialize_user(user: User) -> Dict[str, Any]:
     joined_days = max(1, (utcnow() - user.created_at).days + 1)
     providers = [ident.provider for ident in (user.identities or [])]
     primary_username = user.id
+    phone_number = None
     for ident in (user.identities or []):
+        if ident.provider == "phone":
+            phone_number = ident.identifier
+            primary_username = ident.identifier
+            break
         if ident.provider == "password":
             primary_username = ident.identifier
             break
@@ -29,10 +35,12 @@ def serialize_user(user: User) -> Dict[str, Any]:
     return {
         "id": user.id,
         "username": primary_username,
+        "phone": phone_number,
         "nickname": user.nickname,
         "avatarUrl": user.avatar_url,
         "isGuest": user.is_guest,
         "providers": providers,
+        "phoneBound": bool(phone_number),
         "wechatBound": any(p.startswith("wechat") for p in providers),
         "joinedDays": joined_days,
         "createdAt": user.created_at.isoformat() + "Z",
@@ -184,6 +192,56 @@ class AuthService:
             await self.db.flush()
 
         res = await self._issue_token_pair(user, openid, provider, device_info)
+        res["isNewUser"] = is_new_user
+        return res
+
+    async def sms_login(
+        self,
+        phone: str,
+        code: str,
+        nickname: Optional[str] = None,
+        device_info: Optional[str] = None,
+        bind_to_user_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        verified_phone = await sms_service.verify_code(phone, code)
+        ident = await self.repo.find_identity("phone", verified_phone)
+        is_new_user = False
+
+        if bind_to_user_id:
+            if ident and ident.user_id != bind_to_user_id:
+                raise HTTPException(status_code=409, detail="该手机号已绑定其他 Orea 账号")
+            user = await self.repo.get_user_by_id(bind_to_user_id)
+            if not user:
+                raise HTTPException(status_code=404, detail="当前用户不存在")
+            user.is_guest = False
+            if not ident:
+                self.db.add(
+                    UserOAuthIdentity(
+                        user_id=user.id,
+                        provider="phone",
+                        identifier=verified_phone,
+                    )
+                )
+            await self.db.flush()
+        elif ident:
+            user = ident.user
+        else:
+            is_new_user = True
+            uid = f"p_{uuid.uuid4().hex[:16]}"
+            default_nick = (nickname or "").strip() or f"Orea_{verified_phone[-4:]}"
+            user = User(id=uid, nickname=default_nick, is_guest=False)
+            self.db.add(user)
+            self.db.add(UserProfile(user_id=uid))
+            self.db.add(
+                UserOAuthIdentity(
+                    user_id=uid,
+                    provider="phone",
+                    identifier=verified_phone,
+                )
+            )
+            await self.db.flush()
+
+        res = await self._issue_token_pair(user, verified_phone, "phone", device_info)
         res["isNewUser"] = is_new_user
         return res
 

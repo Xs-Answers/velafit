@@ -19,6 +19,9 @@ type ChatMessage = {
   content: string
   actions?: AgentActionCard[]
   toolCalls?: { name: string; ok: boolean }[]
+  provider?: string
+  model?: string
+  latencyMs?: number
 }
 
 const QUICK_PROMPTS = [
@@ -100,7 +103,10 @@ export default function Agent() {
           role: 'assistant',
           content: res.reply,
           actions: res.actions,
-          toolCalls: res.toolCalls
+          toolCalls: res.toolCalls,
+          provider: res.provider,
+          model: res.model,
+          latencyMs: (res as { latencyMs?: number }).latencyMs
         }
       ])
       if (res.actions && res.actions.length > 0) {
@@ -234,6 +240,15 @@ export default function Agent() {
             {messages.map((m) => (
               <div key={m.id} className={`ag-msg is-${m.role}`}>
                 <div className="ag-bubble">{m.content}</div>
+                {m.role === 'assistant' && m.model ? (
+                  <div style={{ fontSize: 11, color: 'var(--muted)', paddingLeft: 4 }}>
+                    ⚡ {m.model}
+                    {m.latencyMs ? ` · ${(m.latencyMs / 1000).toFixed(1)}s` : ''}
+                    {m.toolCalls && m.toolCalls.length > 0
+                      ? ` · 调用 ${m.toolCalls.map((t) => t.name).join(', ')}`
+                      : ''}
+                  </div>
+                ) : null}
                 {m.actions?.map((act, idx) => (
                   <div key={`${m.id}-act-${idx}`} className="ag-action-card">
                     <div className="ag-action-head">

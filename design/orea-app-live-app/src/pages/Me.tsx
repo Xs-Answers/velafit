@@ -4,7 +4,7 @@ import { Statusbar, Tabbar } from '../components'
 import { AmbientBackdrop } from '../components/LiquidVisuals'
 import { getApiBase, setApiBase, testApiConnection } from '../lib/api'
 import { openAndroidHealthConnect, switchLauncherIcon, triggerHaptic } from '../lib/native'
-import { loginAccount, loginAsGuest, loginWithWeChat, logoutAccount, registerAccount, useAuth } from '../lib/auth'
+import { loginAccount, loginAsGuest, loginWithSms, loginWithWeChat, logoutAccount, registerAccount, sendSmsCode, useAuth } from '../lib/auth'
 import { hydrateFromDatabase, oreaActions, TODAY_DATE, useOreaStore, type UserProfile } from '../lib/store'
 import './me.css'
 
@@ -88,13 +88,23 @@ export default function Me() {
   const [cloudTestMsg, setCloudTestMsg] = useState('')
   const [cloudTesting, setCloudTesting] = useState(false)
 
-  // Lightweight JWT auth form state
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
+  // Lightweight JWT + Phone SMS auth form state
+  const [authMode, setAuthMode] = useState<'sms' | 'login' | 'register'>('sms')
+  const [smsPhone, setSmsPhone] = useState('')
+  const [smsCode, setSmsCode] = useState('')
+  const [smsCooldown, setSmsCooldown] = useState(0)
+  const [smsHint, setSmsHint] = useState('')
   const [authUser, setAuthUser] = useState('')
   const [authPass, setAuthPass] = useState('')
   const [authNick, setAuthNick] = useState('')
   const [authBusy, setAuthBusy] = useState(false)
   const [authErr, setAuthErr] = useState('')
+
+  useEffect(() => {
+    if (smsCooldown <= 0) return
+    const t = window.setInterval(() => setSmsCooldown((c) => (c <= 1 ? 0 : c - 1)), 1000)
+    return () => window.clearInterval(t)
+  }, [smsCooldown])
 
   // Profile editor draft
   const [pName, setPName] = useState(profile.name)
@@ -1467,6 +1477,17 @@ export default function Me() {
                     <div className="segmented" role="tablist">
                       <a
                         href="#"
+                        aria-current={authMode === 'sms' ? 'true' : undefined}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          setAuthMode('sms')
+                          setAuthErr('')
+                        }}
+                      >
+                        短信登录
+                      </a>
+                      <a
+                        href="#"
                         aria-current={authMode === 'login' ? 'true' : undefined}
                         onClick={(e) => {
                           e.preventDefault()
@@ -1474,7 +1495,7 @@ export default function Me() {
                           setAuthErr('')
                         }}
                       >
-                        登录
+                        密码登录
                       </a>
                       <a
                         href="#"
@@ -1489,67 +1510,161 @@ export default function Me() {
                       </a>
                     </div>
 
-                    <input
-                      value={authUser}
-                      onChange={(e) => setAuthUser(e.target.value)}
-                      placeholder="账号 / 手机号 / 邮箱"
-                      style={{
-                        height: '42px',
-                        padding: '0 12px',
-                        borderRadius: 'var(--r-sm)',
-                        border: '1px solid var(--line-strong)',
-                        background: 'var(--surface-2)',
-                        color: 'var(--ink)',
-                        fontSize: 'var(--fs-14, 14px)'
-                      }}
-                    />
-                    <input
-                      type="password"
-                      value={authPass}
-                      onChange={(e) => setAuthPass(e.target.value)}
-                      placeholder="密码（至少 4 位）"
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') void handleAuthSubmit()
-                      }}
-                      style={{
-                        height: '42px',
-                        padding: '0 12px',
-                        borderRadius: 'var(--r-sm)',
-                        border: '1px solid var(--line-strong)',
-                        background: 'var(--surface-2)',
-                        color: 'var(--ink)',
-                        fontSize: 'var(--fs-14, 14px)'
-                      }}
-                    />
-                    {authMode === 'register' ? (
-                      <input
-                        value={authNick}
-                        onChange={(e) => setAuthNick(e.target.value)}
-                        placeholder="昵称（选填）"
-                        style={{
-                          height: '42px',
-                          padding: '0 12px',
-                          borderRadius: 'var(--r-sm)',
-                          border: '1px solid var(--line-strong)',
-                          background: 'var(--surface-2)',
-                          color: 'var(--ink)',
-                          fontSize: 'var(--fs-14, 14px)'
-                        }}
-                      />
-                    ) : null}
+                    {authMode === 'sms' ? (
+                      <>
+                        <input
+                          type="tel"
+                          maxLength={11}
+                          value={smsPhone}
+                          onChange={(e) => setSmsPhone(e.target.value.replace(/\D/g, '').slice(0, 11))}
+                          placeholder="请输入 11 位手机号"
+                          style={{
+                            height: '42px',
+                            padding: '0 12px',
+                            borderRadius: 'var(--r-sm)',
+                            border: '1px solid var(--line-strong)',
+                            background: 'var(--surface-2)',
+                            color: 'var(--ink)',
+                            fontSize: 'var(--fs-14, 14px)'
+                          }}
+                        />
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={smsCode}
+                            onChange={(e) => setSmsCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            placeholder="6 位短信验证码"
+                            style={{
+                              flex: 1,
+                              height: '42px',
+                              padding: '0 12px',
+                              borderRadius: 'var(--r-sm)',
+                              border: '1px solid var(--line-strong)',
+                              background: 'var(--surface-2)',
+                              color: 'var(--ink)',
+                              fontSize: 'var(--fs-14, 14px)'
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-soft"
+                            disabled={authBusy || smsCooldown > 0}
+                            style={{ whiteSpace: 'nowrap', padding: '0 14px', height: '42px', fontSize: '13px' }}
+                            onClick={async () => {
+                              setAuthErr('')
+                              setSmsHint('')
+                              const r = await sendSmsCode(smsPhone)
+                              if (r.ok) {
+                                setSmsCooldown(r.cooldown ?? 60)
+                                if (r.debugCode) {
+                                  setSmsCode(r.debugCode)
+                                  setSmsHint(`沙箱验证码：${r.debugCode}（已自动填入，5分钟有效）`)
+                                } else {
+                                  setSmsHint('短信验证码已发送，请注意查收')
+                                }
+                              } else {
+                                setAuthErr(r.error || '发送失败')
+                              }
+                            }}
+                          >
+                            {smsCooldown > 0 ? `${smsCooldown}s 后重发` : '获取验证码'}
+                          </button>
+                        </div>
+                        {smsHint ? (
+                          <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--c-ok-deep, #059669)' }}>{smsHint}</p>
+                        ) : null}
+                        {authErr ? (
+                          <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--c-alert-deep)' }}>{authErr}</p>
+                        ) : null}
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-block"
+                          disabled={authBusy || smsPhone.length !== 11 || smsCode.length < 4}
+                          onClick={async () => {
+                            setAuthBusy(true)
+                            setAuthErr('')
+                            const r = await loginWithSms({ phone: smsPhone, code: smsCode })
+                            setAuthBusy(false)
+                            if (r.ok && r.user) {
+                              void hydrateFromDatabase()
+                              void triggerHaptic('success')
+                              showToast(`短信登录成功 · 欢迎 ${r.user.nickname}`)
+                              setSheet(null)
+                            } else {
+                              setAuthErr(r.error || '短信登录失败')
+                            }
+                          }}
+                        >
+                          {authBusy ? '验证中…' : '手机验证码一键登录'}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <input
+                          value={authUser}
+                          onChange={(e) => setAuthUser(e.target.value)}
+                          placeholder="账号 / 手机号 / 邮箱"
+                          style={{
+                            height: '42px',
+                            padding: '0 12px',
+                            borderRadius: 'var(--r-sm)',
+                            border: '1px solid var(--line-strong)',
+                            background: 'var(--surface-2)',
+                            color: 'var(--ink)',
+                            fontSize: 'var(--fs-14, 14px)'
+                          }}
+                        />
+                        <input
+                          type="password"
+                          value={authPass}
+                          onChange={(e) => setAuthPass(e.target.value)}
+                          placeholder="密码（至少 4 位）"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') void handleAuthSubmit()
+                          }}
+                          style={{
+                            height: '42px',
+                            padding: '0 12px',
+                            borderRadius: 'var(--r-sm)',
+                            border: '1px solid var(--line-strong)',
+                            background: 'var(--surface-2)',
+                            color: 'var(--ink)',
+                            fontSize: 'var(--fs-14, 14px)'
+                          }}
+                        />
+                        {authMode === 'register' ? (
+                          <input
+                            value={authNick}
+                            onChange={(e) => setAuthNick(e.target.value)}
+                            placeholder="昵称（选填）"
+                            style={{
+                              height: '42px',
+                              padding: '0 12px',
+                              borderRadius: 'var(--r-sm)',
+                              border: '1px solid var(--line-strong)',
+                              background: 'var(--surface-2)',
+                              color: 'var(--ink)',
+                              fontSize: 'var(--fs-14, 14px)'
+                            }}
+                          />
+                        ) : null}
 
-                    {authErr ? (
-                      <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--c-alert-deep)' }}>{authErr}</p>
-                    ) : null}
+                        {authErr ? (
+                          <p style={{ margin: 0, fontSize: 'var(--fs-12)', color: 'var(--c-alert-deep)' }}>{authErr}</p>
+                        ) : null}
 
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-block"
-                      disabled={authBusy}
-                      onClick={() => void handleAuthSubmit()}
-                    >
-                      {authBusy ? '提交中…' : authMode === 'register' ? '注册并登录' : '登录并同步数据库'}
-                    </button>
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-block"
+                          disabled={authBusy}
+                          onClick={() => void handleAuthSubmit()}
+                        >
+                          {authBusy ? '提交中…' : authMode === 'register' ? '注册并登录' : '登录并同步数据库'}
+                        </button>
+                      </>
+                    )}
                     <button
                       type="button"
                       className="btn btn-block"

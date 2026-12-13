@@ -10,9 +10,12 @@ from ..schemas.dto import (
     LogoutRequest,
     RefreshTokenRequest,
     RegisterRequest,
+    SmsLoginRequest,
+    SmsSendRequest,
     WeChatLoginRequest,
 )
 from ..services.auth_service import AuthService, serialize_user
+from ..services.sms_service import sms_service
 from ..services.wechat_client import wechat_client
 from .deps import require_auth_payload
 
@@ -84,6 +87,39 @@ async def wechat_login(payload: WeChatLoginRequest, db: AsyncSession = Depends(g
         state=payload.state,
         mock_nickname=payload.mockNickname,
         device_info=payload.deviceInfo,
+    )
+
+
+@router.post("/api/auth/sms/send")
+@router.post("/api/v1/auth/sms/send")
+async def sms_send(payload: SmsSendRequest):
+    return await sms_service.send_code(payload.phone)
+
+
+@router.post("/api/auth/sms/login")
+@router.post("/api/v1/auth/sms/login")
+async def sms_login(payload: SmsLoginRequest, db: AsyncSession = Depends(get_db)):
+    return await AuthService(db).sms_login(
+        phone=payload.phone,
+        code=payload.code,
+        nickname=payload.nickname,
+        device_info=payload.deviceInfo,
+    )
+
+
+@router.post("/api/auth/sms/bind")
+@router.post("/api/v1/auth/sms/bind")
+async def sms_bind(
+    payload: SmsLoginRequest,
+    token_payload: Dict[str, Any] = Depends(require_auth_payload),
+    db: AsyncSession = Depends(get_db),
+):
+    return await AuthService(db).sms_login(
+        phone=payload.phone,
+        code=payload.code,
+        nickname=payload.nickname,
+        device_info=payload.deviceInfo,
+        bind_to_user_id=str(token_payload["sub"]),
     )
 
 

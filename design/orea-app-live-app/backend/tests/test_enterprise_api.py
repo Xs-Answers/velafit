@@ -175,3 +175,27 @@ async def test_agent_three_core_one_sentence_flows(client: AsyncClient):
     assert st["metricsByDate"]["2026-12-13"]["waterMl"] == 500
     assert st["metricsByDate"]["2026-12-13"]["sleepMin"] == 450
     assert len(st["workoutLogs"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_phone_sms_login_and_cooldown(client: AsyncClient):
+    send = await client.post("/api/v1/auth/sms/send", json={"phone": "13800138000"})
+    assert send.status_code == 200
+    s_data = send.json()
+    assert s_data["ok"] is True
+    code = s_data["debugCode"]
+    assert len(code) == 6
+
+    # Cooldown must block immediate resend
+    again = await client.post("/api/v1/auth/sms/send", json={"phone": "13800138000"})
+    assert again.status_code == 429
+
+    # Login with verified code
+    login = await client.post("/api/v1/auth/sms/login", json={"phone": "13800138000", "code": code})
+    assert login.status_code == 200
+    l_data = login.json()
+    assert l_data["ok"] is True
+    assert l_data["user"]["phoneBound"] is True
+    assert l_data["user"]["phone"] == "13800138000"
+    assert l_data["refreshToken"]
+
