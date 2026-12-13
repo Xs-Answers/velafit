@@ -44,6 +44,8 @@ export default function Agent() {
   const [sessions, setSessions] = useState<AgentSessionSummary[]>([])
   const [appliedPlanIds, setAppliedPlanIds] = useState<Record<string, boolean>>({})
   const [toast, setToast] = useState('')
+  const [lastPrompt, setLastPrompt] = useState('')
+  const abortRef = useRef<AbortController | null>(null)
   const endRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -79,16 +81,27 @@ export default function Agent() {
     })
   }
 
+  const handleStopStream = () => {
+    abortRef.current?.abort()
+    abortRef.current = null
+    setBusy(false)
+    setStreamStatus('')
+    setToast('已停止生成')
+  }
+
   const handleSend = async (rawText?: string) => {
     const text = (rawText ?? input).trim()
     if (!text || busy) return
     void triggerHaptic('light')
     setInput('')
+    setLastPrompt(text)
     const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: text }
     const assistantId = `a-${Date.now()}`
     setMessages((prev) => [...prev, userMsg, { id: assistantId, role: 'assistant', content: '' }])
     setBusy(true)
     setStreamStatus('正在连接 Orea Coach Agent…')
+    const controller = new AbortController()
+    abortRef.current = controller
 
     try {
       const res = await streamAgentMessage(
@@ -96,7 +109,8 @@ export default function Agent() {
           message: text,
           sessionId,
           selectedDate: store.selectedDate,
-          stateSnapshot: store
+          stateSnapshot: store,
+          signal: controller.signal
         },
         {
           onStatus: (st) => setStreamStatus(st),
@@ -129,15 +143,17 @@ export default function Agent() {
       if (res.actions && res.actions.length > 0) {
         void triggerHaptic('success')
       }
-    } catch {
+    } catch (err) {
+      const aborted = (err as Error)?.name === 'AbortError'
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
-            ? { ...m, content: '网络开了个小差，请确认后端服务已启动后重试。' }
+            ? { ...m, content: aborted ? (m.content || '已停止本次生成。') : '网络开了个小差，请确认后端服务已启动后重试。' }
             : m
         )
       )
     } finally {
+      abortRef.current = null
       setBusy(false)
       setStreamStatus('')
     }
@@ -354,9 +370,26 @@ export default function Agent() {
             ))}
             {busy && streamStatus ? (
               <div className="ag-msg is-assistant">
-                <div className="ag-bubble" style={{ color: 'var(--muted)', fontSize: 13 }}>
-                  ⏳ {streamStatus}
+                <div className="ag-bubble" style={{ color: 'var(--muted)', fontSize: 13, display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span>⏳ {streamStatus}</span>
+                  <button
+                    type="button"
+                    onClick={handleStopStream}
+                    style={{ border: '1px solid var(--line)', background: 'var(--surface-2)', color: 'var(--ink)', borderRadius: 999, padding: '3px 10px', fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}
+                  >
+                    停止生成
+                  </button>
                 </div>
+              </div>
+            ) : !busy && lastPrompt && messages.length > 0 ? (
+              <div style={{ display: 'flex', justifyContent: 'flex-start', paddingLeft: 4 }}>
+                <button
+                  type="button"
+                  onClick={() => void handleSend(lastPrompt)}
+                  style={{ border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--muted)', borderRadius: 999, padding: '5px 12px', fontSize: 12, cursor: 'pointer' }}
+                >
+                  ↻ 重新生成上一条
+                </button>
               </div>
             ) : null}
             <div ref={endRef} />

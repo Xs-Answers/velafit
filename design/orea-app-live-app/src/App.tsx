@@ -1,23 +1,25 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { isNativeAndroid, triggerHaptic } from './lib/native'
 import { useOreaStore } from './lib/store'
 import Home from './pages/Home'
-import Nutrition from './pages/Nutrition'
-import Scan from './pages/Scan'
-import Workout from './pages/Workout'
-import Session from './pages/Session'
-import Exercise from './pages/Exercise'
-import Library from './pages/Library'
-import Insights from './pages/Insights'
-import Me from './pages/Me'
-import MealsCalendar from './pages/MealsCalendar'
-import PlanEditor from './pages/PlanEditor'
-import OnboardingGender from './pages/OnboardingGender'
-import OnboardingHeight from './pages/OnboardingHeight'
-import OnboardingGoalweight from './pages/OnboardingGoalweight'
-import OnboardingActivity from './pages/OnboardingActivity'
-import Agent from './pages/Agent'
+
+// Route-level code splitting: keeps initial bundle lightweight (<200KB) for fast Android WebView cold start
+const Nutrition = lazy(() => import('./pages/Nutrition'))
+const Scan = lazy(() => import('./pages/Scan'))
+const Workout = lazy(() => import('./pages/Workout'))
+const Session = lazy(() => import('./pages/Session'))
+const Exercise = lazy(() => import('./pages/Exercise'))
+const Library = lazy(() => import('./pages/Library'))
+const Insights = lazy(() => import('./pages/Insights'))
+const Me = lazy(() => import('./pages/Me'))
+const MealsCalendar = lazy(() => import('./pages/MealsCalendar'))
+const PlanEditor = lazy(() => import('./pages/PlanEditor'))
+const OnboardingGender = lazy(() => import('./pages/OnboardingGender'))
+const OnboardingHeight = lazy(() => import('./pages/OnboardingHeight'))
+const OnboardingGoalweight = lazy(() => import('./pages/OnboardingGoalweight'))
+const OnboardingActivity = lazy(() => import('./pages/OnboardingActivity'))
+const Agent = lazy(() => import('./pages/Agent'))
 
 function NotFound(): ReactNode {
   return (
@@ -209,6 +211,7 @@ export default function App() {
     <>
       <NativeIntentBridge />
       <SwipeLeftBackHandler />
+      <Suspense fallback={<div className="screen p-home" style={{ display: 'grid', placeItems: 'center', minHeight: '100dvh', color: 'var(--muted)', fontSize: 13 }}>加载中…</div>}>
       <Routes>
       {/* 设计包 17 屏，一一对应 17 条路由 */}
       <Route path="/" element={<Home />} />
@@ -231,6 +234,7 @@ export default function App() {
       <Route path="/agent" element={<Agent />} />
       <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </>
   )
 }

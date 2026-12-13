@@ -397,6 +397,7 @@ export async function streamAgentMessage(
     selectedDate?: string
     mode?: 'chat' | 'diet_insight' | 'period_insight' | 'generate_plan'
     stateSnapshot?: OreaState
+    signal?: AbortSignal
   },
   callbacks: {
     onStatus?: (text: string) => void
@@ -414,7 +415,7 @@ export async function streamAgentMessage(
       selectedDate: opts.selectedDate ?? opts.stateSnapshot?.selectedDate,
       mode: opts.mode ?? 'chat'
     }),
-    signal: AbortSignal.timeout(45000)
+    signal: opts.signal ?? AbortSignal.timeout(45000)
   })
   if (!res.ok || !res.body) {
     return sendAgentMessage(opts)

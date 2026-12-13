@@ -461,6 +461,52 @@ export default function Home() {
             </div>
           </section>
 
+          <button
+            type="button"
+            className="card"
+            onClick={() => {
+              void triggerHaptic('light')
+              navigate('/agent')
+            }}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              padding: '13px 16px',
+              textAlign: 'left',
+              cursor: 'pointer',
+              background: 'linear-gradient(135deg, rgba(107,133,248,0.12), rgba(56,189,248,0.08))',
+              border: '1px solid rgba(107,133,248,0.22)'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+              <span
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 12,
+                  background: '#0b1a33',
+                  color: '#fff',
+                  display: 'grid',
+                  placeItems: 'center',
+                  fontSize: 16,
+                  flexShrink: 0
+                }}
+              >
+                ✨
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>Orea AI 教练</div>
+                <div style={{ fontSize: 12, color: 'var(--muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  一句话记饮食、同步体重或定制 7 日计划
+                </div>
+              </div>
+            </div>
+            <span style={{ fontSize: 16, color: 'var(--primary)', fontWeight: 700, flexShrink: 0 }}>›</span>
+          </button>
+
           {homeModules.workout ? (
             <>
               <SectionHead

@@ -2,6 +2,8 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
+import httpx
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -337,3 +339,57 @@ async def roast_meal(req: RoastRequest):
 @router.post("/api/v1/recognize", dependencies=[Depends(rate_limit("recognize", 15, 60))])
 async def recognize_food(req: RecognizeRequest):
     return await recognize_food_ai(image=req.image, note=req.note)
+
+
+_GCS_TOKEN_CACHE: Dict[str, Any] = {"token": "", "exp": 0.0}
+
+
+async def _get_gcp_metadata_token() -> Optional[str]:
+    import time
+
+    now = time.time()
+    if _GCS_TOKEN_CACHE["token"] and _GCS_TOKEN_CACHE["exp"] > now + 60:
+        return str(_GCS_TOKEN_CACHE["token"])
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            r = await client.get(
+                "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+                headers={"Metadata-Flavor": "Google"},
+            )
+            if r.is_success:
+                data = r.json()
+                _GCS_TOKEN_CACHE["token"] = data["access_token"]
+                _GCS_TOKEN_CACHE["exp"] = now + int(data.get("expires_in", 300))
+                return str(data["access_token"])
+    except Exception:
+        return None
+    return None
+
+
+@router.get("/api/v1/media/{file_path:path}")
+async def serve_gcs_media(file_path: str):
+    """Securely proxy exercise images/GIFs from Private GCS bucket (bypasses public_access_prevention)."""
+    import os
+    from urllib.parse import quote
+
+    clean = file_path.lstrip("/")
+    if ".." in clean or not clean:
+        raise HTTPException(status_code=400, detail="Invalid media path")
+    bucket = os.getenv("USER_MEDIA_BUCKET", "orea-fitness-orea-uploads").strip()
+    token = await _get_gcp_metadata_token()
+    if not token:
+        raise HTTPException(status_code=503, detail="GCS metadata token unavailable outside GCP")
+    obj_name = quote(f"media/{clean}", safe="")
+    url = f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/{obj_name}?alt=media"
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        r = await client.get(url, headers={"Authorization": f"Bearer {token}"})
+        if not r.is_success:
+            raise HTTPException(status_code=r.status_code, detail="Media object not found")
+        ctype = r.headers.get("content-type") or (
+            "image/gif" if clean.endswith(".gif") else "image/jpeg"
+        )
+        return Response(
+            content=r.content,
+            media_type=ctype,
+            headers={"Cache-Control": "public, max-age=31536000, immutable"},
+        )
