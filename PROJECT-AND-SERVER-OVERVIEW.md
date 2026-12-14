@@ -48,7 +48,7 @@ Orea/
         ├── app/
         │   ├── main.py                    # FastAPI 入口，lifespan 自动 init_db_schema()
         │   ├── core/                      # config.py / database.py / redis.py / security.py
-        │   ├── models/entities.py         # User / UserProfile / MealRecord / MealItem / DailyMetric / WorkoutPlan / WorkoutLog / AgentSession / AgentMessage / UserMemory
+        │   ├── models/entities.py         # User / UserProfile / MealRecord / MealItem / DailyMetric / WorkoutPlan / WorkoutLog / AgentSession / AgentMessage / UserMemory / UserGoalHistory / ExternalDataProvider
         │   ├── repositories/orea_repo.py  # 异步仓储层（含 UserMemory CRUD 与长周期范围查询）
         │   ├── routers/                   # agent.py / auth.py / core_api.py / dashboard.py
         │   ├── schemas/dto.py             # Pydantic 请求/响应模型（AgentChatRequest 支持 image）

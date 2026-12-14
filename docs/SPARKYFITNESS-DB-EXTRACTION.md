@@ -33,9 +33,9 @@
 | `workout_presets` + `workout_preset_exercises` | 预设训练例程与课表 | `workout_plans` (`days_json`) | 保留并支持计划-校验护栏 |
 | `exercise_entries` + `sets` | 运动与力量训练打卡明细 | `workout_logs` | 增强 `avg_hr` / `total_volume_kg` 与脏数据过滤 |
 | `check_in_measurements` | 每日体重、饮水、步数、睡眠、腰围 | `daily_metrics` | 增加合理区间护栏（防 `680kg` 等录错） |
-| `user_goals` | 历史生效的每日热量/三大营养素/运动目标 | `user_profiles.custom_*` | 后续可拆为带 `effective_date` 的目标版本表 |
+| `user_goals` | 历史生效的每日热量/三大营养素/运动目标 | `user_goal_history` + `user_profiles.custom_*` | 已落地带 `effective_date` 的目标版本表（迁移 0002） |
 | `ai_service_settings` / `chat_history` | AI 服务配置、会话与长期记忆 | `agent_sessions` + `agent_messages` | **新增 `user_memories` 长期记忆表（P0）** |
-| `external_data_providers` | 穿戴设备/Health Connect 同步状态 | 预留 | 写入下方生产 DDL，供服务器迁移使用 |
+| `external_data_providers` | 穿戴设备/Health Connect 同步状态与游标 | `external_data_providers` | 已落地（迁移 0002） |
 
 ---
 
@@ -118,3 +118,19 @@ END $$;
    - `OPENAI_API_KEY=<Qwen DashScope Key>`
 3. **MCP 服务启动（P2）**：
    - 服务器或本地可通过 `python backend/mcp_server.py` 启动标准 MCP Server，将 Orea 的食物查表、运动记录、14 天趋势分析与长期记忆安全暴露给外部 AI 客户端。
+
+---
+
+## 五、落地状态（2026-12-14）
+
+已把 SparkyFitness 的核心数据模型实际接入 Orea 后端（SQLite + PostgreSQL 通用）：
+
+- **SQLAlchemy 模型**：`UserGoalHistory` → `user_goal_history`、`ExternalDataProvider` → `external_data_providers`，定义在 `backend/app/models/entities.py`。
+- **Alembic 迁移**：`backend/alembic/versions/0002_sparkyfitness_tables.py`（`down_revision = 0001_initial_schema`），应用启动时 `alembic upgrade head` 自动建表；两表均按 `user_id` 级联删除、带唯一约束与查询索引，JSON 列在 PostgreSQL 下使用 JSONB。
+- **Repository 层**：`list_goal_history` / `upsert_goal_history` / `list_external_providers` / `upsert_external_provider`（`backend/app/repositories/orea_repo.py`）。
+- **REST 接口**（`backend/app/routers/core_api.py`，`/api/...` 与 `/api/v1/...` 双前缀）：
+  - `GET/PUT /api/v1/goal-history`
+  - `GET /api/v1/external-providers`
+  - `PUT /api/v1/external-providers/{provider}`
+- **RLS 说明**：当前连接池没有为每个请求设置 `SET LOCAL app.current_user_id`，因此迁移中**没有**启用 PostgreSQL RLS（直接启用会让正常查询读不到数据）。当前租户隔离由仓储层的 `user_id` 条件保证；契约里的 `CREATE POLICY` 模板保留在第三节，待接入会话级变量后可单独启用。
+- **回归测试**：`backend/tests/test_sparkyfitness_tables.py` 覆盖两表的新增/更新/列表与跨用户隔离。

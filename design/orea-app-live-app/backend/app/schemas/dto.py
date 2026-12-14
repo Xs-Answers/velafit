@@ -1,4 +1,6 @@
+from datetime import datetime
 from typing import Any, Dict, List, Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -104,3 +106,19 @@ class AgentChatRequest(BaseModel):
 
 class ApplyPlanRequest(BaseModel):
     plan: Dict[str, Any]
+
+
+class GoalHistoryUpsertRequest(BaseModel):
+    effectiveDate: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    kcalLimit: int = Field(ge=500, le=10000)
+    carbG: int = Field(ge=0, le=1000)
+    proteinG: int = Field(ge=0, le=500)
+    fatG: int = Field(ge=0, le=500)
+    stepsGoal: int = Field(default=8000, ge=0, le=100000)
+    waterMlGoal: int = Field(default=2000, ge=0, le=10000)
+
+
+class ExternalProviderUpsertRequest(BaseModel):
+    isEnabled: bool = True
+    syncCursor: Dict[str, Any] = Field(default_factory=dict)
+    lastSyncedAt: Optional[datetime] = None

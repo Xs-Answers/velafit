@@ -313,3 +313,47 @@ class UserMemory(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)
+
+
+class UserGoalHistory(Base):
+    """SparkyFitness-style versioned daily goals (one snapshot per effective date)."""
+
+    __tablename__ = "user_goal_history"
+    __table_args__ = (
+        UniqueConstraint("user_id", "effective_date", name="uq_goal_history_user_date"),
+        Index("ix_goal_history_user_date", "user_id", "effective_date"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    effective_date: Mapped[str] = mapped_column(String(16), nullable=False)  # YYYY-MM-DD
+    kcal_limit: Mapped[int] = mapped_column(Integer, nullable=False)
+    carb_g: Mapped[int] = mapped_column(Integer, nullable=False)
+    protein_g: Mapped[int] = mapped_column(Integer, nullable=False)
+    fat_g: Mapped[int] = mapped_column(Integer, nullable=False)
+    steps_goal: Mapped[int] = mapped_column(Integer, nullable=False, default=8000)
+    water_ml_goal: Mapped[int] = mapped_column(Integer, nullable=False, default=2000)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+
+
+class ExternalDataProvider(Base):
+    """SparkyFitness-style external health/data provider sync state per user."""
+
+    __tablename__ = "external_data_providers"
+    __table_args__ = (
+        UniqueConstraint("user_id", "provider", name="uq_provider_user"),
+        Index("ix_external_provider_user_enabled", "user_id", "is_enabled"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    provider: Mapped[str] = mapped_column(String(32), nullable=False)  # health_connect | apple_health | garmin | ...
+    is_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    last_synced_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    sync_cursor: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow, onupdate=utcnow)

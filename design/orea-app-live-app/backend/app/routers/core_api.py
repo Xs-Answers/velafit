@@ -1,4 +1,5 @@
-from datetime import datetime
+import re
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -13,11 +14,20 @@ from ..core.redis import cache
 from ..models.entities import DailyMetric, MealRecord, User, WorkoutLog
 from ..repositories.orea_repo import (
     OreaRepository,
+    external_provider_to_dict,
+    goal_history_to_dict,
     meal_record_to_group,
     plan_record_to_dict,
     workout_log_to_dict,
 )
-from ..schemas.dto import PlogUpsertPayload, RecognizeRequest, RoastRequest, StateSyncPayload
+from ..schemas.dto import (
+    ExternalProviderUpsertRequest,
+    GoalHistoryUpsertRequest,
+    PlogUpsertPayload,
+    RecognizeRequest,
+    RoastRequest,
+    StateSyncPayload,
+)
 from ..services.exercise_service import search_exercises
 from ..services.nutrition_service import call_llm_roast, recognize_food_ai, search_foods
 from .deps import rate_limit, resolve_user_id
@@ -393,3 +403,77 @@ async def serve_gcs_media(file_path: str):
             media_type=ctype,
             headers={"Cache-Control": "public, max-age=31536000, immutable"},
         )
+
+
+# ===== SparkyFitness-derived tables: versioned goals & external providers =====
+
+
+def _to_naive_utc(value: Optional[datetime]) -> Optional[datetime]:
+    if value is None:
+        return None
+    if value.tzinfo is not None:
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value
+
+
+@router.get("/api/goal-history")
+@router.get("/api/v1/goal-history")
+async def list_goal_history(
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    rows = await OreaRepository(db).list_goal_history(uid)
+    return {"ok": True, "items": [goal_history_to_dict(r) for r in rows]}
+
+
+@router.put("/api/goal-history")
+@router.put("/api/v1/goal-history")
+async def upsert_goal_history(
+    payload: GoalHistoryUpsertRequest,
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    row = await OreaRepository(db).upsert_goal_history(
+        uid,
+        payload.effectiveDate,
+        kcal_limit=payload.kcalLimit,
+        carb_g=payload.carbG,
+        protein_g=payload.proteinG,
+        fat_g=payload.fatG,
+        steps_goal=payload.stepsGoal,
+        water_ml_goal=payload.waterMlGoal,
+    )
+    await db.commit()
+    return {"ok": True, "item": goal_history_to_dict(row)}
+
+
+@router.get("/api/external-providers")
+@router.get("/api/v1/external-providers")
+async def list_external_providers(
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    rows = await OreaRepository(db).list_external_providers(uid)
+    return {"ok": True, "items": [external_provider_to_dict(r) for r in rows]}
+
+
+@router.put("/api/external-providers/{provider}")
+@router.put("/api/v1/external-providers/{provider}")
+async def upsert_external_provider(
+    provider: str,
+    payload: ExternalProviderUpsertRequest,
+    uid: str = Depends(resolve_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    clean = provider.strip().lower()
+    if not re.fullmatch(r"[a-z0-9_]{1,32}", clean):
+        raise HTTPException(status_code=400, detail="provider 仅支持小写字母、数字与下划线，长度 1~32")
+    row = await OreaRepository(db).upsert_external_provider(
+        uid,
+        clean,
+        is_enabled=payload.isEnabled,
+        sync_cursor=payload.syncCursor,
+        last_synced_at=_to_naive_utc(payload.lastSyncedAt),
+    )
+    await db.commit()
+    return {"ok": True, "item": external_provider_to_dict(row)}

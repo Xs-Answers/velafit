@@ -11,10 +11,12 @@ from ..models.entities import (
     AgentMessage,
     AgentSession,
     DailyMetric,
+    ExternalDataProvider,
     MealItem,
     MealRecord,
     RefreshToken,
     User,
+    UserGoalHistory,
     UserMemory,
     UserOAuthIdentity,
     UserProfile,
@@ -108,6 +110,32 @@ def workout_log_to_dict(row: WorkoutLog) -> Dict[str, Any]:
     if row.avg_hr is not None:
         base["avgHr"] = row.avg_hr
     return base
+
+
+def goal_history_to_dict(row: UserGoalHistory) -> Dict[str, Any]:
+    return {
+        "id": row.id,
+        "effectiveDate": row.effective_date,
+        "kcalLimit": row.kcal_limit,
+        "carbG": row.carb_g,
+        "proteinG": row.protein_g,
+        "fatG": row.fat_g,
+        "stepsGoal": row.steps_goal,
+        "waterMlGoal": row.water_ml_goal,
+        "createdAt": row.created_at.isoformat() + "Z",
+    }
+
+
+def external_provider_to_dict(row: ExternalDataProvider) -> Dict[str, Any]:
+    return {
+        "id": row.id,
+        "provider": row.provider,
+        "isEnabled": row.is_enabled,
+        "lastSyncedAt": (row.last_synced_at.isoformat() + "Z") if row.last_synced_at else None,
+        "syncCursor": row.sync_cursor or {},
+        "createdAt": row.created_at.isoformat() + "Z",
+        "updatedAt": row.updated_at.isoformat() + "Z",
+    }
 
 
 class OreaRepository:
@@ -437,6 +465,28 @@ class OreaRepository:
                 "intensity",
             )
         }
+        # Client-generated workout ids are stored in a global primary key. If
+        # another user already owns the same id, allocate a fresh one instead
+        # of failing the whole state sync with a primary-key collision.
+        rec = await self.db.get(WorkoutLog, log_id)
+        if rec is not None and rec.user_id != user_id:
+            log_id = f"wl_{uuid.uuid4().hex[:10]}"
+            rec = None
+        if rec is not None:
+            rec.record_date = str(payload.get("date") or datetime.utcnow().strftime("%Y-%m-%d"))
+            rec.weekday_label = str(payload.get("weekdayLabel") or "")
+            rec.title = str(payload.get("title") or "自由训练")
+            rec.kind = str(payload.get("kind") or "cardio")
+            rec.duration_min = int(payload.get("durationMin", 30) or 30)
+            rec.completed_sets = int(payload.get("completedSets", 1) or 1)
+            rec.total_volume_kg = float(payload.get("totalVolumeKg", 0) or 0)
+            rec.kcal = int(payload.get("kcal", 0) or 0)
+            rec.distance_km = float(payload["distanceKm"]) if payload.get("distanceKm") is not None else None
+            rec.avg_hr = int(payload["avgHr"]) if payload.get("avgHr") is not None else None
+            rec.intensity = int(payload.get("intensity", 3) or 3)
+            rec.extra_json = extra
+            await self.db.flush()
+            return rec
         rec = WorkoutLog(
             id=log_id,
             user_id=user_id,
@@ -626,3 +676,79 @@ class OreaRepository:
         )
         res = await self.db.execute(stmt)
         return list(res.scalars().all())
+
+    # ===== SparkyFitness-style tables: goal history & external providers =====
+
+    async def list_goal_history(self, user_id: str, limit: int = 60) -> List[UserGoalHistory]:
+        stmt = (
+            select(UserGoalHistory)
+            .where(UserGoalHistory.user_id == user_id)
+            .order_by(desc(UserGoalHistory.effective_date))
+            .limit(limit)
+        )
+        res = await self.db.execute(stmt)
+        return list(res.scalars().all())
+
+    async def upsert_goal_history(
+        self,
+        user_id: str,
+        effective_date: str,
+        *,
+        kcal_limit: int,
+        carb_g: int,
+        protein_g: int,
+        fat_g: int,
+        steps_goal: int = 8000,
+        water_ml_goal: int = 2000,
+    ) -> UserGoalHistory:
+        await self.ensure_user_exists(user_id)
+        stmt = select(UserGoalHistory).where(
+            UserGoalHistory.user_id == user_id,
+            UserGoalHistory.effective_date == effective_date,
+        )
+        row = (await self.db.execute(stmt)).scalar_one_or_none()
+        if row is None:
+            row = UserGoalHistory(user_id=user_id, effective_date=effective_date)
+            self.db.add(row)
+        row.kcal_limit = int(kcal_limit)
+        row.carb_g = int(carb_g)
+        row.protein_g = int(protein_g)
+        row.fat_g = int(fat_g)
+        row.steps_goal = int(steps_goal)
+        row.water_ml_goal = int(water_ml_goal)
+        await self.db.flush()
+        return row
+
+    async def list_external_providers(self, user_id: str) -> List[ExternalDataProvider]:
+        stmt = (
+            select(ExternalDataProvider)
+            .where(ExternalDataProvider.user_id == user_id)
+            .order_by(ExternalDataProvider.provider.asc())
+        )
+        res = await self.db.execute(stmt)
+        return list(res.scalars().all())
+
+    async def upsert_external_provider(
+        self,
+        user_id: str,
+        provider: str,
+        *,
+        is_enabled: bool = True,
+        sync_cursor: Optional[Dict[str, Any]] = None,
+        last_synced_at: Optional[datetime] = None,
+    ) -> ExternalDataProvider:
+        await self.ensure_user_exists(user_id)
+        stmt = select(ExternalDataProvider).where(
+            ExternalDataProvider.user_id == user_id,
+            ExternalDataProvider.provider == provider,
+        )
+        row = (await self.db.execute(stmt)).scalar_one_or_none()
+        if row is None:
+            row = ExternalDataProvider(user_id=user_id, provider=provider, sync_cursor={})
+            self.db.add(row)
+        row.is_enabled = bool(is_enabled)
+        row.sync_cursor = dict(sync_cursor or {})
+        row.last_synced_at = last_synced_at
+        row.updated_at = utcnow()
+        await self.db.flush()
+        return row
