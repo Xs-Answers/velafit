@@ -134,3 +134,4 @@ END $$;
   - `PUT /api/v1/external-providers/{provider}`
 - **RLS 说明**：当前连接池没有为每个请求设置 `SET LOCAL app.current_user_id`，因此迁移中**没有**启用 PostgreSQL RLS（直接启用会让正常查询读不到数据）。当前租户隔离由仓储层的 `user_id` 条件保证；契约里的 `CREATE POLICY` 模板保留在第三节，待接入会话级变量后可单独启用。
 - **回归测试**：`backend/tests/test_sparkyfitness_tables.py` 覆盖两表的新增/更新/列表与跨用户隔离。
+- **生产落地验证**：2026-12-14 部署 Cloud Run Revision `orea-api-00021-xz5` 时启动日志确认执行 `0001_initial_schema -> 0002_sparkyfitness_tables`；线上实测 `PUT/GET /api/v1/goal-history`、`PUT/GET /api/v1/external-providers` 返回 200，跨用户查询隔离通过。

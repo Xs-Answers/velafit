@@ -71,7 +71,16 @@ python -m backend.evals.run_live_dirty_eval \
 
 脚本会在生产库注册新的 `qa_dirty_*` 测试账号并写入 60 天测试数据（不会删除），退出码 0 代表全部校验通过。
 
-## 四、备注
+## 四、部署后复测（Revision `orea-api-00021-xz5`）
+
+2026-12-14 22:34（Asia/Hong_Kong）把包含 `0002_sparkyfitness_tables` 迁移的代码部署到 Cloud Run 后复测：
+
+- 启动日志：`INFO [alembic.runtime.migration] Running upgrade 0001_initial_schema -> 0002_sparkyfitness_tables, SparkyFitness-derived tables...`，随后 `Application startup complete`；健康检查 `HTTP 200`，`database=postgresql`、`redisConnected=true`、`requireAuth=true`、`aiConfigured=true`。
+- 重跑 `run_live_dirty_eval.py`：**PASS**（10/10 checks）。三次云调用均为 `provider=cloud-llm`、`model=qwen-plus`（`hello` 3424ms、`guardrail` 3042ms、`analytics` 8061ms），复盘调用 `get_progress_analytics(days=60)`，返回「共识别10条异常记录」「30次训练」等与工具一致的数字。测试账号：`qa_dirty_e68d6c5e`（`u_3418253991064c6c`）。
+- 新接口实测：`PUT/GET /api/v1/goal-history`、`PUT/GET /api/v1/external-providers` 全部 200，更新同日期目标走 UPSERT、跨用户查询返回空列表（隔离生效）。
+- 跨用户同 `workout id` 同步实测：用户 A 使用 `sync_collision_f19ff61e` 成功落库；用户 B 提交同一个 id 时服务端自动改配 `wl_823b37b27a`，两边均返回 200 且各自只看到自己的记录。
+
+## 五、备注
 
 - 手动验证与脚本多次运行产生的 `qa_dirty_*` 测试账号及 60 天脏数据仍留在生产 PostgreSQL 中，便于复查；不影响已有用户数据。
 - 模型在异常拦截回答里偶尔夹杂英文单词（如「detected异常」），属于模型输出稳定性问题，不影响工具调用与数据护栏生效。
