@@ -52,8 +52,8 @@ Orea/
         │   ├── repositories/orea_repo.py  # 异步仓储层（含 UserMemory CRUD 与长周期范围查询）
         │   ├── routers/                   # agent.py / auth.py / core_api.py / dashboard.py
         │   ├── schemas/dto.py             # Pydantic 请求/响应模型（AgentChatRequest 支持 image）
-        │   └── services/agent_service.py  # SOTA Agent 核心（9 Tools + P0 记忆/视觉 + P1 趋势/护栏）
-        ├── mcp_server.py                  # P2 标准 MCP Server（暴露 9 个确定性工具）
+        │   └── services/agent_service.py  # SOTA Agent 核心（10 Tools + 多轮/长期记忆 + 视觉 + P1 趋势/护栏）
+        ├── mcp_server.py                  # P2 标准 MCP Server（暴露 10 个确定性工具）
         └── evals/run_1000users_eval.py    # 1,000 人 × 60 天脏数据 + Qwen 实测脚本
 ```
 
@@ -85,18 +85,19 @@ Orea/
 1. **抗幻觉确定性铁律**：
    - 大模型 **严禁心算热量**，所有食物热量与宏量必须调用 `search_food_nutrition` / `log_meal` 查本地 1,780 条食物库计算；运动消耗按 `MET_TABLE` 确定性计算。
    - **全中文铁律**：所有回复（含异常拦截、安全护栏提醒、错误提示）强制使用 **简体中文**，严禁切换英文。
-2. **9 个确定性 Agent Tools**：
-   - `get_user_context`、`search_food_nutrition`、`log_meal`、`log_daily_metrics`、`log_workout`、`search_exercises`、`generate_workout_plan`、`save_user_memory`（P0）、`get_progress_analytics`（P1）。
+2. **10 个确定性 Agent Tools**：
+   - `get_user_context`、`search_food_nutrition`、`log_meal`、`update_meal`（更正已记录餐次）、`log_daily_metrics`、`log_workout`、`search_exercises`、`generate_workout_plan`、`save_user_memory`（P0）、`get_progress_analytics`（P1）。
 3. **P0 · 持久化长期记忆 & 多模态发图**：
    - `user_memories` 表持久化用户的伤病禁忌、过敏忌口、器械条件与长期偏好；对话前置自动提取 + Agent 主动写入，并自动注入每轮 `System Prompt`。
    - 提供 `GET /api/agent/memories`、`DELETE /api/agent/memories/{memory_id}`。
-   - `/agent` 支持「图片 + 文字」多模态输入：后端调用 `qwen3-vl-plus` 识别食材与克数 → 查本地食物库落库 → 返回 `MEAL_LOGGED` 卡片与点评。
+   - 会话记忆：每次读取最近 30 条消息中的最新 20 条传给模型，历史 assistant 消息会附带 `[历史操作摘要]`（已记/已更正餐次、菜名、食材克数与热量），同时上下文注入当日 `todayMeals` 明细，保证「这是牛肉」等指代能被理解和更正。
+   - `/agent` 支持「图片 + 文字」多模态输入：后端调用 `qwen3-vl-plus` 识别食材与克数 → 查本地食物库落库 → 返回 `MEAL_LOGGED` 卡片与后续营养点评/下一餐/训练建议；识别错误时调用 `update_meal` 覆盖原餐次并返回 `MEAL_UPDATED` 卡片（含原记录对比）。
 4. **P1 · 长周期趋势分析、脏数据自动清洗与安全护栏**：
    - `get_progress_analytics(days=7~60)` 自动剔除并报告异常体重（`<30` 或 `>220kg` 或单日突变 `>8kg`）、负热量/极端高热/极端低卡日（`<800kcal`）、异常运动时长（`<=0` 或 `>360min`）与步数/睡眠异常。
    - `generate_workout_plan` 自动读取用户 `injury` 长期记忆，过滤膝/腰/肩/腕高危动作。
    - `log_daily_metrics` / `log_workout` 对手误极端值（如 `680kg`、`600分钟`）直接护栏拦截。
 5. **P2 · Orea MCP Server**：
-   - `python backend/mcp_server.py` 通过标准 JSON-RPC 2.0 stdio 暴露上述全部 9 个工具，可供外部 AI 客户端直接接入。
+   - `python backend/mcp_server.py` 通过标准 JSON-RPC 2.0 stdio 暴露上述全部 10 个工具，可供外部 AI 客户端直接接入。
 
 ---
 

@@ -347,7 +347,7 @@ export async function recognizeMealInput(opts: {
 }
 
 export type AgentActionCard = {
-  type: 'PLAN_GENERATED' | 'MEAL_LOGGED' | 'METRIC_UPDATED' | 'WORKOUT_LOGGED'
+  type: 'PLAN_GENERATED' | 'MEAL_LOGGED' | 'MEAL_UPDATED' | 'METRIC_UPDATED' | 'WORKOUT_LOGGED'
   title: string
   applied?: boolean
   plan?: WorkoutPlan
@@ -355,6 +355,7 @@ export type AgentActionCard = {
   dish?: string
   description?: string
   addedItems?: MealItem[]
+  previousItems?: MealItem[]
   addedKcal?: number
   addedProtein?: number
   remainingKcal?: number

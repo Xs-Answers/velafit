@@ -99,6 +99,35 @@ OPENAI_TOOLS: List[Dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "update_meal",
+            "description": "更正用户在指定日期某一餐的已记录明细（用于用户纠正图片识别或录入错误，如「这是牛肉」「不是红烧肉」）。先用 get_user_context 查看 todayMeals 中的 mealType 与 items，再用更正后的完整 items 覆盖该餐；热量仍由本地食物库确定性计算。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "date": {"type": "string", "description": "日期 YYYY-MM-DD"},
+                    "meal_type": {"type": "string", "enum": ["早餐", "午餐", "晚餐", "加餐"]},
+                    "items": {
+                        "type": "array",
+                        "description": "更正后的完整餐次明细（替换该餐原有全部明细）",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {"type": "string"},
+                                "grams": {"type": "number"},
+                            },
+                            "required": ["name", "grams"],
+                        },
+                    },
+                    "dish": {"type": "string", "description": "更正后的整餐菜名（可选）"},
+                    "note": {"type": "string", "description": "可选备注"},
+                },
+                "required": ["meal_type", "items"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "log_daily_metrics",
             "description": "一句话记录用户当前的身体与日常数据：体重(kg)、饮水增量(ml)、步数、睡眠(分钟)、体脂(%)、腰围(cm)或目标体重(kg)。",
             "parameters": {
@@ -343,6 +372,26 @@ class AgentService:
                 "remainingKcal": max(0, targets["kcalLimit"] - intake_kcal),
                 "proteinGapG": round(max(0.0, targets["proteinMax"] - intake_pro), 1),
             },
+            "todayMeals": [
+                {
+                    "mealType": m.meal_type,
+                    "time": m.meal_time,
+                    "dish": m.dish_name,
+                    "totalKcal": m.total_kcal,
+                    "totalProtein": round(m.total_protein, 1),
+                    "note": m.note,
+                    "items": [
+                        {
+                            "name": it.name,
+                            "grams": it.portion_g,
+                            "kcal": it.kcal,
+                            "protein": round(it.protein, 1),
+                        }
+                        for it in (m.items or [])
+                    ],
+                }
+                for m in meals
+            ],
             "activePlanName": plan.name if plan else None,
             "recentWorkouts": [workout_log_to_dict(w) for w in workouts],
             "longTermMemories": [
@@ -361,8 +410,16 @@ class AgentService:
             ("injury", "wrist_injury", r"(?:手腕|腕关节)[^，。,.]{0,10}(?:痛|疼|伤|不适)", "手腕不适，训练需减轻撑地负荷"),
             ("allergy", "lactose_intolerance", r"(?:乳糖不耐|不能喝牛奶|牛奶过敏)", "乳糖不耐受，推荐无乳糖奶/豆浆/分离乳清"),
             ("allergy", "seafood_allergy", r"(?:海鲜过敏|虾过敏|鱼过敏)", "海鲜过敏，蛋白质来源优先禽肉/蛋/豆制品"),
+            ("allergy", "peanut_nut_allergy", r"(?:花生过敏|坚果过敏|腰果过敏|杏仁过敏)", "坚果/花生过敏，避免坚果及含坚果酱料"),
+            ("allergy", "egg_allergy", r"(?:鸡蛋过敏|蛋类过敏|不能吃鸡蛋)", "鸡蛋过敏，蛋白质来源优先肉类/豆制品"),
+            ("allergy", "gluten_allergy", r"(?:麸质过敏|面筋过敏|乳糜泻)", "麸质过敏，主食选择米饭/杂粮/薯类"),
             ("preference", "vegetarian", r"(?:吃素|素食|不吃肉)", "素食偏好，优先豆制品/鸡蛋/植物蛋白"),
+            ("preference", "no_pork", r"(?:不吃猪肉|忌口猪肉|猪肉忌口)", "不吃猪肉"),
+            ("preference", "no_beef", r"(?:不吃牛肉|忌口牛肉|牛肉忌口)", "不吃牛肉"),
+            ("preference", "no_cilantro", r"(?:不吃香菜|不要香菜|香菜忌口)", "不吃香菜"),
+            ("preference", "mild_diet", r"(?:不吃辣|忌辣|少辣|清淡饮食|低盐饮食)", "偏好清淡少辣饮食"),
             ("equipment", "home_dumbbells", r"(?:家里只有哑铃|居家哑铃|一对哑铃)", "居家训练，可用器械为哑铃"),
+            ("equipment", "gym_access", r"(?:健身房|去健身房|健身房训练)", "可使用健身房器械"),
             ("equipment", "no_equipment", r"(?:无器械|徒手|宿舍|没器械)", "无器械徒手训练环境"),
         ]
         for cat, key, pat, desc in rules:
@@ -700,6 +757,79 @@ class AgentService:
                 meal_record_to_group(r) for r in await self.repo.get_meals_by_date(user_id, date_str)
             ]
             return {"ok": True, "logged": action, "todayIntake": ctx["todayIntake"]}
+
+        if name == "update_meal":
+            existing_rows = await self.repo.get_meals_by_date(user_id, date_str)
+            requested_type = str(args.get("meal_type") or "").strip()
+            available_types = [r.meal_type for r in existing_rows]
+            if requested_type in ("早餐", "午餐", "晚餐", "加餐"):
+                meal_type = requested_type
+            elif not requested_type and len(existing_rows) == 1:
+                meal_type = existing_rows[0].meal_type
+            else:
+                return {
+                    "ok": False,
+                    "error": f"{date_str} 没有可更正的{requested_type or '指定餐次'}；当前已记录：{'、'.join(available_types) or '无'}。请先用 get_user_context 查看 todayMeals。",
+                    "availableMeals": available_types,
+                }
+            previous = next((r for r in existing_rows if r.meal_type == meal_type), None)
+            if previous is None:
+                return {
+                    "ok": False,
+                    "error": f"{date_str} 还没有{meal_type}记录，无法更正；如要新增请调用 log_meal。",
+                    "availableMeals": available_types,
+                }
+            raw_items = args.get("items") or []
+            resolved_items = [
+                resolve_food_nutrition(str(it.get("name") or ""), float(it.get("grams") or 150))
+                for it in raw_items
+                if isinstance(it, dict) and str(it.get("name") or "").strip()
+            ]
+            if not resolved_items:
+                return {"ok": False, "error": "更正餐次需要提供完整的 items 食物与克数列表"}
+            previous_items = [
+                {
+                    "name": it.name,
+                    "portion_g": it.portion_g,
+                    "kcal": it.kcal,
+                    "protein": round(it.protein, 1),
+                }
+                for it in (previous.items or [])
+            ]
+            dish = str(args.get("dish") or "").strip() or " + ".join(str(it["name"]) for it in resolved_items[:3])
+            meal_row = await self.repo.upsert_meal_record(
+                user_id=user_id,
+                date_str=date_str,
+                meal_type=meal_type,
+                items=resolved_items,
+                meal_time=previous.meal_time or datetime.now().strftime("%H:%M"),
+                dish=dish,
+                note=args.get("note") if args.get("note") is not None else previous.note,
+                source="agent-edit",
+                append_items=False,
+            )
+            group = meal_record_to_group(meal_row)
+            new_kcal = sum(i["kcal"] for i in resolved_items)
+            new_pro = round(sum(i["protein"] for i in resolved_items), 1)
+            ctx = await self._build_user_context(user_id, date_str)
+            action = {
+                "type": "MEAL_UPDATED",
+                "title": f"已更正{meal_type} · {new_kcal} kcal",
+                "date": date_str,
+                "mealType": meal_type,
+                "dish": dish,
+                "addedItems": resolved_items,
+                "previousItems": previous_items,
+                "addedKcal": new_kcal,
+                "addedProtein": new_pro,
+                "remainingKcal": ctx["todayIntake"]["remainingKcal"],
+                "mealGroup": group,
+            }
+            actions_out.append(action)
+            state_patch.setdefault("mealsByDate", {})[date_str] = [
+                meal_record_to_group(r) for r in await self.repo.get_meals_by_date(user_id, date_str)
+            ]
+            return {"ok": True, "updated": action, "todayIntake": ctx["todayIntake"]}
 
         if name == "log_daily_metrics":
             # P1 输入护栏：拦截明显手误或极端异常数据，防止污染数据库
@@ -1115,12 +1245,14 @@ class AgentService:
         tool_calls_log: List[Dict[str, Any]],
         actions_out: List[Dict[str, Any]],
         state_patch: Dict[str, Any],
+        force_tool: Optional[str] = None,
     ) -> tuple[str, str]:
         settings = get_settings()
         model = settings.effective_chat_model
         messages: List[Dict[str, Any]] = [{"role": "system", "content": system_prompt}]
-        messages.extend(history_messages[-8:])
+        messages.extend(history_messages[-20:])
         messages.append({"role": "user", "content": user_message})
+        force_retry_used = False
 
         async with httpx.AsyncClient(timeout=28.0) as client:
             for _ in range(MAX_TOOL_ROUNDS):
@@ -1129,7 +1261,7 @@ class AgentService:
                     headers={"Authorization": f"Bearer {settings.effective_openai_key}"},
                     json={
                         "model": model,
-                        "temperature": 0.35,
+                        "temperature": 0.25,
                         "messages": messages,
                         "tools": OPENAI_TOOLS,
                         "tool_choice": "auto",
@@ -1140,6 +1272,25 @@ class AgentService:
                 msg = resp.json()["choices"][0]["message"]
                 tool_calls = msg.get("tool_calls") or []
                 if not tool_calls:
+                    if (
+                        force_tool
+                        and not force_retry_used
+                        and not any(t.get("name") == force_tool for t in tool_calls_log)
+                    ):
+                        # Guard against the model writing "已更正" without actually calling the tool.
+                        messages.append({"role": "assistant", "content": msg.get("content") or ""})
+                        messages.append(
+                            {
+                                "role": "user",
+                                "content": (
+                                    f"【系统校验】本轮用户是在纠正已有记录，但你尚未调用 `{force_tool}`。"
+                                    f"请立即调用 `{force_tool}` 完成更正（保留其余食材克数，只替换被指出的食物），"
+                                    "不要只在文字里声称已更正，然后再给出简体中文确认。"
+                                ),
+                            }
+                        )
+                        force_retry_used = True
+                        continue
                     return (msg.get("content") or "").strip() or "已处理完成，请查看上方卡片。", model
 
                 messages.append(msg)
@@ -1162,20 +1313,55 @@ class AgentService:
                     )
         return "已完成全部数据记录与计划编排，请查看下方确认卡片。", model
 
+    def _build_history_messages(self, rows: List[Any]) -> List[Dict[str, str]]:
+        """Expose recent turns plus structured action summaries so the model remembers prior records."""
+        history: List[Dict[str, str]] = []
+        for m in rows:
+            content = (m.content or "").strip()
+            if m.role == "assistant" and getattr(m, "actions_json", None):
+                extras: List[str] = []
+                for act in m.actions_json:
+                    if not isinstance(act, dict):
+                        continue
+                    t = act.get("type")
+                    if t in ("MEAL_LOGGED", "MEAL_UPDATED"):
+                        items = act.get("addedItems") or []
+                        items_text = "、".join(
+                            f"{i.get('name')} {i.get('portion_g')}g/{i.get('kcal')}kcal" for i in items[:10]
+                        )
+                        verb = "已记录" if t == "MEAL_LOGGED" else "已更正"
+                        extras.append(
+                            f"[{verb}{act.get('mealType', '')}] 菜名：{act.get('dish') or '未命名'}；{items_text}；合计 {act.get('addedKcal', 0)} kcal"
+                        )
+                    elif t == "METRIC_UPDATED":
+                        extras.append(f"[指标] {act.get('summary', '')}")
+                    elif t == "WORKOUT_LOGGED":
+                        extras.append(f"[运动] {act.get('title', '')}，{act.get('kcal', 0)} kcal")
+                    elif t == "PLAN_GENERATED":
+                        extras.append(f"[计划] {act.get('title', '')}")
+                if extras:
+                    content += "\n[历史操作摘要：" + " | ".join(extras) + "]"
+            history.append({"role": m.role, "content": content})
+        return history
+
     def _build_system_prompt(self, ctx: Dict[str, Any]) -> str:
         return (
             "你是 Orea（吃 + 练）App 的首席 AI 营养与训练教练 Agent。\n"
-            "你深度了解用户档案、长期记忆（伤病/过敏/器械偏好）、1,780 条中文食物库与 1,324 条动作库，拥有直接读写数据库的确定性工具。\n"
+            "你深度了解用户档案、长期记忆（伤病/过敏/器械偏好）、1,780 条中文食物库与 1,324 条动作库，拥有直接读写数据库的确定性工具。"
+            "你拥有最近多轮会话记忆（含历史操作摘要）与长期记忆 longTermMemories；回答前必须先利用上下文与 todayMeals，不要重复追问已知信息。\n"
             "铁律：\n"
             "1. 当用户说自己吃了什么，必须调用 `log_meal` 工具落库（严禁自己心算热量）。\n"
-            "2. 当用户报体重、喝水、步数、睡眠、体脂、腰围或目标体重，必须调用 `log_daily_metrics` 工具落库；若工具触发护栏拦截（如手误 680kg），必须友好提醒用户核对。\n"
-            "3. 当用户说自己刚跑了步/做了运动，必须调用 `log_workout` 工具落库。\n"
-            "4. 当用户要定制训练计划，必须调用 `generate_workout_plan` 工具（工具会自动按长期伤病记忆过滤高危动作，你需在回复中点明已做出的安全保护）。\n"
-            "5. 当用户提到伤病、过敏、忌口、居家器械条件或长期偏好时，必须调用 `save_user_memory` 记住。\n"
-            "6. 当用户询问近两周/近两个月进展、减脂平台期、复盘趋势或数据有没有异常时，必须调用 `get_progress_analytics` 工具基于清洗后的数据作答，并如实提醒发现的异常/录错记录。\n"
-            "7. 一句话里包含多个意图时，可以并行调用多个工具一次性完成。\n"
-            "8. 所有回复（包括异常数据拦截、安全护栏提醒、错误提示与专业分析）必须严格使用简体中文输出，严禁切换为英文。\n"
-            "9. 回复温暖、专业、精炼（120~240字），绝不提付费或会员。\n"
+            "2. 当用户纠正此前识别或记录的内容（如「这是牛肉」「不是红烧肉」「米饭其实是半碗」）：先结合上下文与 get_user_context 的 todayMeals 确定要更正的 mealType 和原食材克数，再调用 `update_meal` 用更正后的完整 items 覆盖该餐；不要反问已经知道的信息，不要重复调用 `log_meal`。用户只给出食物名、没有给克数时，沿用原记录中对应食材的克数并在回复中说明。\n"
+            "3. 当用户报体重、喝水、步数、睡眠、体脂、腰围或目标体重，必须调用 `log_daily_metrics` 工具落库；若工具触发护栏拦截（如手误 680kg），必须友好提醒用户核对。\n"
+            "4. 当用户说自己刚跑了步/做了运动，必须调用 `log_workout` 工具落库。\n"
+            "5. 当用户要定制训练计划，必须调用 `generate_workout_plan` 工具（工具会自动按长期伤病记忆过滤高危动作，你需在回复中点明已做出的安全保护）。\n"
+            "6. 当用户提到伤病、过敏、忌口、居家器械条件或长期偏好时，必须调用 `save_user_memory` 记住。\n"
+            "7. 当用户询问近两周/近两个月进展、减脂平台期、复盘趋势或数据有没有异常时，必须调用 `get_progress_analytics` 工具基于清洗后的数据作答，并如实提醒发现的异常/录错记录。\n"
+            "8. 一句话里包含多个意图时，可以并行调用多个工具一次性完成。\n"
+            "9. 用户上传图片时，视觉识别与本地食物库结果已写入本轮上下文；基于真实识别结果生成后续点评与建议，不要假装看到图片里没有的内容。\n"
+            "10. 所有回复（包括异常数据拦截、安全护栏提醒、错误提示与专业分析）必须严格使用简体中文输出，严禁切换为英文。\n"
+            "11. 回复温暖、专业、结构清晰（可用短段落与编号，120~300字），绝不提付费或会员。\n"
+            "12. 严禁在没有实际调用工具的情况下声称“已记录/已更正/已调用工具”；所有数据修改必须来自工具返回结果。\n"
             f"当前用户实时上下文与长期记忆：{json.dumps(ctx, ensure_ascii=False)}"
         )
 
@@ -1194,8 +1380,8 @@ class AgentService:
         clean_msg = message.strip() or ("帮我识别这张餐食图片并记入饮食" if image else "帮我看看今天的饮食和训练安排")
 
         session = await self.repo.get_or_create_agent_session(user_id, session_id, clean_msg)
-        prior_rows = await self.repo.get_session_messages(user_id, session.id, limit=12)
-        history = [{"role": m.role, "content": m.content} for m in prior_rows]
+        prior_rows = await self.repo.get_session_messages(user_id, session.id, limit=30)
+        history = self._build_history_messages(prior_rows)
 
         await self.repo.append_agent_message(session.id, user_id, "user", clean_msg)
 
@@ -1215,6 +1401,12 @@ class AgentService:
 
         ctx = await self._build_user_context(user_id, date_str)
         system_prompt = self._build_system_prompt(ctx)
+        force_tool = (
+            "update_meal"
+            if ctx.get("todayMeals")
+            and re.search(r"(这是|那是|其实是|应该是|不是|错了|搞错|识别错|更正|改成|记错)", clean_msg)
+            else None
+        )
 
         provider = "local-coach"
         model = "orea-deterministic-agent"
@@ -1223,7 +1415,15 @@ class AgentService:
         if settings.effective_openai_key:
             try:
                 reply, model = await self._run_openai_loop(
-                    user_id, date_str, system_prompt, history, effective_msg, tool_calls_log, actions_out, state_patch
+                    user_id,
+                    date_str,
+                    system_prompt,
+                    history,
+                    effective_msg,
+                    tool_calls_log,
+                    actions_out,
+                    state_patch,
+                    force_tool=force_tool,
                 )
                 provider = "cloud-llm"
             except Exception:
@@ -1285,8 +1485,8 @@ class AgentService:
         date_str = selected_date or datetime.now().strftime("%Y-%m-%d")
         clean_msg = message.strip() or ("帮我识别这张餐食图片并记入饮食" if image else "帮我看看今天的饮食和训练安排")
         session = await self.repo.get_or_create_agent_session(user_id, session_id, clean_msg)
-        prior_rows = await self.repo.get_session_messages(user_id, session.id, limit=12)
-        history = [{"role": m.role, "content": m.content} for m in prior_rows]
+        prior_rows = await self.repo.get_session_messages(user_id, session.id, limit=30)
+        history = self._build_history_messages(prior_rows)
         await self.repo.append_agent_message(session.id, user_id, "user", clean_msg)
 
         await self._auto_extract_memories(user_id, clean_msg)
@@ -1306,6 +1506,12 @@ class AgentService:
         yield _sse("status", {"stage": "reasoning", "text": "正在调度 Orea 确定性工具与安全护栏…"})
 
         system_prompt = self._build_system_prompt(ctx)
+        force_tool = (
+            "update_meal"
+            if ctx.get("todayMeals")
+            and re.search(r"(这是|那是|其实是|应该是|不是|错了|搞错|识别错|更正|改成|记错)", clean_msg)
+            else None
+        )
         provider = "local-coach"
         model = "orea-deterministic-agent"
         reply = ""
@@ -1314,7 +1520,15 @@ class AgentService:
         if settings.effective_openai_key:
             try:
                 reply, model = await self._run_openai_loop(
-                    user_id, date_str, system_prompt, history, effective_msg, tool_calls_log, actions_out, state_patch
+                    user_id,
+                    date_str,
+                    system_prompt,
+                    history,
+                    effective_msg,
+                    tool_calls_log,
+                    actions_out,
+                    state_patch,
+                    force_tool=force_tool,
                 )
                 provider = "cloud-llm"
             except Exception:

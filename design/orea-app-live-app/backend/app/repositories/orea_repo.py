@@ -547,11 +547,13 @@ class OreaRepository:
         stmt = (
             select(AgentMessage)
             .where(AgentMessage.session_id == session_id, AgentMessage.user_id == user_id)
-            .order_by(AgentMessage.id.asc())
+            .order_by(desc(AgentMessage.id))
             .limit(limit)
         )
         res = await self.db.execute(stmt)
-        return list(res.scalars().all())
+        rows = list(res.scalars().all())
+        rows.reverse()
+        return rows
 
     async def append_agent_message(
         self,

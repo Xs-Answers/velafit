@@ -64,7 +64,7 @@ def test_mcp_server_stdio_roundtrip(tmp_path):
     assert by_id[1]["result"]["serverInfo"]["name"] == "orea-health-mcp"
 
     tools = by_id[2]["result"]["tools"]
-    assert len(tools) == 9
+    assert len(tools) == 10
     assert "search_food_nutrition" in {t["name"] for t in tools}
 
     call_result = by_id[3]["result"]

@@ -26,7 +26,7 @@
 ## 三、P2 MCP Server 协议验证
 
 - `initialize` 握手：`通过`
-- `tools/list` 暴露确定性工具：**9 个**（`get_user_context, search_food_nutrition, log_meal, log_daily_metrics, log_workout, search_exercises, generate_workout_plan, save_user_memory, get_progress_analytics`）
+- `tools/list` 暴露确定性工具：**评测时 9 个**（`get_user_context, search_food_nutrition, log_meal, log_daily_metrics, log_workout, search_exercises, generate_workout_plan, save_user_memory, get_progress_analytics`）；后续已新增 `update_meal`，当前共 10 个。
 - `tools/call` 实测 `get_progress_analytics(u0001, 60d)`：自动过滤脏数据 **7 条**
 
 ## 四、30 人随机抽样真实 Qwen API 多轮对话实测（严禁本地兜底）

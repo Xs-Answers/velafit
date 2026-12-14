@@ -296,7 +296,7 @@ export default function Agent() {
               <AiOrbMark size={46} />
             </div>
             <h2>想练什么？</h2>
-            <p>告诉我你的目标、吃了什么或当前身体数据，边聊边记录与生成计划</p>
+            <p>发餐食图片我会识别并记入饮食；识别错了直接说「这是牛肉」，我会用记忆更正刚才那一餐。</p>
             <div className="ag-prompts">
               {QUICK_PROMPTS.map((q, idx) => (
                 <motion.button
@@ -354,7 +354,7 @@ export default function Agent() {
                     <div className="ag-action-head">
                       <span
                         className={`ag-action-badge${
-                          act.type === 'MEAL_LOGGED'
+                          act.type === 'MEAL_LOGGED' || act.type === 'MEAL_UPDATED'
                             ? ' is-meal'
                             : act.type === 'METRIC_UPDATED'
                               ? ' is-metric'
@@ -367,6 +367,8 @@ export default function Agent() {
                           ? '✨ AI 定制课表'
                           : act.type === 'MEAL_LOGGED'
                             ? '🍱 饮食已入库'
+                            : act.type === 'MEAL_UPDATED'
+                              ? '✏️ 饮食已更正'
                             : act.type === 'METRIC_UPDATED'
                               ? '📊 数据已同步'
                               : '🏃 运动已打卡'}
@@ -374,8 +376,16 @@ export default function Agent() {
                       <strong style={{ fontSize: 13 }}>{act.title}</strong>
                     </div>
 
-                    {act.type === 'MEAL_LOGGED' && act.addedItems ? (
+                    {(act.type === 'MEAL_LOGGED' || act.type === 'MEAL_UPDATED') && act.addedItems ? (
                       <>
+                        {act.type === 'MEAL_UPDATED' && act.previousItems?.length ? (
+                          <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 6 }}>
+                            原记录：
+                            {act.previousItems
+                              .map((it) => `${it.name} ${it.portion_g}g · ${it.kcal} kcal`)
+                              .join('、')}
+                          </div>
+                        ) : null}
                         {act.dish ? (
                           <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginBottom: 6 }}>
                             识别菜品：<b>{act.dish}</b>
