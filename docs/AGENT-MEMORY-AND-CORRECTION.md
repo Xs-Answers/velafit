@@ -3,6 +3,20 @@
 > 更新时间：2026-12-14
 > 代码位置：`design/orea-app-live-app/backend/app/services/agent_service.py`、`backend/app/repositories/orea_repo.py`、`src/pages/Agent.tsx`
 > 线上版本：Cloud Run Revision `orea-api-00025-9q2`（`asia-east1`）
+> 相关提交：`6748b35`（会话记忆与餐次更正）、`acf6774`（视觉识别与图片后续生成）、`86ba68f`（JWT 自动续期）
+
+## 本次架构升级摘要（2026-12-14）
+
+| 能力 | 升级前 | 升级后 |
+| --- | --- | --- |
+| 会话记忆 | 历史按 `id ASC LIMIT 12`，只保留文字，超过 6 轮丢失新消息 | 取最新消息并保留最近 20 条给模型；assistant 历史附带 `[历史操作摘要]`（菜名/食材克数/热量） |
+| 上下文 | 只有今天摄入总量 | 增加 `todayMeals` 每餐完整明细（mealType / dish / items / 热量 / 蛋白）与 `longTermMemories` |
+| 长期记忆 | 9 条自动提取规则，依赖模型主动调用 `save_user_memory` | 扩展过敏/忌口/器械/偏好规则（坚果/鸡蛋/麸质、不吃猪肉/牛肉/香菜、清淡少辣、健身房等） |
+| 餐次纠错 | 无更正工具，用户说「这是牛肉」只能反问 | 新增第 10 个工具 `update_meal`，覆盖原餐次并返回 `MEAL_UPDATED`（含 `previousItems` 前后对比） |
+| 工具可靠性 | 模型可能在文字里谎称“已更正”而不调用工具 | `_run_openai_loop` 检测纠错意图 + 无 tool_calls 时强制重试调用 `update_meal`；温度 0.35 → 0.25 |
+| 图片链路 | 视觉识别 → 本地食物库算热量 → 入库 → 生成点评与后续建议 | 保留完整链路，并修复 `effective_vision_model` 缺失导致的静默失败；非食物图片也能描述并生成建议 |
+| 前端 | 仅文本回复与普通饮食卡片 | 对话中显示已发送图片、识别菜品；`MEAL_UPDATED` 卡片显示原记录对比；欢迎语说明可纠正识别 |
+| 验证 | — | `pytest backend/tests -q` → **21 passed**；线上 Qwen 实测「这是牛肉」调用 `update_meal` 并更新数据库；新 APK 已安装（2026-12-14 23:15:24） |
 
 ## 一、问题现象
 
