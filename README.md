@@ -1,70 +1,120 @@
 # Orea · 吃与练
 
-把 iOS 上的 **Orea**（`com.ziheng.orea` 1.3.1）重做成 Android 应用，并把 **Calmate**（饮食/断食）和 **Nosh**（食物库）里值得留的能力合进来：记录、解读、训练计划，一套打通。
+把 iOS 上的 **Orea**（`com.ziheng.orea` 1.3.1）重做成 Android / Web 应用，并把饮食记录、运动训练与 AI 教练合成一条完整链路。原 App 的会员与付费墙已全部移除，全部功能免费。
 
-原始素材（IPA、提取出来的资源、素材库推广图）不进仓库，见 [.gitignore](.gitignore)。
+主工程在 [`design/orea-app-live-app/`](design/orea-app-live-app/)，设计稿在 [`design/orea-app-live/`](design/orea-app-live/)。
+
+## 技术栈
+
+- **前端**：React 18.3 + Vite 5.4 + TypeScript 5.6 + React Router 6 + framer-motion 15 + lucide-react；Capacitor 9 出 Android。
+- **后端**：Python 3.12+ / FastAPI + SQLAlchemy 2.0 Async + Pydantic v2 + Alembic；本地 SQLite，生产 PostgreSQL 16 + Redis 7（可选，内存限流兜底）。
+- **AI**：OpenAI 兼容接口（默认 DashScope `qwen-plus` 对话/工具调用、`qwen3-vl-plus` 餐食识别）；无 Key 时走本地确定性规则兜底。
+- **部署**：`Dockerfile` + Docker Compose；线上跑在 Google Cloud Run（`asia-east1`，服务名 `orea-api`）。
 
 ## 现在能做什么
 
 **饮食**
-- 条码扫描（EAN-8 / UPC-A / EAN-13 / GTIN-14 校验位、UPC↔EAN 补零匹配）→ 本地库 → 缓存 → Open Food Facts
-- 营养标签解读：GB 28050 的 1+4 结构、17/37/17/8 kJ/g 能量系数、kJ↔kcal、钠↔盐 ×2.54、NRV%，再用 Atwater 交叉校验，偏差 > 20% 给警告
-- 搜索：1853 条食物 / 6704 条别名，FTS5 trigram（≥3 字）+ LIKE 兜底（1–2 字）
-- 语音/一句话记录：规则型 NLU 抽意图、餐次、数量（一碗=250g、一份=200g…），命中不足时让用户确认
+- 1,780 条中文食物营养库（`public/data/foods.json`），按克数确定性计算热量与三大营养素。
+- 拍照 / 一句话记录：Agent 解析食物与克数 → 查本地库 → 落库为早餐/午餐/晚餐/加餐。
+- 饮食日历、按日餐次增删改、Plog 卡片与 AI 锐评。
+- 食物搜索同时支持后端 `/api/foods?q=` 与本地包内 `foods.json` 离线兜底。
 
 **运动**
-- 41 个运动项目（有氧 / 健身房 / 户外 / 其他），「＋」→ 选项目 → 卡路里、距离、起止时间 → 保存；没填热量按 MET × 体重 × 时长估
-- 周视图 + **月历视图**，消耗/时长/次数把力量训练一起算进去
-- 动作库：自有 468 个 + 开源库 **1324 个**（[hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)，每个带 180×180 循环 GIF 与中文分步说明）；示范对象「男 / 女 / 通用」可切
-- 自己加动作：图片 / GIF / 视频，**全部存在本机**（元数据 localStorage + 素材 IndexedDB），也能给内置动作「换一份我的示范」
-- 训练计划：三分化 / 五分化 / 自由分化；自己排、用样例计划（Agent 示例，可改）、在当前计划上改
+- 1,324 个动作（中文名、分步说明、180×180 演示素材，素材用脚本本地化后不进 git）。
+- 17 屏界面（首页、饮食、拍照、运动、训练中/休息/完成、动作详情、动作库、洞察、设置、饮食日历、计划编辑、引导四步）+ AI 教练页 `/agent`，共 18 条路由。
+- 训练计划生成与手动编辑、训练日志、周/月视图。
+- 本地存储 + FastAPI `/api/state` 同步；无后端时继续用 localStorage。
 
-**展示**
-- 视觉以 **ORE A 原 App 的还原稿**为准（`C:\Users\Answers\Desktop\OREA-ipa\orea-app\tokens.css`）：浅灰蓝底 `#F5F6FA`、白卡 + 柔和投影、深海军蓝文字 `#0B1A33`、靛蓝主色 `#6B85F8`、主按钮深蓝、数字圆体 + tabular-nums；底栏是毛玻璃 + 深色圆形 ＋
-- 首页按原 App 的结构重排：能量环（还可以吃）+ 摄入/消耗双细条 + 三大营养素 + 今日训练 + 今日进度 2×2 + 运动记录 + 今天吃了
-- 新增 **饮食日历**（整月日历 + 当天明细 + 日均/最高）、**高级版**（7 项权益 + 三档价格，示例内容）、**洞察/统计**（按周/按月/按年）
-- `design/app/` 下是 18 屏静态快照（互链，可在设计工作台里点着走）
+**AI 教练 Agent（`backend/app/services/agent_service.py`）**
+- 9 个确定性工具：用户上下文、食物营养查询、记餐、记日常指标、记运动、动作搜索、生成训练计划、长期记忆、长周期趋势分析。
+- 长期记忆：伤病、过敏、器械条件、偏好；对话中自动提取并注入后续 System Prompt。
+- 数据护栏：过滤异常体重/热量/运动时长等脏数据；生成计划时按伤病记忆过滤高危动作。
+- 饮食图片多模态识别；SSE 流式回复。
+- MCP stdio Server（`backend/mcp_server.py`）暴露同一批工具，支持 Windows / Linux。
+
+**账号与同步**
+- JWT 双 Token（access + refresh 轮换）、游客、账号密码、微信 OAuth（可 mock）、手机验证码（可 mock）。
+- 多端用户隔离、限流（Redis ZSET 滑动窗口，无 Redis 时内存兜底）。
 
 ## 目录
 
 ```
-android-app/          # 应用本体（pnpm workspace）
-  apps/api/           # Fastify 5 + node:sqlite，零原生依赖，Node 26 直接跑 .ts
-    src/domain/       # 纯函数：能量换算 / 标签解析 / 条码 / 搜索 / 计划 / 报表
-    src/agent/        # 规则型 NLU + 三层食物检索
-    src/routes/       # REST 接口
-    test/             # 44 个单测
-  apps/web/           # Vue 3.5 + Vite 6 + Pinia，Capacitor 6 出 Android
-docs/                 # 取证报告、功能矩阵、架构、数据管线、Agent 设计、验证、构建
-design/               # 风格草稿 + design/app 静态快照
-ai_workspace/tools/   # 取证/取色/无头浏览器探针/快照脚本
+design/orea-app-live/           # 设计包（17 屏静态 HTML + tokens/css）
+design/orea-app-live-app/       # ★ 主工程
+  src/                          # React 前端（18 条路由，一屏一文件）
+  backend/                      # FastAPI 后端（生产使用）
+    app/                        # main / routers / services / models / repositories / core
+    alembic/                    # 数据库迁移
+    evals/                      # Agent 评测与压测脚本
+    tests/                      # pytest 测试
+    mcp_server.py               # MCP stdio Server
+  server/                       # 旧版 Node 后端（保留，独立端口 8788）
+  public/data/                  # foods.json（跟踪）+ exercises.json（生成物，忽略）
+  scripts/                      # 数据生成、APK、部署脚本
+  android/                      # Capacitor 原生工程
+docs/                           # 架构、评测、教程、面试资料
+data/raw/                       # 食物 CSV 原始数据
+PROJECT-AND-SERVER-OVERVIEW.md  # 架构、Agent、Server 运维总览
+HANDOFF.md                      # 历史交接说明（部分内容为早期记录）
+TUTORIAL.md                     # 零基础全栈教程
 ```
 
 ## 本地跑起来
 
+后端（先装依赖，建议独立虚拟环境）：
+
 ```bash
-cd android-app
+cd design/orea-app-live-app
+python -m pip install -r backend/requirements.txt
+pnpm dev:api            # FastAPI → http://127.0.0.1:8787
+```
+
+前端（另开终端）：
+
+```bash
+cd design/orea-app-live-app
 pnpm install
-pnpm db:reset --demo        # 建表 + 灌库（食物 1853 / 动作 1792）+ 演示数据
-pnpm dev:api                # http://localhost:8787
-pnpm dev:web                # http://localhost:5173
+pnpm dev                # http://127.0.0.1:5274（/api 代理到 8787）
 ```
 
-开源动作库的 JSON 和素材按各自许可自行获取，见 [docs/DATA-PIPELINE.md](android-app/docs/DATA-PIPELINE.md)：
+可选数据生成（动作库 JSON 与媒体不进仓库）：
 
 ```bash
-# 数据集（MIT 数据 / 素材归 Gym visual，需署名、只允许 180×180）
-curl -L -o android-app/apps/api/data/raw/exercises-dataset.json \
-  "https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/data/exercises.json"
-node android-app/apps/api/src/db/import-exercise-dataset.ts
+node scripts/build-exercises.mjs
+pnpm fetch:media
 ```
 
-## 构建 Android
+说明：
+- 旧版 Node 后端仍在 `server/index.mjs`，用 `pnpm dev:node-api` 启动，默认端口 **8788**，不要与 FastAPI 的 8787 同时混用。
+- 本地不配 `.env` 也能跑：AI 走本地规则兜底；JWT 未配置 `JWT_SECRET` 时每次进程启动随机生成（重启后旧 Token 失效），生产请通过环境变量配置。
+- 后端环境变量见 `design/orea-app-live-app/backend/.env.example`，前端构建变量见 `design/orea-app-live-app/.env.example`（`VITE_API_BASE`、`VITE_MEDIA_CDN`）。
 
-见 [docs/ANDROID-BUILD.md](android-app/docs/ANDROID-BUILD.md)。已产出过 4.21MB 的 debug APK，`adb` + CDP 驱动的 e2e 9/9 通过。
+## 验证
+
+```bash
+cd design/orea-app-live-app
+
+# 前端类型检查
+node_modules/.bin/tsc --noEmit -p tsconfig.json
+
+# 后端测试（需先安装 backend/requirements.txt）
+python -m pytest backend/tests -q
+
+# 30 条 Agent 本地评测
+python -m backend.evals.agent_eval --mode local
+
+# 生产构建（tsc + vite build）
+pnpm build
+```
+
+## 线上与运维
+
+- 健康检查：`https://orea-api-835458249533.asia-east1.run.app/api/v1/health`
+- 部署与运维命令、线上环境变量名见 [`PROJECT-AND-SERVER-OVERVIEW.md`](PROJECT-AND-SERVER-OVERVIEW.md)。
+- 仓库内不保存任何明文 API Key / 数据库密码 / JWT_SECRET；本地密钥放在被 gitignore 的 `.env` 文件里。
 
 ## 许可与第三方
 
-- 本仓库代码：MIT（未附 LICENSE 前以仓库声明为准）
-- 开源动作库的**数据** MIT，**素材**归 [Gym visual](https://gymvisual.com/)，按作者许可仅 180×180 分发，界面里保留署名
-- Orea / Calmate / Nosh 的原始安装包与提取资源不在仓库内，也不随本仓库分发
+- 本仓库代码：MIT（未附 LICENSE 前以仓库声明为准）。
+- 动作库数据来自 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)（MIT 数据 / 素材归 Gym visual，界面保留署名，仅 180×180 分发）。
+- Orea / Calmate / Nosh 的原始安装包与提取资源不在仓库内，也不随本仓库分发。

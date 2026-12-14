@@ -28,7 +28,9 @@ import { config, recognizeWithCascade } from './providers.mjs'
 import { getUserSyncState, isFirestoreEnabled, putUserSyncState } from './syncStore.mjs'
 
 const HOST = process.env.HOST ?? '0.0.0.0'
-const PORT = Number(process.env.PORT ?? 8787)
+// Legacy Node server. FastAPI owns 8787 (Vite proxy / Cloud Run default); keep
+// the legacy server on 8788 unless explicitly overridden.
+const PORT = Number(process.env.PORT ?? 8788)
 const MAX_JSON_BODY = 10 * 1024 * 1024 // 10 MB（兼容 base64 图片兜底）
 const cache = new Map() // sha256(gcsUri|image + note) -> result，重复识别不再计费
 const rate = new Map() // ip -> { count, resetAt }

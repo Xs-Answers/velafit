@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.app.core.database import AsyncSessionLocal, init_db_schema
+from backend.app.core.database import AsyncSessionLocal, engine, init_db_schema
 from backend.app.services.agent_service import OPENAI_TOOLS, AgentService
 
 SERVER_INFO = {
@@ -123,28 +123,39 @@ async def handle_rpc(req: Dict[str, Any]) -> Dict[str, Any] | None:
     }
 
 
+def _write_message(payload: Dict[str, Any]) -> None:
+    """Write one UTF-8 JSON-RPC line to stdout without relying on locale encoding."""
+    data = (json.dumps(payload, ensure_ascii=False) + "\n").encode("utf-8")
+    sys.stdout.buffer.write(data)
+    sys.stdout.buffer.flush()
+
+
 async def main() -> None:
     await init_db_schema()
-    loop = asyncio.get_running_loop()
-    reader = asyncio.StreamReader()
-    protocol = asyncio.StreamReaderProtocol(reader)
-    await loop.connect_read_pipe(lambda: protocol, sys.stdin)
 
-    while True:
-        line = await reader.readline()
-        if not line:
-            break
-        raw = line.decode("utf-8", errors="ignore").strip()
-        if not raw:
-            continue
-        try:
-            req = json.loads(raw)
-        except Exception:
-            continue
-        resp = await handle_rpc(req)
-        if resp is not None:
-            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
-            sys.stdout.flush()
+    # NOTE: MCP stdio is line-delimited UTF-8 JSON-RPC. Reading via
+    # loop.connect_read_pipe() fails on Windows Proactor pipes (WinError 6), so
+    # read binary lines in a worker thread: works on both Windows and POSIX and
+    # avoids locale-dependent decoding of stdin.
+    try:
+        while True:
+            raw_bytes = await asyncio.to_thread(sys.stdin.buffer.readline)
+            if not raw_bytes:
+                break
+            raw = raw_bytes.decode("utf-8", errors="ignore").strip()
+            if not raw:
+                continue
+            try:
+                req = json.loads(raw)
+            except Exception:
+                continue
+            resp = await handle_rpc(req)
+            if resp is not None:
+                _write_message(resp)
+    finally:
+        # Release the aiosqlite connection thread; otherwise the process can
+        # linger after stdin EOF (notably on Windows).
+        await engine.dispose()
 
 
 if __name__ == "__main__":

@@ -1,5 +1,8 @@
 from functools import lru_cache
 from pathlib import Path
+from secrets import token_urlsafe
+
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
@@ -44,7 +47,10 @@ class Settings(BaseSettings):
     redis_url: str = ""
 
     # Dual-token JWT Auth
-    jwt_secret: str = "orea-dev-jwt-secret-change-in-prod"
+    # No hardcoded fallback secret: an unset JWT_SECRET generates a random
+    # per-process value (tokens invalidate on restart). Production MUST set
+    # JWT_SECRET via environment/Secret Manager so sessions survive restarts.
+    jwt_secret: str = Field(default_factory=lambda: token_urlsafe(48))
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 120
     refresh_token_expire_days: int = 30

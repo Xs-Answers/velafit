@@ -772,7 +772,8 @@ class AgentService:
     def _parse_local_foods(self, text: str) -> List[Dict[str, Any]]:
         """Extract food names and grams from natural Chinese sentences for zero-key fallback."""
         cleaned = re.sub(
-            r"(?:今天|昨天|刚才|刚刚|我|早餐|早饭|午餐|午饭|晚餐|晚饭|加餐|夜宵|吃了|喝了|吃过|喝过|吃|喝|还有|以及|搭配|配了|一个劲)",
+            r"(?:今天|昨天|今早|今晚|刚才|刚刚|早上|上午|中午|下午|傍晚|晚上|凌晨|半夜|夜里|我|"
+            r"早餐|早饭|午餐|午饭|晚餐|晚饭|加餐|夜宵|宵夜|吃了|喝了|吃过|喝过|吃|喝|还有|以及|搭配|配了|一个劲)",
             " ",
             text,
         )
@@ -800,6 +801,13 @@ class AgentService:
                 else:
                     name = seg
             name = re.sub(r"^[了的个只杯碗份]+", "", name).strip()
+            # Safety net: a leading meal-time word must never become a food item
+            # (e.g. "中午吃了1碗牛肉面" -> segment "中午" before the quantity).
+            name = re.sub(
+                r"^(?:今早|今晚|早上|上午|中午|下午|傍晚|晚上|凌晨|半夜|夜里|早餐|早饭|午餐|午饭|晚餐|晚饭|加餐|夜宵|宵夜)+",
+                "",
+                name,
+            ).strip()
             if len(name) < 2:
                 continue
             if grams is None:
@@ -1038,7 +1046,8 @@ class AgentService:
             "5. 当用户提到伤病、过敏、忌口、居家器械条件或长期偏好时，必须调用 `save_user_memory` 记住。\n"
             "6. 当用户询问近两周/近两个月进展、减脂平台期、复盘趋势或数据有没有异常时，必须调用 `get_progress_analytics` 工具基于清洗后的数据作答，并如实提醒发现的异常/录错记录。\n"
             "7. 一句话里包含多个意图时，可以并行调用多个工具一次性完成。\n"
-            "8. 回复温暖、专业、精炼（120~240字），绝不提付费或会员。\n"
+            "8. 所有回复（包括异常数据拦截、安全护栏提醒、错误提示与专业分析）必须严格使用简体中文输出，严禁切换为英文。\n"
+            "9. 回复温暖、专业、精炼（120~240字），绝不提付费或会员。\n"
             f"当前用户实时上下文与长期记忆：{json.dumps(ctx, ensure_ascii=False)}"
         )
 

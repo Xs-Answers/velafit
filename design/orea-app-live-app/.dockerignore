@@ -15,9 +15,16 @@ public/assets
 
 # 本地持久化数据与敏感环境文件
 server/.data
+*.db
+*.db-wal
+*.db-shm
 .env
 .env.*
+backend/.env
+backend/.env.*
 !.env.example
+**/__pycache__
+.pytest_cache
 
 # 版本控制与日志
 .git

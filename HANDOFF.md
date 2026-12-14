@@ -1,7 +1,8 @@
 # 交接文档 · Orea（吃 + 练）
 
 > 接手方：Antigravity。这份文档假设你**没有**任何上文记忆，读完应该能：跑起来、改对地方、不踩已知的坑。
-> 生成时间：2026-09（2026-12 已完成 2.0 液态玻璃视觉、全 17 屏闭环、GCP Cloud Run/Agent 与 Android 原生插件升级） · 工作区：`C:\Users\Answers\Desktop\Orea`
+> 生成时间：2026-09；**2026-12 更新**：当前主线是 React 18 + FastAPI 后端（18 条路由，含 `/agent`），线上跑在 GCP Cloud Run。架构、Agent 与运维细节以根目录 `PROJECT-AND-SERVER-OVERVIEW.md` 为准；本文中标为「历史记录」的章节仅作背景参考。
+> 工作区：`C:\Users\Answers\Desktop\Orea`
 
 ---
 
@@ -15,41 +16,55 @@
 | 交付物 | 位置 | 形态 |
 | --- | --- | --- |
 | 设计包 | `design/orea-app-live/` | 17 屏静态 HTML，可在设计台里逐屏微调 |
-| 应用 | `design/orea-app-live-app/` | React 18 + Vite 5 + TS，17 条路由 + Node 后端 |
-| Android 包 | `design/orea-app-live-app/android/` | Capacitor 9 原生工程，已出过 167.8 MB 的 debug APK |
+| 应用 | `design/orea-app-live-app/` | React 18 + Vite 5 + TS 前端（18 条路由：17 屏 + `/agent`）+ FastAPI 后端（`backend/`） |
+| Android 包 | `design/orea-app-live-app/android/` | Capacitor 9 原生工程，已出过 167.8 MB 的 debug APK（历史数字） |
+
+后端说明：当前生产与默认本地后端是 FastAPI（`backend/`，端口 8787）；旧版 Node 后端 `server/index.mjs` 仍保留，用 `pnpm dev:node-api` 单独启动，默认端口 8788。
 
 ---
 
 ## 二、30 秒上手
 
 ```bash
-# 1) 前端（Vite，端口 5274）
+# 1) 后端 FastAPI（端口 8787；不配 key 走本地规则兜底）
 cd design/orea-app-live-app
+python -m pip install -r backend/requirements.txt
+pnpm dev:api                  # → http://127.0.0.1:8787/api/v1/health（等价 pnpm dev:fastapi）
+
+# 2) 前端（Vite，端口 5274；/api 代理到 8787）
 pnpm install
 pnpm dev                      # → http://127.0.0.1:5274
-
-# 2) 后端（识别 API，端口 8787；不配 key 走 mock）
-pnpm dev:api                  # → http://127.0.0.1:8787/api/health
 
 # 3) 生成缺失的数据（重要，见第六节）
 pnpm build:foods              # 食物营养库 → public/data/foods.json
 node scripts/build-exercises.mjs   # 动作库 → public/data/exercises.json
-pnpm fetch:media              # 动作素材 131 MB → public/media/
+pnpm fetch:media              # 动作素材 → public/media/
 
-# 4) 打 APK（需要 JDK 21 + Android SDK，见第七节坑 1–4）
+# 4) 验证
+python -m pytest backend/tests -q
+python -m backend.evals.agent_eval --mode local
+node_modules/.bin/tsc --noEmit -p tsconfig.json
+pnpm build
+
+# 5) 打 APK（需要 JDK 21 + Android SDK，见第七节坑 1–4）
 pnpm build && npx cap sync android
 cd android && gradlew.bat assembleDebug --no-daemon
 ```
 
-环境变量（后端，全部可选）：
+环境变量（FastAPI 后端，全部可选；完整模板见 `backend/.env.example`）：
 
 | 变量 | 作用 | 示例 |
 | --- | --- | --- |
-| `AI_PROVIDER` | `openai` / `gemini` / `mock` | `openai` |
-| `AI_BASE_URL` | OpenAI 兼容端点 | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
-| `AI_MODEL` | 模型名 | `qwen-vl-plus` / `gemini-2.0-flash` |
-| `AI_API_KEY` | 密钥 | `sk-xxx` |
+| `OPENAI_API_KEY` / `AI_API_KEY` | 大模型密钥（不配则本地兜底） | `sk-xxx` |
+| `OPENAI_BASE_URL` / `AI_BASE_URL` | OpenAI 兼容端点 | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| `OPENAI_MODEL` / `AI_AGENT_MODEL` | 对话模型 | `qwen-plus` |
+| `OPENAI_VISION_MODEL` | 视觉模型 | `qwen3-vl-plus` |
+| `DATABASE_URL` | 数据库连接串 | 默认本地 SQLite；生产 PostgreSQL |
+| `JWT_SECRET` | JWT 签名密钥 | 不设置时进程启动随机生成；生产必须显式设置 |
+| `REQUIRE_AUTH` | 是否强制登录 | 本地 `false`；线上 `true` |
 | `PORT` | 服务端口 | 默认 `8787` |
+
+旧版 Node 后端用 `pnpm dev:node-api` 启动（端口 8788，环境变量名是 `AI_API_KEY` / `AI_BASE_URL` 等），不再作为默认开发入口。
 
 ---
 
@@ -58,28 +73,32 @@ cd android && gradlew.bat assembleDebug --no-daemon
 ```
 Orea/                                     ← 工作区根（就是仓库根）
 ├─ design/
-│  ├─ orea-app-live/                      ★ 设计包：17 屏静态稿（视觉唯一真相）
+│  ├─ orea-app-live/                      设计包：17 屏静态稿（视觉唯一真相）
 │  │   ├─ *.html                          17 屏，含多状态（详见第五节）
 │  │   ├─ tokens.css / app.css / components.css
-│  │   ├─ components/                     复用块：statusbar / tabbar / section-head
-│  │   ├─ icons.svg                       37 个符号
-│  │   ├─ assets/                         图片与字体（字体 gitignore）
+│  │   ├─ icons.svg
 │  │   └─ handoff/HANDOFF.md              设计包自己的交接说明（更细的屏级说明）
-│  ├─ orea-app-live-app/                  ★ React 应用
-│  │   ├─ src/pages/                      17 个页面 + 每页一个 .css
-│  │   ├─ src/components/                 Statusbar / Tabbar / SectionHead
-│  │   ├─ src/lib/exerciseNames.ts        动作名中文化（词表 + 最长匹配）
-│  │   ├─ server/                         识别 API：index / providers / lib
-│  │   ├─ scripts/                        数据与素材生成、APK 脚本、设计名本地化
-│  │   ├─ docs/                           AI-FRAMEWORK / MEDIA / BUILD-APK（必读）
-│  │   ├─ android/                        Capacitor 原生工程
-│  │   └─ public/                         data/（食物库 + 动作库）、media/（素材，gitignore）
-│  └─ _archive/                           早期设计稿（orea-app / orea-fitness / reference），只读
-├─ docs/interview/                        ★ 面试亮点库：前端/后端/移动端/逆向/方法 五篇
+│  └─ orea-app-live-app/                  ★ 主工程
+│     ├─ src/pages/                       页面（17 屏 + Agent 页）
+│     ├─ src/components/                  Statusbar / Tabbar / MotionUI / 业务组件
+│     ├─ src/lib/                         api / store / auth / native / exercises
+│     ├─ backend/                         ★ FastAPI 后端（生产使用）
+│     │   ├─ app/                         main / routers / services / models / repositories / core
+│     │   ├─ tests/                       pytest
+│     │   ├─ evals/                       Agent 评测与压测
+│     │   ├─ alembic/                     数据库迁移
+│     │   └─ mcp_server.py                MCP stdio Server
+│     ├─ server/                          旧版 Node 后端（保留，独立端口 8788）
+│     ├─ scripts/                         数据与素材生成、APK、部署脚本
+│     ├─ docs/                            各阶段设计/评测/部署文档
+│     ├─ android/                         Capacitor 原生工程
+│     └─ public/                          data/（foods 跟踪、exercises 生成物）、media/（素材，gitignore）
+├─ data/raw/                              食物 CSV 原始数据（food_bank.csv 等）
+├─ docs/                                  架构、评测、教程、面试资料
+├─ PROJECT-AND-SERVER-OVERVIEW.md         当前架构 / Agent / 云端运维总览
 ├─ .github/workflows/android-debug-apk.yml  CI 出 APK
-├─ orea-web/                              更早的 HTML 原型（9 文件，仅存档，不要在这里改）
-├─ android-app/                           更早的 Android 工程与原始数据 CSV（food_bank.csv 等在这里）
-├─ ai_workspace/                          早期工具脚本（与现行流程无关）
+├─ .github/workflows/ci-backend.yml      CI 跑 pytest + Agent 评测
+├─ TUTORIAL.md                            零基础全栈教程
 └─ HANDOFF.md                             ← 你在看的这页
 ```
 
@@ -89,7 +108,7 @@ Orea/                                     ← 工作区根（就是仓库根）
 
 ---
 
-## 四、当前状态
+## 四、当前状态（以下「能用 / 缺口」为 2026-09 历史快照）
 
 ### 能用（已验证）
 
@@ -149,9 +168,8 @@ Orea/                                     ← 工作区根（就是仓库根）
 | `public/assets/fonts/` | ❌ | ~34 MB | 从 IPA 抽取（在 OREA-ipa 工作区） | 字体回退系统栈，观感变差 |
 | `android/local.properties` | ❌ | — | 手写 `sdk.dir=...` | Gradle 报 SDK 找不到 |
 
-`build-exercises.mjs` 与 `build-foods.mjs` 依赖 `android-app/apps/api/data/raw/` 下的原始 CSV/JSON
-（`food_bank.csv`、`nutrients_data_cn.csv` 已进 git；`exercises-dataset.json` 17 MB **未进 git**——
-要么把它补进仓库，要么在 CI 里从数据集重新拉）。
+`build-exercises.mjs` 与 `build-foods.mjs` 依赖仓库根 `data/raw/` 下的原始 CSV/JSON
+（`food_bank.csv`、`nutrients_data_cn.csv` 已进 git；外部动作数据集体积较大，未进 git，需要时按脚本说明自行获取）。
 
 ---
 
@@ -197,7 +215,9 @@ Orea/                                     ← 工作区根（就是仓库根）
 | 改了设计包任一屏 | 跑设计台体检（12 类：截断/重叠/点击区/对比度/溢出/图片/跳转） | 「修好 N 个，新出 0 个」 |
 | 改了应用某屏 | 与设计稿逐像素比对 | 差异 **< 3%**；默认态应保持在 0.0%~0.1% |
 | 改了数字/文案 | 四屏交叉核对 | 聚合 = 明细之和 |
-| 改了 API | `curl /api/health` + `curl /api/recognize`（mock） | `ok:true`、items 非空、totals.kcal > 0 |
+| 改了 API / Agent | `python -m pytest backend/tests -q` + `python -m backend.evals.agent_eval --mode local` | 测试全绿、30 条评测通过、ItemNames / Zero-Hallucination 100% |
+| 改了前端 | `node_modules/.bin/tsc --noEmit -p tsconfig.json` + `pnpm build` | 类型检查退出码 0、构建成功 |
+| 改了 MCP | `python -m pytest backend/tests/test_mcp_stdio.py -q` | stdio 握手 / tools/list / tools/call 通过 |
 | 准备打 APK | `aapt2 dump badging app-debug.apk` | 包名/label/minSdk 符合预期 |
 
 **不要用「看起来对」结案。** 这套项目的所有历史 bug 都是「看起来对但量出来不对」。
@@ -207,8 +227,7 @@ Orea/                                     ← 工作区根（就是仓库根）
 ## 九、Git 现状（**动手前先读这条**）
 
 ```
-当前分支：main                        ← 默认分支，与 origin/main 同步
-main：  55b735f                      ← 现行主线（368 个跟踪文件）
+当前分支：main                        ← 默认分支（最新提交以 git log -1 为准）
 origin：https://github.com/Xs-Answers/orea-health.git   ← 已恢复，private
 archive/legacy-and-fitness：ef31cbc  ← 历史归档（1,583 个文件），2026-12 精简前的全部内容都在这里
 ```
@@ -231,7 +250,7 @@ git worktree add ../Orea-archive ef31cbc
 
 ---
 
-## 十、未完成清单（按优先级，带验收标准）
+## 十、未完成清单（2026-09 历史记录，按优先级，带验收标准）
 
 | # | 任务 | 验收标准 |
 | --- | --- | --- |

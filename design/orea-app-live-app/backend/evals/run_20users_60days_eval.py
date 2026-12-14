@@ -324,7 +324,7 @@ async def run_all() -> None:
     tasks = build_random_prompts(PERSONAS)
     results: List[Dict[str, Any]] = []
 
-    sem = asyncio.Semaphore(4)
+    sem = asyncio.Semaphore(1)
 
     async def run_one(t: Dict[str, Any]) -> Dict[str, Any]:
         async with sem:
@@ -351,7 +351,7 @@ async def run_all() -> None:
             else:
                 passed = exp in called_names
 
-            return {
+            res_item = {
                 "userId": uid,
                 "userName": t["user"]["name"],
                 "scenario": t["scenario"],
@@ -365,6 +365,12 @@ async def run_all() -> None:
                 "passed": passed,
                 "replyPreview": res.get("reply", "").replace("\n", " ")[:180],
             }
+            print(
+                f"  -> {uid} [{t['scenario']}] provider={res_item['provider']} model={res_item['model']} "
+                f"tools={called_names} pass={passed} ({elapsed}ms)",
+                flush=True,
+            )
+            return res_item
 
     results = await asyncio.gather(*(run_one(t) for t in tasks))
     results.sort(key=lambda r: r["userId"])

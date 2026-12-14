@@ -16,6 +16,7 @@ import os
 import statistics
 import tempfile
 import time
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List
@@ -98,6 +99,30 @@ def _check_calorie_zero_hallucination(actions: List[Dict[str, Any]]) -> tuple[in
     return checked, passed
 
 
+NON_FOOD_TOKENS = {
+    "今天", "昨天", "今早", "今晚", "刚才", "刚刚",
+    "早上", "上午", "中午", "下午", "傍晚", "晚上", "凌晨", "半夜", "夜里",
+    "早餐", "早饭", "午餐", "午饭", "晚餐", "晚饭", "加餐", "夜宵", "宵夜",
+}
+
+
+def _check_meal_item_names(actions: List[Dict[str, Any]]) -> tuple[int, int]:
+    """Verify parsed meal items are real foods, not leaked meal-time words."""
+    checked = 0
+    passed = 0
+    for act in actions:
+        if act.get("type") != "MEAL_LOGGED":
+            continue
+        items = act.get("addedItems") or []
+        if not items:
+            continue
+        checked += 1
+        names = [str(i.get("name", "")).strip() for i in items]
+        if names and all(n and n not in NON_FOOD_TOKENS for n in names):
+            passed += 1
+    return checked, passed
+
+
 def _percentile(values: List[int], p: float) -> int:
     if not values:
         return 0
@@ -130,9 +155,11 @@ async def run_eval(mode: str, base_url: str, sample: int) -> Dict[str, Any]:
     latencies: List[int] = []
     cal_checked_total = 0
     cal_passed_total = 0
+    name_checked_total = 0
+    name_passed_total = 0
 
     if mode == "local":
-        tmp_db = Path(tempfile.gettempdir()) / f"orea_eval_{os.getpid()}.db"
+        tmp_db = Path(tempfile.gettempdir()) / f"orea_eval_{os.getpid()}_{uuid.uuid4().hex[:8]}.db"
         os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{tmp_db.as_posix()}"
         os.environ["OPENAI_API_KEY"] = ""
         os.environ["AI_API_KEY"] = ""
@@ -181,6 +208,11 @@ async def run_eval(mode: str, base_url: str, sample: int) -> Dict[str, Any]:
                 cc, cp = _check_calorie_zero_hallucination(data.get("actions") or [])
                 cal_checked_total += cc
                 cal_passed_total += cp
+                nc, np = _check_meal_item_names(data.get("actions") or [])
+                name_checked_total += nc
+                name_passed_total += np
+                if nc != np:
+                    ok = False
                 latencies.append(ms)
                 results.append(
                     {
@@ -190,11 +222,14 @@ async def run_eval(mode: str, base_url: str, sample: int) -> Dict[str, Any]:
                         "expected": case.expected_actions,
                         "actual": actual_types,
                         "pass": ok,
+                        "mealItemNamesOk": nc == np,
                         "latencyMs": ms,
                         "model": data.get("model", "error"),
                     }
                 )
         await engine.dispose()
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            Path(str(tmp_db) + suffix).unlink(missing_ok=True)
     else:
         async with httpx.AsyncClient(base_url=base_url.rstrip("/"), timeout=40.0) as client:
             uname = f"eval_live_{int(time.time())}"
@@ -220,6 +255,11 @@ async def run_eval(mode: str, base_url: str, sample: int) -> Dict[str, Any]:
                 cc, cp = _check_calorie_zero_hallucination(data.get("actions") or [])
                 cal_checked_total += cc
                 cal_passed_total += cp
+                nc, np = _check_meal_item_names(data.get("actions") or [])
+                name_checked_total += nc
+                name_passed_total += np
+                if nc != np:
+                    ok = False
                 latencies.append(ms)
                 results.append(
                     {
@@ -229,6 +269,7 @@ async def run_eval(mode: str, base_url: str, sample: int) -> Dict[str, Any]:
                         "expected": case.expected_actions,
                         "actual": actual_types,
                         "pass": ok,
+                        "mealItemNamesOk": nc == np,
                         "latencyMs": ms,
                         "model": data.get("model", "error"),
                     }
@@ -244,6 +285,10 @@ async def run_eval(mode: str, base_url: str, sample: int) -> Dict[str, Any]:
         "calorieChecks": cal_checked_total,
         "calorieZeroHallucinationPct": round((cal_passed_total / max(1, cal_checked_total)) * 100, 1)
         if cal_checked_total > 0
+        else 100.0,
+        "mealItemNameChecks": name_checked_total,
+        "mealItemNamePct": round((name_passed_total / max(1, name_checked_total)) * 100, 1)
+        if name_checked_total > 0
         else 100.0,
         "avgLatencyMs": round(statistics.mean(latencies)) if latencies else 0,
         "p50LatencyMs": _percentile(latencies, 50),
@@ -265,6 +310,7 @@ def main() -> None:
     print(
         f"[{summary['mode'].upper()}] {summary['passed']}/{summary['total']} passed "
         f"({summary['accuracyPct']}%) | Zero-Hallucination={summary['calorieZeroHallucinationPct']}% "
+        f"| ItemNames={summary['mealItemNamePct']}% "
         f"| Avg={summary['avgLatencyMs']}ms P50={summary['p50LatencyMs']}ms P95={summary['p95LatencyMs']}ms"
     )
     for r in summary["results"]:
