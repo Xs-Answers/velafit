@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { getAuthHeaders } from './auth'
+import { authFetch } from './auth'
 
 export type MealType = '早餐' | '午餐' | '晚餐' | '加餐'
 export const MEAL_TYPES: MealType[] = ['早餐', '午餐', '晚餐', '加餐']
@@ -593,12 +593,11 @@ let isHydratingFromDb = false
 async function pushStateToFastApi(snapshot: OreaState) {
   if (typeof window === 'undefined' || !snapshot.profile.cloudSyncEnabled) return
   try {
-    await fetch(`${getDbApiBase()}/api/state`, {
+    await authFetch(`${getDbApiBase()}/api/state`, {
       method: 'PUT',
-      headers: { 'content-type': 'application/json', ...getAuthHeaders() },
-      body: JSON.stringify({ userId: DB_USER_ID, state: snapshot }),
-      signal: AbortSignal.timeout(5000)
-    })
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ userId: DB_USER_ID, state: snapshot })
+    }, 5000)
   } catch {
     // Offline or FastAPI not running yet -> keep local cache seamlessly
   }
@@ -616,10 +615,11 @@ function scheduleDbSync() {
 export async function hydrateFromDatabase(): Promise<boolean> {
   if (typeof window === 'undefined') return false
   try {
-    const res = await fetch(`${getDbApiBase()}/api/state?userId=${encodeURIComponent(DB_USER_ID)}`, {
-      headers: { ...getAuthHeaders() },
-      signal: AbortSignal.timeout(2500)
-    })
+    const res = await authFetch(
+      `${getDbApiBase()}/api/state?userId=${encodeURIComponent(DB_USER_ID)}`,
+      {},
+      5000
+    )
     if (!res.ok) return false
     const data = (await res.json()) as { ok?: boolean; exists?: boolean; state?: Partial<OreaState> }
     if (data.ok && data.exists && data.state) {

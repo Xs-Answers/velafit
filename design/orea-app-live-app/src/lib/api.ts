@@ -1,4 +1,4 @@
-import { getAuthHeaders } from './auth'
+import { authFetch } from './auth'
 import {
   type FoodNutrient,
   type MealItem,
@@ -191,9 +191,9 @@ export async function recognizeMealInput(opts: {
 
   try {
     const base = getApiBase()
-    const res = await fetch(`${base}/api/recognize`, {
+    const res = await authFetch(`${base}/api/recognize`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         gcsUri,
         image: gcsUri ? undefined : opts.imageDataUrl,
@@ -375,9 +375,9 @@ export async function sendAgentMessage(opts: {
   stateSnapshot?: OreaState
 }): Promise<AgentChatReply> {
   const base = getApiBase()
-  const res = await fetch(`${base}/api/v1/agent/chat`, {
+  const res = await authFetch(`${base}/api/v1/agent/chat`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       message: opts.message,
       sessionId: opts.sessionId,
@@ -407,9 +407,9 @@ export async function streamAgentMessage(
   }
 ): Promise<AgentChatReply> {
   const base = getApiBase()
-  const res = await fetch(`${base}/api/v1/agent/chat/stream`, {
+  const res = await authFetch(`${base}/api/v1/agent/chat/stream`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       message: opts.message,
       image: opts.image,
@@ -465,10 +465,7 @@ export async function streamAgentMessage(
 
 export async function fetchAgentSessions(): Promise<AgentSessionSummary[]> {
   try {
-    const res = await fetch(`${getApiBase()}/api/v1/agent/sessions`, {
-      headers: { ...getAuthHeaders() },
-      signal: AbortSignal.timeout(6000)
-    })
+    const res = await authFetch(`${getApiBase()}/api/v1/agent/sessions`, {}, 6000)
     if (!res.ok) return []
     const data = await res.json()
     return Array.isArray(data.sessions) ? (data.sessions as AgentSessionSummary[]) : []
@@ -481,10 +478,11 @@ export async function fetchAgentSessionMessages(sessionId: string): Promise<
   { id: number; role: string; content: string; actions?: AgentActionCard[]; toolCalls?: { name: string; ok: boolean }[] }[]
 > {
   try {
-    const res = await fetch(`${getApiBase()}/api/v1/agent/sessions/${encodeURIComponent(sessionId)}/messages`, {
-      headers: { ...getAuthHeaders() },
-      signal: AbortSignal.timeout(6000)
-    })
+    const res = await authFetch(
+      `${getApiBase()}/api/v1/agent/sessions/${encodeURIComponent(sessionId)}/messages`,
+      {},
+      6000
+    )
     if (!res.ok) return []
     const data = await res.json()
     return Array.isArray(data.messages) ? data.messages : []
@@ -495,9 +493,9 @@ export async function fetchAgentSessionMessages(sessionId: string): Promise<
 
 export async function applyAgentPlan(plan: WorkoutPlan): Promise<boolean> {
   try {
-    const res = await fetch(`${getApiBase()}/api/v1/agent/apply-plan`, {
+    const res = await authFetch(`${getApiBase()}/api/v1/agent/apply-plan`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ plan }),
       signal: AbortSignal.timeout(8000)
     })
@@ -518,9 +516,9 @@ export async function askOreaAgent(opts: {
 
   try {
     const base = getApiBase()
-    const res = await fetch(`${base}/api/agent/chat`, {
+    const res = await authFetch(`${base}/api/agent/chat`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         prompt: opts.prompt,
         mode: opts.mode ?? 'chat',

@@ -97,29 +97,100 @@ export function useAuth(): AuthState {
   )
 }
 
+let refreshInFlight: Promise<boolean> | null = null
+
+function isAccessTokenExpired(token: string): boolean {
+  try {
+    const parts = token.split('.')
+    if (parts.length < 2) return true
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+    const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4)
+    const payload = JSON.parse(atob(padded)) as { exp?: number }
+    if (typeof payload.exp !== 'number') return false
+    return payload.exp * 1000 <= Date.now() + 30_000
+  } catch {
+    return true
+  }
+}
+
 export async function refreshAccessToken(): Promise<boolean> {
   if (!authState.refreshToken) return false
-  try {
-    const res = await fetch(`${getAuthApiBase()}/api/v1/auth/refresh`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ refreshToken: authState.refreshToken }),
-      signal: AbortSignal.timeout(8000)
-    })
-    const data = await res.json()
-    if (!res.ok || !data.ok) {
-      saveAuth({ token: null, refreshToken: null, user: null })
+  if (refreshInFlight) return refreshInFlight
+  const refreshToken = authState.refreshToken
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(`${getAuthApiBase()}/api/v1/auth/refresh`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+        signal: AbortSignal.timeout(8000)
+      })
+      const data = await res.json()
+      if (!res.ok || !data.ok) {
+        saveAuth({ token: null, refreshToken: null, user: null })
+        return false
+      }
+      saveAuth({
+        token: data.accessToken || data.token,
+        refreshToken: data.refreshToken || refreshToken,
+        user: data.user || authState.user
+      })
+      return true
+    } catch {
       return false
     }
-    saveAuth({
-      token: data.accessToken || data.token,
-      refreshToken: data.refreshToken || authState.refreshToken,
-      user: data.user || authState.user
-    })
-    return true
-  } catch {
-    return false
+  })().finally(() => {
+    refreshInFlight = null
+  })
+  return refreshInFlight
+}
+
+/**
+ * Make sure we have a usable access token:
+ * 1. keep a valid, non-expired token;
+ * 2. otherwise rotate the refresh token;
+ * 3. otherwise create/restore the device guest account.
+ */
+export async function ensureAuth(): Promise<boolean> {
+  if (authState.token && !isAccessTokenExpired(authState.token)) return true
+  if (authState.refreshToken) {
+    const refreshed = await refreshAccessToken()
+    if (refreshed && authState.token && !isAccessTokenExpired(authState.token)) return true
   }
+  if (!authState.token || isAccessTokenExpired(authState.token)) {
+    const guest = await loginAsGuest()
+    return guest.ok && Boolean(authState.token) && !isAccessTokenExpired(authState.token as string)
+  }
+  return Boolean(authState.token)
+}
+
+/**
+ * Fetch with Bearer auth. A 401 triggers one refresh-token retry (and a guest
+ * fallback if the stored session can no longer be refreshed).
+ */
+export async function authFetch(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  timeoutMs?: number
+): Promise<Response> {
+  const buildInit = (): RequestInit => {
+    const headers = new Headers(init.headers)
+    for (const [key, value] of Object.entries(getAuthHeaders())) headers.set(key, value)
+    const next: RequestInit = { ...init, headers }
+    if (timeoutMs && !init.signal) next.signal = AbortSignal.timeout(timeoutMs)
+    return next
+  }
+  await ensureAuth()
+  let res = await fetch(input, buildInit())
+  if (res.status === 401) {
+    const refreshed = await refreshAccessToken()
+    if (!refreshed) {
+      const guest = await loginAsGuest()
+      if (!guest.ok) return res
+    }
+    res = await fetch(input, buildInit())
+  }
+  return res
 }
 
 export async function registerAccount(opts: {

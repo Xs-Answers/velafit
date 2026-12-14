@@ -166,10 +166,19 @@ export default function Agent() {
       }
     } catch (err) {
       const aborted = (err as Error)?.name === 'AbortError'
+      const message = String((err as Error)?.message || '')
+      const authFailed = message.includes('401') || message.includes('403')
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
-            ? { ...m, content: aborted ? (m.content || '已停止本次生成。') : '网络开了个小差，请确认后端服务已启动后重试。' }
+            ? {
+                ...m,
+                content: aborted
+                  ? m.content || '已停止本次生成。'
+                  : authFailed
+                    ? '登录状态已失效，请到「设置」重新登录或使用游客登录后重试。'
+                    : '网络开了个小差，请确认后端服务已启动后重试。'
+              }
             : m
         )
       )
