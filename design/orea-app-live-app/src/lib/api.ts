@@ -114,20 +114,34 @@ export async function compressImageFile(
   maxEdge = 1024,
   quality = 0.82
 ): Promise<{ blob: Blob; dataUrl: string; width: number; height: number }> {
-  const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height))
-  const width = Math.max(1, Math.round(bitmap.width * scale))
-  const height = Math.max(1, Math.round(bitmap.height * scale))
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const ctx = canvas.getContext('2d')!
-  ctx.drawImage(bitmap, 0, 0, width, height)
-  const dataUrl = canvas.toDataURL('image/jpeg', quality)
-  const blob: Blob = await new Promise((resolve) =>
-    canvas.toBlob((b) => resolve(b ?? file), 'image/jpeg', quality)
-  )
-  return { blob, dataUrl, width, height }
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height))
+    const width = Math.max(1, Math.round(bitmap.width * scale))
+    const height = Math.max(1, Math.round(bitmap.height * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close?.()
+    const dataUrl = canvas.toDataURL('image/jpeg', quality)
+    const blob: Blob = await new Promise((resolve) =>
+      canvas.toBlob((b) => resolve(b ?? file), 'image/jpeg', quality)
+    )
+    return { blob, dataUrl, width, height }
+  } catch {
+    // Some Android WebViews cannot decode every HEIF/HEIC file via createImageBitmap;
+    // fall back to sending the original image as a data URL.
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result || ''))
+      reader.onerror = () => reject(reader.error || new Error('图片读取失败'))
+      reader.readAsDataURL(file)
+    })
+    if (!dataUrl.startsWith('data:image/')) throw new Error('不支持的图片格式')
+    return { blob: file, dataUrl, width: 0, height: 0 }
+  }
 }
 
 export type RecognizeApiResponse = {
@@ -338,6 +352,8 @@ export type AgentActionCard = {
   applied?: boolean
   plan?: WorkoutPlan
   mealType?: MealType
+  dish?: string
+  description?: string
   addedItems?: MealItem[]
   addedKcal?: number
   addedProtein?: number

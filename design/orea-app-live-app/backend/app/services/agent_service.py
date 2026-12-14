@@ -261,6 +261,48 @@ def _estimate_workout_kcal(title: str, duration_min: int, weight_kg: float) -> t
     return "cardio", max(20, round(6.0 * weight_kg * (duration_min / 60.0)))
 
 
+def _parse_vision_analysis(raw: str) -> Optional[Dict[str, Any]]:
+    """Parse the strict-JSON response from the vision model into food items."""
+    text = (raw or "").strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[-1]
+        if text.rstrip().endswith("```"):
+            text = text.rsplit("```", 1)[0]
+        text = text.strip()
+    match = re.search(r"\{[\s\S]*\}", text)
+    candidate = match.group(0) if match else text
+    try:
+        parsed = json.loads(candidate)
+    except Exception:
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    items: List[Dict[str, Any]] = []
+    raw_items = parsed.get("items") or []
+    if isinstance(raw_items, list):
+        for it in raw_items[:10]:
+            if not isinstance(it, dict):
+                continue
+            name = str(it.get("name") or it.get("food") or "").strip()
+            if not name:
+                continue
+            try:
+                grams = float(it.get("grams") or it.get("portion_g") or it.get("gram") or 100)
+            except Exception:
+                grams = 100.0
+            grams = max(10.0, min(2000.0, round(grams)))
+            items.append({"name": name[:40], "grams": grams})
+    is_food_raw = parsed.get("is_food")
+    is_food = bool(items) if is_food_raw is None else bool(is_food_raw) and bool(items)
+    return {
+        "is_food": is_food,
+        "dish": str(parsed.get("dish") or "").strip()[:80],
+        "description": str(parsed.get("description") or "").strip()[:500],
+        "items": items if is_food else [],
+        "confidence": parsed.get("confidence"),
+    }
+
+
 class AgentService:
     """Orea Coach Agent: LLM Function-Calling loop + deterministic DB write tools + offline NLU fallback."""
 
@@ -331,48 +373,134 @@ class AgentService:
                 saved.append({"category": cat, "key": key, "content": desc})
         return saved
 
-    async def _recognize_image_for_agent(self, image_data_url: str, user_note: str) -> List[Dict[str, Any]]:
-        """P0-2: 调用 Qwen-VL / 视觉模型识别餐食图片中的食材与克数，热量一律交本地食物库确定性计算。"""
+    async def _analyze_image_for_agent(self, image_data_url: str, user_note: str) -> Dict[str, Any]:
+        """P0-2: Qwen-VL reads the image; calories are still computed by the local food DB."""
         settings = get_settings()
-        if not settings.effective_openai_key or not image_data_url:
-            return []
+        if not settings.effective_openai_key:
+            return {"ok": False, "error": "服务端未配置视觉模型 API Key", "items": [], "dish": "", "description": ""}
+        if not image_data_url:
+            return {"ok": False, "error": "图片数据为空", "items": [], "dish": "", "description": ""}
+
         prompt = (
-            "识别这张餐食照片里的食物名称（中文）和估算克数。"
-            "只输出纯 JSON，不要任何解释：{\"items\":[{\"name\":\"食物名\",\"grams\":150}]}。"
+            "你是 Orea 的餐食视觉识别助手。请仔细观察这张图片，只输出一个合法 JSON 对象（不要 markdown 代码块、不要解释）：\n"
+            '{"is_food": true, "dish": "整餐中文菜名", "description": "一句话客观描述画面中的食物、烹饪方式和组成", '
+            '"items": [{"name": "中文食物名", "grams": 150}], "confidence": 0.9}\n'
+            "规则：逐个列出画面中真实可见的食物（主食/肉类/蔬菜/酱汁等）并估算可食部克数，不要编造画面里没有的食物，不要输出热量；"
+            "如果图片不是食物或没有可记录的食材，is_food=false、items=[]，并在 description 中客观描述图片内容。\n"
             f"用户补充说明：{user_note or '无'}"
         )
-        try:
-            async with httpx.AsyncClient(timeout=25.0) as client:
-                resp = await client.post(
-                    f"{settings.effective_openai_base_url}/chat/completions",
-                    headers={"Authorization": f"Bearer {settings.effective_openai_key}"},
-                    json={
-                        "model": settings.effective_vision_model,
-                        "temperature": 0.2,
-                        "messages": [
-                            {
-                                "role": "user",
-                                "content": [
-                                    {"type": "text", "text": prompt},
-                                    {"type": "image_url", "image_url": {"url": image_data_url}},
-                                ],
-                            }
-                        ],
-                    },
-                )
-                if not resp.is_success:
-                    return []
-                raw = resp.json()["choices"][0]["message"]["content"]
-                m = re.search(r"\{[\s\S]*\}", raw)
-                parsed = json.loads(m.group(0) if m else raw)
-                items = parsed.get("items") or []
-                return [
-                    {"name": str(it.get("name", "")).strip(), "grams": max(10, min(2000, float(it.get("grams", 150) or 150)))}
-                    for it in items
-                    if str(it.get("name", "")).strip()
-                ]
-        except Exception:
-            return []
+        candidate_models: List[str] = []
+        for item in (settings.effective_vision_model, "qwen3-vl-plus", "qwen-vl-plus", "qwen-vl-max"):
+            model_name = (item or "").strip()
+            if model_name and model_name not in candidate_models:
+                candidate_models.append(model_name)
+
+        last_err = ""
+        async with httpx.AsyncClient(timeout=45.0) as client:
+            for model_name in candidate_models:
+                try:
+                    resp = await client.post(
+                        f"{settings.effective_openai_base_url}/chat/completions",
+                        headers={"Authorization": f"Bearer {settings.effective_openai_key}"},
+                        json={
+                            "model": model_name,
+                            "temperature": 0.1,
+                            "messages": [
+                                {
+                                    "role": "user",
+                                    "content": [
+                                        {"type": "image_url", "image_url": {"url": image_data_url}},
+                                        {"type": "text", "text": prompt},
+                                    ],
+                                }
+                            ],
+                        },
+                    )
+                    if not resp.is_success:
+                        last_err = f"{model_name} HTTP {resp.status_code}: {resp.text[:160]}"
+                        continue
+                    raw = str(resp.json()["choices"][0]["message"].get("content") or "")
+                    parsed = _parse_vision_analysis(raw)
+                    if parsed is None:
+                        last_err = f"{model_name}: 返回内容不是合法 JSON"
+                        continue
+                    return {"ok": True, "model": model_name, **parsed}
+                except Exception as exc:
+                    last_err = f"{model_name}: {type(exc).__name__}: {str(exc)[:160]}"
+        return {"ok": False, "error": last_err or "视觉模型调用失败", "items": [], "dish": "", "description": ""}
+
+    async def _incorporate_image(
+        self,
+        user_id: str,
+        date_str: str,
+        clean_msg: str,
+        image: str,
+        tool_calls_log: List[Dict[str, Any]],
+        actions_out: List[Dict[str, Any]],
+        state_patch: Dict[str, Any],
+    ) -> str:
+        """Turn an image attachment into logged meal data and LLM follow-up context."""
+        vision = await self._analyze_image_for_agent(image, clean_msg)
+        tool_calls_log.append(
+            {
+                "name": "vision_analyze_image",
+                "args": {"model": vision.get("model") or get_settings().effective_vision_model},
+                "ok": bool(vision.get("ok")),
+            }
+        )
+        if not vision.get("ok"):
+            err = str(vision.get("error") or "视觉服务异常")[:180]
+            return (
+                f"{clean_msg}\n[系统提示：图片识别失败（{err}）。请如实告知用户当前无法读取这张图片，"
+                "建议重新上传清晰的餐食照片；不要假装看到了图片内容，也不要编造图片内容。]"
+            )
+
+        dish = str(vision.get("dish") or "").strip()
+        description = str(vision.get("description") or "").strip()
+        items = vision.get("items") or []
+        if not items:
+            return (
+                f"{clean_msg}\n[系统已完成图片理解：{description or dish or '未识别到食物'}。"
+                "未识别到可记录的食物，请基于图片内容回答用户并给出后续建议；不要调用 log_meal，不要编造食物记录。]"
+            )
+
+        meal_type = _infer_meal_type(clean_msg)
+        res = await self._execute_tool(
+            user_id,
+            date_str,
+            "log_meal",
+            {"date": date_str, "meal_type": meal_type, "items": items, "note": f"{clean_msg[:80]} | {dish}" if dish else clean_msg[:120]},
+            actions_out,
+            state_patch,
+        )
+        tool_calls_log.append(
+            {
+                "name": "vision_recognize_and_log_meal",
+                "args": {"meal_type": meal_type, "items": items, "model": vision.get("model")},
+                "ok": bool(res.get("ok")),
+            }
+        )
+        if not res.get("ok"):
+            return (
+                f"{clean_msg}\n[系统已识别图片中的食物（{dish or '图片餐食'}："
+                f"{', '.join(i['name'] + str(i['grams']) + 'g' for i in items)}），"
+                f"但写入饮食记录失败（{res.get('error', '未知错误')}）。请告知用户识别结果并解释入库失败。]"
+            )
+
+        lg = res["logged"]
+        if actions_out and actions_out[-1].get("type") == "MEAL_LOGGED":
+            actions_out[-1]["dish"] = dish
+            actions_out[-1]["description"] = description
+        logged_text = " + ".join(i["name"] + str(i["portion_g"]) + "g" for i in lg["addedItems"])
+        followup = (
+            f"{clean_msg}\n[系统已完成餐食图片视觉识别并按本地食物库入库{meal_type}："
+            f"菜品「{dish or logged_text}」，{logged_text}，合计 {lg['addedKcal']} kcal，蛋白 {lg['addedProtein']}g。"
+            + (f"图片描述：{description}。" if description else "")
+            + "请基于这些真实数据生成后续内容（不要重复调用 log_meal）：① 这道餐食的简短营养点评；"
+            "② 结合今日剩余热量与蛋白质缺口给出下一餐建议（可调用 get_user_context）；"
+            "③ 2~3 条接下来可执行的行动建议（饮食/饮水/训练等），并引用关键数字。]"
+        )
+        return followup
 
     async def _compute_progress_analytics(self, user_id: str, end_date: str, days: int = 14) -> Dict[str, Any]:
         """P1: 长周期（7~60天）趋势分析 + 脏数据/异常值自动检测过滤。"""
@@ -1081,25 +1209,9 @@ class AgentService:
         # P0-2: 多模态发图直接走 Qwen-VL 识别 -> 本地食物库查表落库
         effective_msg = clean_msg
         if image:
-            vis_items = await self._recognize_image_for_agent(image, clean_msg)
-            if vis_items:
-                meal_type = _infer_meal_type(clean_msg)
-                res = await self._execute_tool(
-                    user_id,
-                    date_str,
-                    "log_meal",
-                    {"date": date_str, "meal_type": meal_type, "items": vis_items, "note": clean_msg[:120]},
-                    actions_out,
-                    state_patch,
-                )
-                tool_calls_log.append({"name": "vision_recognize_and_log_meal", "args": {"meal_type": meal_type, "items": vis_items}, "ok": bool(res.get("ok"))})
-                if res.get("ok"):
-                    lg = res["logged"]
-                    effective_msg = (
-                        f"{clean_msg}\n[系统已完成餐食照片视觉识别并按本地食物库入库{meal_type}："
-                        f"{' + '.join(i['name'] + str(i['portion_g']) + 'g' for i in lg['addedItems'])}，"
-                        f"合计 {lg['addedKcal']} kcal，蛋白 {lg['addedProtein']}g。请基于此给出简短点评，无需重复调用 log_meal。]"
-                    )
+            effective_msg = await self._incorporate_image(
+                user_id, date_str, clean_msg, image, tool_calls_log, actions_out, state_patch
+            )
 
         ctx = await self._build_user_context(user_id, date_str)
         system_prompt = self._build_system_prompt(ctx)
@@ -1186,25 +1298,9 @@ class AgentService:
 
         if image:
             yield _sse("status", {"stage": "vision", "text": "正在调用视觉模型识别餐食并查表算热量…"})
-            vis_items = await self._recognize_image_for_agent(image, clean_msg)
-            if vis_items:
-                meal_type = _infer_meal_type(clean_msg)
-                res = await self._execute_tool(
-                    user_id,
-                    date_str,
-                    "log_meal",
-                    {"date": date_str, "meal_type": meal_type, "items": vis_items, "note": clean_msg[:120]},
-                    actions_out,
-                    state_patch,
-                )
-                tool_calls_log.append({"name": "vision_recognize_and_log_meal", "args": {"meal_type": meal_type, "items": vis_items}, "ok": bool(res.get("ok"))})
-                if res.get("ok"):
-                    lg = res["logged"]
-                    effective_msg = (
-                        f"{clean_msg}\n[系统已完成餐食照片视觉识别并按本地食物库入库{meal_type}："
-                        f"{' + '.join(i['name'] + str(i['portion_g']) + 'g' for i in lg['addedItems'])}，"
-                        f"合计 {lg['addedKcal']} kcal，蛋白 {lg['addedProtein']}g。请基于此给出简短点评，无需重复调用 log_meal。]"
-                    )
+            effective_msg = await self._incorporate_image(
+                user_id, date_str, clean_msg, image, tool_calls_log, actions_out, state_patch
+            )
 
         ctx = await self._build_user_context(user_id, date_str)
         yield _sse("status", {"stage": "reasoning", "text": "正在调度 Orea 确定性工具与安全护栏…"})

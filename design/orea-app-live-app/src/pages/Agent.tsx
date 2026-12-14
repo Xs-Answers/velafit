@@ -21,6 +21,7 @@ type ChatMessage = {
   id: string
   role: 'user' | 'assistant'
   content: string
+  image?: string
   actions?: AgentActionCard[]
   toolCalls?: { name: string; ok: boolean }[]
   provider?: string
@@ -115,7 +116,12 @@ export default function Agent() {
     setAttachedImage(null)
     const displayText = text || '帮我识别这张餐食图片并记入饮食'
     setLastPrompt(displayText)
-    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', content: imgPayload ? `📷 ${displayText}` : displayText }
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      role: 'user',
+      content: imgPayload ? `📷 ${displayText}` : displayText,
+      image: imgPayload
+    }
     const assistantId = `a-${Date.now()}`
     setMessages((prev) => [...prev, userMsg, { id: assistantId, role: 'assistant', content: '' }])
     setBusy(true)
@@ -319,6 +325,20 @@ export default function Agent() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={OREA_SPRING.snappy}
               >
+                {m.role === 'user' && m.image ? (
+                  <img
+                    src={m.image}
+                    alt="已发送的餐食图片"
+                    style={{
+                      maxWidth: 190,
+                      maxHeight: 190,
+                      borderRadius: 14,
+                      objectFit: 'cover',
+                      marginBottom: 6,
+                      border: '1px solid var(--line)'
+                    }}
+                  />
+                ) : null}
                 <div className="ag-bubble">{m.content}</div>
                 {m.role === 'assistant' && m.model ? (
                   <div style={{ fontSize: 11, color: 'var(--muted)', paddingLeft: 4 }}>
@@ -356,6 +376,11 @@ export default function Agent() {
 
                     {act.type === 'MEAL_LOGGED' && act.addedItems ? (
                       <>
+                        {act.dish ? (
+                          <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', marginBottom: 6 }}>
+                            识别菜品：<b>{act.dish}</b>
+                          </div>
+                        ) : null}
                         <div className="ag-meal-list">
                           {act.addedItems.map((it) => (
                             <span key={it.id} className="ag-meal-pill num">

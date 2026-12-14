@@ -109,6 +109,10 @@ class Settings(BaseSettings):
         return (self.ai_agent_model or self.openai_model or self.ai_model or "qwen-plus").strip()
 
     @property
+    def effective_vision_model(self) -> str:
+        return (self.openai_vision_model or "qwen3-vl-plus").strip()
+
+    @property
     def cors_origin_list(self) -> list[str]:
         if self.cors_origins.strip() == "*":
             return ["*"]
