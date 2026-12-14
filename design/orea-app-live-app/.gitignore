@@ -11,6 +11,11 @@ public/data/exercises.json
 .env
 backend/.env
 backend/*.db
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+.pytest_cache/
 **/__pycache__/
 
 # 从 IPA 里抽出来的字体（Apple SF Compact Rounded / 钉钉进步体 / 方正苹方等，版权归各自作者）
