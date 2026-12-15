@@ -129,7 +129,7 @@ flowchart TB
 | **第 4 步** | 精读四大核心业务页 | 依次看 `Home.tsx`、`Nutrition.tsx`、`Scan.tsx`、`Workout.tsx`、`Agent.tsx` |
 | **第 5 步** | 理解后端四层架构与数据表 | 读 [backend/app/main.py](design/orea-app-live-app/backend/app/main.py) → `models/entities.py` → `repositories/orea_repo.py` → `routers/agent.py` |
 | **第 6 步** | 吃透 AI Agent 与 MCP | 读 `backend/app/services/agent_service.py`（重点看 `OPENAI_TOOLS`、`_execute_tool`、`_run_openai_loop`）与 `backend/mcp_server.py` |
-| **第 7 步** | 掌握云端部署与 APK 发版 | 云端：`gcloud run deploy orea-api --source . --region asia-east1`；发版 APK：打标签 `git tag v2.x.x && git push origin v2.x.x` 触发 GitHub Actions 自动打包发布 Release |
+| **第 7 步** | 掌握云端部署与 APK 发版 | 云端：`gcloud run deploy velafit-api --source . --region asia-east1`；发版 APK：打标签 `git tag v2.x.x && git push origin v2.x.x` 触发 GitHub Actions 自动打包发布 Release |
 
 ---
 

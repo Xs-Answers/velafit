@@ -106,11 +106,11 @@ Orea/
 | 配置项 | 当前线上值 |
 | :--- | :--- |
 | **云平台 / 项目 ID** | Google Cloud Platform (`orea-fitness`) |
-| **托管服务** | Cloud Run · `orea-api` |
+| **托管服务** | Cloud Run · `velafit-api`（旧 `orea-api` 可按需保留过渡或下线） |
 | **部署区域** | `asia-east1` |
-| **线上 HTTPS 地址** | `https://orea-api-jdlnoo5nna-de.a.run.app`（及 `https://orea-api-835458249533.asia-east1.run.app`） |
-| **当前线上 Revision** | `orea-api-00020-8q2`（100% 流量，已含 P0/P1/P2 + 简体中文铁律） |
-| **健康检查接口** | `GET https://orea-api-835458249533.asia-east1.run.app/api/v1/health`（线上实测 PostgreSQL + Redis + AI 均已联通，`requireAuth: true`） |
+| **线上 HTTPS 地址** | `https://velafit-api-835458249533.asia-east1.run.app` |
+| **当前线上 Revision** | `velafit-api-00001-pkn`（100% 流量，已含 DeepSeek Strict FC / Reasoner + P0/P1/P2 + 简体中文铁律） |
+| **健康检查接口** | `GET https://velafit-api-835458249533.asia-east1.run.app/api/v1/health` |
 | **源码部署目录** | `design/orea-app-live-app`（依据 `Dockerfile` 与 `.dockerignore` 构建） |
 | **已配置线上环境变量名** | `DATABASE_URL`, `REDIS_URL`, `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`, `OPENAI_VISION_MODEL`, `AI_PROVIDER`, `AI_MODEL`, `JWT_SECRET`, `DASHBOARD_TOKEN`, `REQUIRE_AUTH`, `WEB_CONCURRENCY`, `GOOGLE_CLOUD_PROJECT`, `VERTEX_LOCATION`, `USER_MEDIA_BUCKET`, `FIRESTORE_ENABLED` |
 
@@ -121,16 +121,16 @@ Orea/
 ```powershell
 # 1. 一键重新构建并部署后端到 Cloud Run（自动保留已有线上环境变量）
 cd design\orea-app-live-app
-gcloud run deploy orea-api --source . --region asia-east1 --allow-unauthenticated --quiet
+gcloud run deploy velafit-api --source . --region asia-east1 --allow-unauthenticated --quiet
 
 # 2. 查看线上实时错误/访问日志
-gcloud run services logs read orea-api --region asia-east1 --limit 50
+gcloud run services logs read velafit-api --region asia-east1 --limit 50
 
-# 3. 更新单个环境变量（例如轮换 Qwen Key）
-gcloud run services update orea-api --region asia-east1 --update-env-vars "OPENAI_API_KEY=<新Key>,OPENAI_MODEL=qwen-plus"
+# 3. 更新单个环境变量（例如切换 DeepSeek 或轮换 Qwen Key）
+gcloud run services update velafit-api --region asia-east1 --update-env-vars "DEEPSEEK_API_KEY=<Key>,DEEPSEEK_MODEL=deepseek-chat"
 
-# 4. 验证线上健康状态与记忆接口
-curl https://orea-api-jdlnoo5nna-de.a.run.app/api/v1/health
+# 4. 验证线上健康状态
+curl https://velafit-api-835458249533.asia-east1.run.app/api/v1/health
 ```
 
 ---

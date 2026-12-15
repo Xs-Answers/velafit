@@ -23,7 +23,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
           cache-dependency-path: design/orea-app-live-app/pnpm-lock.yaml
 
@@ -45,7 +45,7 @@ jobs:
 
       - name: 构建 VelaFit 网页产物
         env:
-          VITE_API_BASE: https://orea-api-835458249533.asia-east1.run.app
+          VITE_API_BASE: https://velafit-api-835458249533.asia-east1.run.app
         run: pnpm build
 
       - name: 同步到 Android 工程
