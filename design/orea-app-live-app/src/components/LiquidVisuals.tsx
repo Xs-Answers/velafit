@@ -138,7 +138,7 @@ export function FoodStickerLightbox({
       >
         <div className="lg-polaroid-photo">
           <img src={photoUrl} alt={title} />
-          <span className="lg-polaroid-watermark num">{kcal} kcal · Orea Plog</span>
+          <span className="lg-polaroid-watermark num">{kcal} kcal · VelaFit Plog</span>
         </div>
         <div className="lg-polaroid-body">
           <div>
@@ -270,7 +270,7 @@ export function AiCoachSheet({
         <div className="lg-modal-head">
           <div className="lg-coach-title">
             <span className="lg-coach-orb" aria-hidden="true">✦</span>
-            <b>Orea AI 智能教练</b>
+            <b>VelaFit AI 智能教练</b>
           </div>
           <button type="button" className="dot-btn" onClick={onClose} aria-label="关闭">
             ✕

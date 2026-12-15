@@ -747,7 +747,7 @@ export default function Me() {
               setSheet('about')
             }}
           >
-            <span>关于 Orea</span>
+            <span>关于 VelaFit</span>
             <span className="lr-v num">
               2.0.0
               <svg aria-hidden="true">
@@ -814,7 +814,7 @@ export default function Me() {
           </Link>
         </section>
 
-        <div className="ver">Orea 2.0.0 · Liquid Glass Android Edition · 全部功能永久免费</div>
+        <div className="ver">VelaFit 2.0.0 · Liquid Glass Android Edition · 全部功能永久免费</div>
       </main>
 
       {/* Toast 提示条 */}
@@ -1241,7 +1241,7 @@ export default function Me() {
             {sheet === 'rate' ? (
               <>
                 <div className="lg-modal-head">
-                  <b>喜欢 Orea 吗？</b>
+                  <b>喜欢 VelaFit 吗？</b>
                   <button type="button" className="dot-btn" onClick={() => setSheet(null)} aria-label="关闭">
                     ✕
                   </button>
@@ -1291,13 +1291,13 @@ export default function Me() {
             {sheet === 'about' ? (
               <>
                 <div className="lg-modal-head">
-                  <b>关于 Orea</b>
+                  <b>关于 VelaFit</b>
                   <button type="button" className="dot-btn" onClick={() => setSheet(null)} aria-label="关闭">
                     ✕
                   </button>
                 </div>
                 <p style={{ margin: 0, fontSize: 'var(--fs-13)', color: 'var(--ink-soft)', lineHeight: 1.7 }}>
-                  <b>Orea 2.0.0 · Liquid Glass Android Edition</b>
+                  <b>VelaFit 2.0.0 · Liquid Glass Android Edition</b>
                   <br />
                   集 AI 视觉识餐、1,780 条中餐营养库、1,324 个动作图库与智能训练计划于一体，全部核心功能永久免费使用，零会员墙。
                 </p>
@@ -1316,7 +1316,7 @@ export default function Me() {
                   </button>
                 </div>
                 <p style={{ margin: 0, fontSize: 'var(--fs-13)', color: 'var(--ink-soft)', lineHeight: 1.7 }}>
-                  Orea 提供的营养估算、热量预算与训练计划仅用于日常健身与饮食记录参考，不构成医疗诊断或治疗建议。你可以随时导出或清空个人记录。
+                  VelaFit 提供的营养估算、热量预算与训练计划仅用于日常健身与饮食记录参考，不构成医疗诊断或治疗建议。你可以随时导出或清空个人记录。
                 </p>
                 <button type="button" className="btn btn-primary btn-block" onClick={() => setSheet(null)}>
                   我知道了
@@ -1419,7 +1419,7 @@ export default function Me() {
             {sheet === 'auth' ? (
               <>
                 <div className="lg-modal-head">
-                  <b>{auth.token ? '账号与 JWT 云同步' : authMode === 'login' ? '轻量 JWT 登录' : '注册 Orea 账号'}</b>
+                  <b>{auth.token ? '账号与 JWT 云同步' : authMode === 'login' ? '轻量 JWT 登录' : '注册 VelaFit 账号'}</b>
                   <button type="button" className="dot-btn" onClick={() => setSheet(null)} aria-label="关闭">
                     ✕
                   </button>

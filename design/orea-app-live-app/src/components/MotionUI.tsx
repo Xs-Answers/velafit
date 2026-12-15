@@ -186,7 +186,7 @@ export function ToastPill({ message }: { message: string | null | undefined }) {
 }
 
 /**
- * AiOrbMark: crisp, lightweight animated sculptural orb for Orea AI Coach.
+ * AiOrbMark: crisp, lightweight animated sculptural orb for VelaFit AI Coach.
  */
 export function AiOrbMark({ size = 34 }: { size?: number }) {
   return (

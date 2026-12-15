@@ -289,7 +289,7 @@ export async function renderLiquidSharePoster(opts: SharePosterOptions): Promise
   ctx.stroke()
 
   // 3. Top Badge Pill
-  const badgeText = opts.badge ?? 'OREA · 吃与练打卡'
+  const badgeText = opts.badge ?? 'VelaFit · 吃与练打卡'
   ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif'
   const badgeW = Math.min(cardW - 104, ctx.measureText(badgeText).width + 44)
   ctx.fillStyle = 'rgba(107, 133, 248, 0.12)'
@@ -437,7 +437,7 @@ export async function renderLiquidSharePoster(opts: SharePosterOptions): Promise
 
   ctx.fillStyle = '#0b1a33'
   ctx.font = '700 23px -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif'
-  ctx.fillText('OREA', 144, footY + 52)
+  ctx.fillText('VelaFit', 144, footY + 52)
 
   ctx.fillStyle = '#687384'
   ctx.font = '500 20px -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif'

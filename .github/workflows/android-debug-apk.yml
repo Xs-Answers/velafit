@@ -5,6 +5,9 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,20 +43,31 @@ jobs:
       - name: 生成食物营养库
         run: pnpm build:foods
 
-      - name: 构建网页
+      - name: 构建 VelaFit 网页产物
+        env:
+          VITE_API_BASE: https://orea-api-835458249533.asia-east1.run.app
         run: pnpm build
 
       - name: 同步到 Android 工程
         run: npx cap sync android
 
-      - name: 打 debug APK
+      - name: 打 VelaFit Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/VelaFit-debug.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: orea-debug-apk
-          path: design/orea-app-live-app/android/app/build/outputs/apk/debug/app-debug.apk
+          name: velafit-debug-apk
+          path: design/orea-app-live-app/android/app/build/outputs/apk/debug/VelaFit-debug.apk
           if-no-files-found: error
+
+      - name: 发布 GitHub Release 并附带 APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "VelaFit ${{ github.ref_name }}"
+          generate_release_notes: true
+          files: design/orea-app-live-app/android/app/build/outputs/apk/debug/VelaFit-debug.apk

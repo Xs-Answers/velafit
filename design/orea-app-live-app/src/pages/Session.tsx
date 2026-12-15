@@ -159,7 +159,7 @@ export default function Session({ forceState }: { forceState?: S } = {}) {
       navigate('/session-done')
     } else {
       const restSec = store.plan.defaultRestSec
-      void startNativeRestTimer(restSec, 'Orea 组间休息倒计时', `休息 ${restSec} 秒后开始下一组`)
+      void startNativeRestTimer(restSec, 'VelaFit 组间休息倒计时', `休息 ${restSec} 秒后开始下一组`)
       navigate('/session-rest')
     }
   }
@@ -178,7 +178,7 @@ export default function Session({ forceState }: { forceState?: S } = {}) {
           }
         : s
     )
-    void startNativeRestTimer(store.plan.defaultRestSec, 'Orea 组间休息', `下一组：${curEx.name}`)
+    void startNativeRestTimer(store.plan.defaultRestSec, 'VelaFit 组间休息', `下一组：${curEx.name}`)
     navigate('/session-rest')
   }
 
@@ -220,7 +220,7 @@ export default function Session({ forceState }: { forceState?: S } = {}) {
 
   const posterArgs = useMemo(
     () => ({
-      badge: 'OREA · 训练完成打卡',
+      badge: 'VelaFit · 训练完成打卡',
       title: sess?.title ?? '力量训练打卡',
       subtitle: `${formattedDate} · ${selectedIntensityMeta.label}`,
       primaryStat: `${doneSummary.kcal}`,

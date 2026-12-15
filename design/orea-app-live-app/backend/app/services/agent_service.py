@@ -58,7 +58,7 @@ OPENAI_TOOLS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "search_food_nutrition",
-            "description": "从 Orea 1,780 条食物成分库精确查询指定克数食物的 kcal/碳水/蛋白/脂肪。严禁心算热量。",
+            "description": "从 VelaFit 1,780 条食物成分库精确查询指定克数食物的 kcal/碳水/蛋白/脂肪。严禁心算热量。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -168,7 +168,7 @@ OPENAI_TOOLS: List[Dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "search_exercises",
-            "description": "从 Orea 动作库检索合法的动作 ID、中文名、器械与目标肌群。",
+            "description": "从 VelaFit 动作库检索合法的动作 ID、中文名、器械与目标肌群。",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -231,7 +231,38 @@ OPENAI_TOOLS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "update_daily_goals",
+            "description": "SparkyFitness 风格目标版本更新：调整用户的每日热量上限、三大营养素目标（碳水/蛋白/脂肪）或步数/饮水目标，并持久化保存。",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "kcal_limit": {"type": "integer", "description": "每日热量上限 kcal（1000~5000）"},
+                    "protein_g": {"type": "integer", "description": "每日蛋白质目标 g（30~350）"},
+                    "carb_g": {"type": "integer", "description": "每日碳水目标 g（30~600）"},
+                    "fat_g": {"type": "integer", "description": "每日脂肪目标 g（20~200）"},
+                },
+            },
+        },
+    },
 ]
+
+
+def _build_provider_tools(strict_mode: bool = False) -> List[Dict[str, Any]]:
+    """Build OpenAI/DeepSeek compatible tool schemas; enables strict JSON validation on DeepSeek /beta."""
+    if not strict_mode:
+        return OPENAI_TOOLS
+    strict_tools: List[Dict[str, Any]] = []
+    for item in OPENAI_TOOLS:
+        fn = dict(item.get("function", {}))
+        params = dict(fn.get("parameters", {"type": "object", "properties": {}}))
+        params["additionalProperties"] = False
+        fn["parameters"] = params
+        fn["strict"] = True
+        strict_tools.append({"type": "function", "function": fn})
+    return strict_tools
 
 # P1 伤病禁忌高危动作映射（Plan-Verify 安全护栏）
 INJURY_RISK_KEYWORDS: Dict[str, List[str]] = {
@@ -333,7 +364,7 @@ def _parse_vision_analysis(raw: str) -> Optional[Dict[str, Any]]:
 
 
 class AgentService:
-    """Orea Coach Agent: LLM Function-Calling loop + deterministic DB write tools + offline NLU fallback."""
+    """VelaFit Coach Agent: LLM Function-Calling loop + deterministic DB write tools + offline NLU fallback."""
 
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
@@ -439,7 +470,7 @@ class AgentService:
             return {"ok": False, "error": "图片数据为空", "items": [], "dish": "", "description": ""}
 
         prompt = (
-            "你是 Orea 的餐食视觉识别助手。请仔细观察这张图片，只输出一个合法 JSON 对象（不要 markdown 代码块、不要解释）：\n"
+            "你是 VelaFit 的餐食视觉识别助手。请仔细观察这张图片，只输出一个合法 JSON 对象（不要 markdown 代码块、不要解释）：\n"
             '{"is_food": true, "dish": "整餐中文菜名", "description": "一句话客观描述画面中的食物、烹饪方式和组成", '
             '"items": [{"name": "中文食物名", "grams": 150}], "confidence": 0.9}\n'
             "规则：逐个列出画面中真实可见的食物（主食/肉类/蔬菜/酱汁等）并估算可食部克数，不要编造画面里没有的食物，不要输出热量；"
@@ -1025,6 +1056,43 @@ class AgentService:
         if name == "get_progress_analytics":
             return await self._compute_progress_analytics(user_id, date_str, int(args.get("days") or 14))
 
+        if name == "update_daily_goals":
+            profile = await self.repo.get_profile(user_id)
+            cur_macros = dict(profile.custom_macros or {})
+            updated_parts: List[str] = []
+            if args.get("kcal_limit") is not None:
+                kcal = max(1000, min(5000, int(args["kcal_limit"])))
+                profile.custom_kcal_limit = kcal
+                updated_parts.append(f"热量上限 {kcal} kcal")
+            if args.get("protein_g") is not None:
+                pro = max(30, min(350, int(args["protein_g"])))
+                cur_macros["protein"] = pro
+                updated_parts.append(f"蛋白质 {pro}g")
+            if args.get("carb_g") is not None:
+                carb = max(30, min(600, int(args["carb_g"])))
+                cur_macros["carb"] = carb
+                updated_parts.append(f"碳水 {carb}g")
+            if args.get("fat_g") is not None:
+                fat = max(20, min(200, int(args["fat_g"])))
+                cur_macros["fat"] = fat
+                updated_parts.append(f"脂肪 {fat}g")
+            if cur_macros:
+                profile.custom_macros = cur_macros
+            await self.db.flush()
+            action = {
+                "type": "METRIC_UPDATED",
+                "title": "每日营养目标已更新",
+                "summary": " · ".join(updated_parts) or "目标已刷新",
+                "date": date_str,
+                "profilePatch": {
+                    "customKcalLimit": profile.custom_kcal_limit,
+                    "customMacros": profile.custom_macros,
+                },
+            }
+            actions_out.append(action)
+            state_patch.setdefault("profile", {}).update(action["profilePatch"])
+            return {"ok": True, "updatedGoals": action}
+
         return {"error": f"Unknown tool: {name}"}
 
     def _parse_local_foods(self, text: str) -> List[Dict[str, Any]]:
@@ -1181,7 +1249,7 @@ class AgentService:
                     lg = res["logged"]
                     names = " + ".join(f"{i['name']}{i['portion_g']}g" for i in lg["addedItems"])
                     replies.append(
-                        f"已从 Orea 食物库精准核算并记入{meal_type}：{names}，合计 {lg['addedKcal']} kcal（蛋白 {lg['addedProtein']}g）。"
+                        f"已从 VelaFit 食物库精准核算并记入{meal_type}：{names}，合计 {lg['addedKcal']} kcal（蛋白 {lg['addedProtein']}g）。"
                         f"今日剩余预算 {lg['remainingKcal']} kcal。"
                     )
 
@@ -1248,24 +1316,32 @@ class AgentService:
         force_tool: Optional[str] = None,
     ) -> tuple[str, str]:
         settings = get_settings()
-        model = settings.effective_chat_model
+        model = settings.effective_agent_model
+        base_url = settings.effective_agent_base_url
+        api_key = settings.effective_agent_key
+        tools_payload = _build_provider_tools(strict_mode=settings.use_deepseek_strict_tools)
+        is_reasoner = "reasoner" in model.lower() or "r1" in model.lower()
+
         messages: List[Dict[str, Any]] = [{"role": "system", "content": system_prompt}]
         messages.extend(history_messages[-20:])
         messages.append({"role": "user", "content": user_message})
         force_retry_used = False
 
-        async with httpx.AsyncClient(timeout=28.0) as client:
+        async with httpx.AsyncClient(timeout=35.0) as client:
             for _ in range(MAX_TOOL_ROUNDS):
+                req_body: Dict[str, Any] = {
+                    "model": model,
+                    "messages": messages,
+                    "tools": tools_payload,
+                    "tool_choice": "auto",
+                }
+                if not is_reasoner:
+                    req_body["temperature"] = 0.25
+
                 resp = await client.post(
-                    f"{settings.effective_openai_base_url}/chat/completions",
-                    headers={"Authorization": f"Bearer {settings.effective_openai_key}"},
-                    json={
-                        "model": model,
-                        "temperature": 0.25,
-                        "messages": messages,
-                        "tools": OPENAI_TOOLS,
-                        "tool_choice": "auto",
-                    },
+                    f"{base_url}/chat/completions",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    json=req_body,
                 )
                 if not resp.is_success:
                     raise RuntimeError(f"LLM HTTP {resp.status_code}: {resp.text[:200]}")
@@ -1278,7 +1354,10 @@ class AgentService:
                         and not any(t.get("name") == force_tool for t in tool_calls_log)
                     ):
                         # Guard against the model writing "已更正" without actually calling the tool.
-                        messages.append({"role": "assistant", "content": msg.get("content") or ""})
+                        asst_entry: Dict[str, Any] = {"role": "assistant", "content": msg.get("content") or ""}
+                        if msg.get("reasoning_content") is not None:
+                            asst_entry["reasoning_content"] = msg.get("reasoning_content")
+                        messages.append(asst_entry)
                         messages.append(
                             {
                                 "role": "user",
@@ -1293,7 +1372,15 @@ class AgentService:
                         continue
                     return (msg.get("content") or "").strip() or "已处理完成，请查看上方卡片。", model
 
-                messages.append(msg)
+                # Preserve reasoning_content for DeepSeek thinking/reasoner multi-turn tool loops
+                asst_msg: Dict[str, Any] = {
+                    "role": "assistant",
+                    "content": msg.get("content") or "",
+                    "tool_calls": tool_calls,
+                }
+                if msg.get("reasoning_content") is not None:
+                    asst_msg["reasoning_content"] = msg.get("reasoning_content")
+                messages.append(asst_msg)
                 for tc in tool_calls:
                     fn_name = tc.get("function", {}).get("name", "")
                     try:
@@ -1346,7 +1433,7 @@ class AgentService:
 
     def _build_system_prompt(self, ctx: Dict[str, Any]) -> str:
         return (
-            "你是 Orea（吃 + 练）App 的首席 AI 营养与训练教练 Agent。\n"
+            "你是 VelaFit（吃 + 练）App 的首席 AI 营养与训练教练 Agent。\n"
             "你深度了解用户档案、长期记忆（伤病/过敏/器械偏好）、1,780 条中文食物库与 1,324 条动作库，拥有直接读写数据库的确定性工具。"
             "你拥有最近多轮会话记忆（含历史操作摘要）与长期记忆 longTermMemories；回答前必须先利用上下文与 todayMeals，不要重复追问已知信息。\n"
             "铁律：\n"
@@ -1412,7 +1499,7 @@ class AgentService:
         model = "orea-deterministic-agent"
 
         settings = get_settings()
-        if settings.effective_openai_key:
+        if settings.effective_agent_key:
             try:
                 reply, model = await self._run_openai_loop(
                     user_id,
@@ -1503,7 +1590,7 @@ class AgentService:
             )
 
         ctx = await self._build_user_context(user_id, date_str)
-        yield _sse("status", {"stage": "reasoning", "text": "正在调度 Orea 确定性工具与安全护栏…"})
+        yield _sse("status", {"stage": "reasoning", "text": "正在调度 VelaFit 确定性工具与安全护栏…"})
 
         system_prompt = self._build_system_prompt(ctx)
         force_tool = (
@@ -1517,7 +1604,7 @@ class AgentService:
         reply = ""
 
         settings = get_settings()
-        if settings.effective_openai_key:
+        if settings.effective_agent_key:
             try:
                 reply, model = await self._run_openai_loop(
                     user_id,

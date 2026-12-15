@@ -87,7 +87,7 @@ export async function cancelNativeRestTimer(): Promise<void> {
   }
 }
 
-export async function sharePosterDataUrl(dataUrl: string, title: string, text = 'Orea · 吃与练今日打卡'): Promise<boolean> {
+export async function sharePosterDataUrl(dataUrl: string, title: string, text = 'VelaFit · 吃与练今日打卡'): Promise<boolean> {
   if (isNativeAndroid()) {
     try {
       const r = await OreaNative.sharePoster({ dataUrl, title, text })

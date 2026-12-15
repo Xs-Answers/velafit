@@ -1,4 +1,4 @@
-"""SQLAlchemy 2.0 ORM Models for Orea Enterprise Database."""
+"""SQLAlchemy 2.0 ORM Models for VelaFit Enterprise Database."""
 
 from .entities import (
     AgentMessage,

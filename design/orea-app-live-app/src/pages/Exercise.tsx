@@ -161,7 +161,7 @@ export default function Exercise() {
 
   const posterArgs = useMemo(
     () => ({
-      badge: `OREA · 动作图鉴 #${currentEx.id}`,
+      badge: `VelaFit · 动作图鉴 #${currentEx.id}`,
       title: cnTitle,
       subtitle: currentEx.name,
       primaryStat: pr ? `${pr.weightKg > 0 ? pr.weightKg : pr.reps}` : '4×10',

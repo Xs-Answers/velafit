@@ -1,9 +1,9 @@
 """
-Orea MCP Server (P2) — Standard JSON-RPC 2.0 Model Context Protocol (stdio)
+VelaFit MCP Server (P2) — Standard JSON-RPC 2.0 Model Context Protocol (stdio)
 
-Exposes Orea's 9 deterministic nutrition, training, long-term memory, and
+Exposes VelaFit's 9 deterministic nutrition, training, long-term memory, and
 progress analytics tools so any MCP client (Antigravity, Claude Desktop,
-Cursor, etc.) can safely read/write the user's Orea health database.
+Cursor, etc.) can safely read/write the user's VelaFit health database.
 
 Usage:
     python backend/mcp_server.py
@@ -26,7 +26,7 @@ from backend.app.core.database import AsyncSessionLocal, engine, init_db_schema
 from backend.app.services.agent_service import OPENAI_TOOLS, AgentService
 
 SERVER_INFO = {
-    "name": "orea-health-mcp",
+    "name": "velafit-health-mcp",
     "version": "1.0.0",
 }
 

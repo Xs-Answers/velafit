@@ -125,7 +125,7 @@ export default function Agent() {
     const assistantId = `a-${Date.now()}`
     setMessages((prev) => [...prev, userMsg, { id: assistantId, role: 'assistant', content: '' }])
     setBusy(true)
-    setStreamStatus(imgPayload ? '正在视觉识别餐食并查库算热量…' : '正在连接 Orea Coach Agent…')
+    setStreamStatus(imgPayload ? '正在视觉识别餐食并查库算热量…' : '正在连接 VelaFit Coach Agent…')
     const controller = new AbortController()
     abortRef.current = controller
 
@@ -278,7 +278,7 @@ export default function Agent() {
         <button type="button" className="ag-icon-btn" aria-label="返回" onClick={() => navigate(-1)}>
           <ChevronLeft size={22} strokeWidth={2.2} aria-hidden="true" />
         </button>
-        <h1>定制计划 · Orea Agent</h1>
+        <h1>定制计划 · VelaFit Agent</h1>
         <button type="button" className="ag-icon-btn" aria-label="历史会话" onClick={() => void openHistory()}>
           <History size={20} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -606,7 +606,7 @@ export default function Agent() {
               </button>
             </div>
             {sessions.length === 0 ? (
-              <p style={{ fontSize: 13, color: 'var(--muted)' }}>暂无历史会话，开始和 Orea Coach 聊一句吧。</p>
+              <p style={{ fontSize: 13, color: 'var(--muted)' }}>暂无历史会话，开始和 VelaFit Coach 聊一句吧。</p>
             ) : (
               sessions.map((s) => (
                 <button key={s.id} type="button" className="ag-session-item" onClick={() => void loadSession(s.id)}>

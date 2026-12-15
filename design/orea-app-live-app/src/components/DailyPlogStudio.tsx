@@ -449,7 +449,7 @@ export function DailyPlogStudio({
         ctx.fillStyle = '#A89480'
         ctx.font = '600 18px system-ui, sans-serif'
         ctx.textAlign = 'center'
-        ctx.fillText('Orea · 不焦虑的每日美食手帐', W / 2, H - 56)
+        ctx.fillText('VelaFit · 不焦虑的每日美食手帐', W / 2, H - 56)
         ctx.textAlign = 'left'
       }
       // ============ 模板 B：📒 Nosh 线圈方格本 ============
@@ -826,7 +826,7 @@ export function DailyPlogStudio({
         ctx.fillStyle = muted
         ctx.font = '600 20px system-ui, sans-serif'
         ctx.textAlign = 'center'
-        ctx.fillText('分享自 Orea App · 追踪你的饮食摄入与运动消耗', W / 2, H - 92)
+        ctx.fillText('分享自 VelaFit App · 追踪你的饮食摄入与运动消耗', W / 2, H - 92)
         ctx.textAlign = 'left'
       }
 
@@ -1371,7 +1371,7 @@ export function DailyPlogStudio({
               </div>
               <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px dashed #d5dbe6', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#687384' }}>
                 <div>
-                  <b style={{ color: '#0b1a33', display: 'block' }}>分享自 Orea App</b>
+                  <b style={{ color: '#0b1a33', display: 'block' }}>分享自 VelaFit App</b>
                   <span>追踪你的饮食摄入和运动消耗热量</span>
                 </div>
                 <span style={{ width: '28px', height: '28px', borderRadius: '8px', background: '#0b1a33', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 800 }}>O</span>

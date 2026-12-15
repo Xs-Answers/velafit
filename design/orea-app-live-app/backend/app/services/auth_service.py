@@ -145,7 +145,7 @@ class AuthService:
         if bind_to_user_id:
             # Guest upgrade or bind WeChat to current logged-in account
             if ident and ident.user_id != bind_to_user_id:
-                raise HTTPException(status_code=409, detail="该微信号已绑定其他 Orea 账号")
+                raise HTTPException(status_code=409, detail="该微信号已绑定其他 VelaFit 账号")
             user = await self.repo.get_user_by_id(bind_to_user_id)
             if not user:
                 raise HTTPException(status_code=404, detail="当前用户不存在")
@@ -209,7 +209,7 @@ class AuthService:
 
         if bind_to_user_id:
             if ident and ident.user_id != bind_to_user_id:
-                raise HTTPException(status_code=409, detail="该手机号已绑定其他 Orea 账号")
+                raise HTTPException(status_code=409, detail="该手机号已绑定其他 VelaFit 账号")
             user = await self.repo.get_user_by_id(bind_to_user_id)
             if not user:
                 raise HTTPException(status_code=404, detail="当前用户不存在")

@@ -8,7 +8,7 @@ from ..schemas.dto import AgentChatRequest, ApplyPlanRequest
 from ..services.agent_service import AgentService
 from .deps import rate_limit, resolve_user_id
 
-router = APIRouter(tags=["Orea Coach Agent"])
+router = APIRouter(tags=["VelaFit Coach Agent"])
 
 
 @router.post("/api/agent/chat", dependencies=[Depends(rate_limit("agent_chat", 20, 60))])

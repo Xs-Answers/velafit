@@ -95,7 +95,7 @@ def match_food_exact(name: str) -> Optional[Dict[str, Any]]:
 
 
 def resolve_food_nutrition(name: str, grams: float = 100.0) -> Dict[str, Any]:
-    """Deterministic lookup against Orea's 1,780-item nutrition DB (zero LLM calorie hallucination)."""
+    """Deterministic lookup against VelaFit's 1,780-item nutrition DB (zero LLM calorie hallucination)."""
     g = max(5.0, min(2500.0, round(float(grams or 100.0), 1)))
     hits = search_foods(name, 3)
     best = hits[0] if hits else None
@@ -333,7 +333,7 @@ async def call_llm_roast(
                         "temperature": 0.85,
                         "response_format": {"type": "json_object"},
                         "messages": [
-                            {"role": "system", "content": "你是 Orea 饮食 App 的食物 Plog 锐评官，只输出合法 JSON。"},
+                            {"role": "system", "content": "你是 VelaFit 饮食 App 的食物 Plog 锐评官，只输出合法 JSON。"},
                             {"role": "user", "content": user_prompt},
                         ],
                     },

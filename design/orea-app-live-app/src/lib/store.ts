@@ -1313,12 +1313,12 @@ export const oreaActions = {
         x: d.exercises.map((x) => [x.exerciseId, x.name, x.sets, x.reps, x.weightKg, x.muscle])
       }))
     }
-    return 'OREA-' + btoa(encodeURIComponent(JSON.stringify(payload)))
+    return 'VelaFit-' + btoa(encodeURIComponent(JSON.stringify(payload)))
   },
 
   importSharePlanCode(code: string): boolean {
     try {
-      const clean = code.trim().replace(/^OREA-/i, '')
+      const clean = code.trim().replace(/^VelaFit-/i, '')
       const parsed = JSON.parse(decodeURIComponent(atob(clean)))
       if (!parsed || !Array.isArray(parsed.d)) return false
       setState((s) => ({
@@ -1359,7 +1359,7 @@ export const oreaActions = {
   },
 
   exportFullBackupJson(): string {
-    return JSON.stringify({ exportedAt: new Date().toISOString(), app: 'Orea', version: '2.0', state }, null, 2)
+    return JSON.stringify({ exportedAt: new Date().toISOString(), app: 'VelaFit', version: '2.0', state }, null, 2)
   },
 
   resetAllData() {

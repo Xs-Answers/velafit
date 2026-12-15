@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'app.orea.fitness',
-  appName: 'Orea',
+  appId: 'app.velafit.health',
+  appName: 'VelaFit',
   webDir: 'dist',
   // Android WebView 容器背景色与安全策略：
   // backgroundColor 与前端页面暖白底色一致，避免冷启动首帧出现黑屏或刺眼纯白闪烁；

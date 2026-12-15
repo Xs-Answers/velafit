@@ -1,9 +1,9 @@
 {
-  "name": "orea-app-live-app",
+  "name": "velafit-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Orea · 吃与练 — 全部功能免费的训练与饮食记录 App（React + Vite）",
+  "description": "VelaFit · 吃与练 — 免费全栈 AI 饮食与训练记录应用（React + Vite + FastAPI + Capacitor）",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -375,7 +375,7 @@ export default function Insights() {
 
   const posterArgs = useMemo(
     () => ({
-      badge: `OREA · 数据洞察 (${p.seg})`,
+      badge: `VelaFit · 数据洞察 (${p.seg})`,
       title: p.title,
       subtitle: `${profile.name} · BMI ${targets.bmi.toFixed(1)} (${targets.bmiLabel})`,
       primaryStat: profile.currentWeightKg.toFixed(1),

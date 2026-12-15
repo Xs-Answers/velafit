@@ -10,7 +10,6 @@ import {
   ClipboardList,
   Droplets,
   Dumbbell,
-  FileImage,
   Footprints,
   Home as HomeIcon,
   ImagePlus,
@@ -225,16 +224,6 @@ export function Tabbar({ active }: { active: TbKey }) {
           act: () => {
             setMenuOpen(false)
             navigate('/nutrition?sheet=templates')
-          }
-        },
-        {
-          label: '生成饮食 Plog',
-          Icon: FileImage,
-          bg: 'var(--primary-soft)',
-          color: 'var(--primary)',
-          act: () => {
-            setMenuOpen(false)
-            navigate('/nutrition?plog=1')
           }
         }
       ]

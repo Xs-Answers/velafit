@@ -1,1 +1,1 @@
-"""Orea Enterprise FastAPI Backend Package."""
+"""VelaFit Enterprise FastAPI Backend Package."""

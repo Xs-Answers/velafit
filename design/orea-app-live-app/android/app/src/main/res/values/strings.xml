@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Orea</string>
-    <string name="title_activity_main">Orea</string>
-    <string name="package_name">app.orea.fitness</string>
-    <string name="custom_url_scheme">app.orea.fitness</string>
+    <string name="app_name">VelaFit</string>
+    <string name="title_activity_main">VelaFit</string>
+    <string name="package_name">app.velafit.fitness</string>
+    <string name="custom_url_scheme">app.velafit.fitness</string>
 </resources>

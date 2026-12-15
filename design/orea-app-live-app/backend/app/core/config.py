@@ -30,7 +30,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "Orea Enterprise API & Coach Agent"
+    app_name: str = "VelaFit Enterprise API & Coach Agent"
     app_version: str = "2.0.0"
     env: str = "development"
     host: str = "0.0.0.0"
@@ -75,7 +75,12 @@ class Settings(BaseSettings):
     aliyun_sms_sign_name: str = ""
     aliyun_sms_template_code: str = ""
 
-    # LLM Providers (OpenAI-compatible DashScope/DeepSeek/OpenAI & Google Gemini)
+    # LLM Providers (DeepSeek Function Calling Strict/Reasoner + Qwen DashScope + Gemini)
+    deepseek_api_key: str = ""
+    deepseek_base_url: str = "https://api.deepseek.com/beta"
+    deepseek_model: str = "deepseek-chat"
+    deepseek_strict_tools: bool = True
+
     openai_api_key: str = ""
     openai_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     openai_model: str = "qwen-plus"
@@ -111,6 +116,34 @@ class Settings(BaseSettings):
     @property
     def effective_vision_model(self) -> str:
         return (self.openai_vision_model or "qwen3-vl-plus").strip()
+
+    @property
+    def is_deepseek_active(self) -> bool:
+        return bool(self.deepseek_api_key.strip()) or ("deepseek" in self.effective_openai_base_url.lower())
+
+    @property
+    def effective_agent_key(self) -> str:
+        return (self.deepseek_api_key.strip() or self.effective_openai_key).strip()
+
+    @property
+    def effective_agent_base_url(self) -> str:
+        if self.deepseek_api_key.strip():
+            return self.deepseek_base_url.strip().rstrip("/")
+        return self.effective_openai_base_url
+
+    @property
+    def effective_agent_model(self) -> str:
+        if self.deepseek_api_key.strip():
+            return (self.deepseek_model or "deepseek-chat").strip()
+        return self.effective_chat_model
+
+    @property
+    def use_deepseek_strict_tools(self) -> bool:
+        return (
+            self.is_deepseek_active
+            and self.deepseek_strict_tools
+            and "/beta" in self.effective_agent_base_url.lower()
+        )
 
     @property
     def cors_origin_list(self) -> list[str]:

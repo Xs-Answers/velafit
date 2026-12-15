@@ -257,7 +257,7 @@ export default function MealsCalendar() {
 
       ctx.fillStyle = '#687384'
       ctx.font = '600 18px system-ui, sans-serif'
-      ctx.fillText('From Orea App · Eating well, staying balanced.', 44, H - 36)
+      ctx.fillText('From VelaFit App · Eating well, staying balanced.', 44, H - 36)
 
       const a = document.createElement('a')
       a.href = canvas.toDataURL('image/png')
@@ -342,7 +342,7 @@ export default function MealsCalendar() {
 
   const posterArgs = useMemo(
     () => ({
-      badge: 'OREA · 饮食日历月报',
+      badge: 'VelaFit · 饮食日历月报',
       title: `${viewYear} 年 ${viewMonth} 月饮食概览`,
       subtitle: `${store.profile.name} · 每日上限 ${targets.kcalLimit.toLocaleString()} kcal`,
       primaryStat: `${monthStats.avgKcal.toLocaleString()}`,

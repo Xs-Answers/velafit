@@ -7,7 +7,7 @@ from ..core.config import PROJECT_ROOT
 EXERCISES_JSON_PATH = PROJECT_ROOT / "public" / "data" / "exercises.json"
 _EXERCISES_CACHE: Optional[List[Dict[str, Any]]] = None
 
-# Curated fallback catalog with real Orea exercise IDs so Docker/Cloud Run works even without 17MB JSON
+# Curated fallback catalog with real VelaFit exercise IDs so Docker/Cloud Run works even without 17MB JSON
 BUILTIN_EXERCISES: List[Dict[str, Any]] = [
     {"exerciseId": "0025", "name": "杠铃卧推", "en": "Barbell bench press", "bodyPart": "chest", "equipment": "barbell", "muscle": "胸大肌", "img": "/assets/ex-barbell.png"},
     {"exerciseId": "0308", "name": "哑铃飞鸟", "en": "Dumbbell fly", "bodyPart": "chest", "equipment": "dumbbell", "muscle": "胸大肌", "img": "/assets/ex-dumbbell.png"},
@@ -215,7 +215,7 @@ def build_workout_plan(
             {"title": "上肢拉力·背阔二头", "exercises": pick("back", min(3, ex_per_day), upper_w) + pick("upper arms", max(1, ex_per_day - 3), arm_w), "level": "中级"},
             {"title": "肩臂线条与核心强化", "exercises": pick("shoulders", 2, arm_w) + pick("waist", max(2, ex_per_day - 2), 0, "body weight"), "level": "中级"},
         ]
-        plan_name = f"Orea 智能{freq}分化计划·每日{mins}分钟"
+        plan_name = f"VelaFit 智能{freq}分化计划·每日{mins}分钟"
         rest_sec = 75 if goal_weight_kg < current_weight_kg else 90
 
     active_by_freq = {
@@ -264,7 +264,7 @@ def build_workout_plan(
         "name": plan_name,
         "mode": "fixed",
         "defaultRestSec": rest_sec,
-        "note": f"由 Orea Coach Agent 根据当前 {current_weight_kg}kg → 目标 {goal_weight_kg}kg 定制，每周 {freq} 练、每次约 {mins} 分钟，组间休息 {rest_sec} 秒。",
+        "note": f"由 VelaFit Coach Agent 根据当前 {current_weight_kg}kg → 目标 {goal_weight_kg}kg 定制，每周 {freq} 练、每次约 {mins} 分钟，组间休息 {rest_sec} 秒。",
         "weekNumber": 1,
         "totalWeeks": 4 if is_fat_burn or is_neck_stretch else 8,
         "completedSessions": 0,

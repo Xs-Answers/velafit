@@ -33,7 +33,7 @@ export default function OnboardingGender() {
 
         <div className="ob-body" style={{ justifyContent: 'flex-start', paddingTop: '6px' }}>
           <h1 className="ob-q" style={{ textAlign: 'center', fontSize: 'var(--fs-20)' }}>
-            欢迎使用 Orea · 定制你的专属计划
+            欢迎使用 VelaFit · 定制你的专属计划
           </h1>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
             {['📷 AI 识热', '📓 Nosh 手帐', '🏋️ 力量计划', '💗 心率洞察'].map((tag) => (

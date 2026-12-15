@@ -329,7 +329,7 @@ export default function Workout() {
       name: isLoss ? 'AI 四分化燃脂塑形计划' : 'AI 四分化增肌突破计划',
       mode: 'fixed',
       defaultRestSec: isLoss ? 75 : 90,
-      note: `由 Orea AI 教练根据当前 ${profile.currentWeightKg}kg → 目标 ${profile.goalWeightKg}kg 智能生成，每周 4 练。`,
+      note: `由 VelaFit AI 教练根据当前 ${profile.currentWeightKg}kg → 目标 ${profile.goalWeightKg}kg 智能生成，每周 4 练。`,
       weekNumber: 1,
       totalWeeks: 8,
       days: [
@@ -415,7 +415,7 @@ export default function Workout() {
 
   const handleImportShareCode = () => {
     if (!importInput.trim()) {
-      showToast('请先粘贴 OREA- 开头的分享码')
+      showToast('请先粘贴 VelaFit- 开头的分享码')
       return
     }
     const ok = oreaActions.importSharePlanCode(importInput)
@@ -595,7 +595,7 @@ export default function Workout() {
 
     ctx.fillStyle = 'rgba(255,255,255,0.68)'
     ctx.font = '600 22px system-ui, -apple-system, sans-serif'
-    ctx.fillText(`OREA SPORT · ${log.date} ${log.weekdayLabel}`, 48, 72)
+    ctx.fillText(`VelaFit SPORT · ${log.date} ${log.weekdayLabel}`, 48, 72)
 
     ctx.fillStyle = '#ffffff'
     ctx.font = '800 44px system-ui, -apple-system, sans-serif'
@@ -706,7 +706,7 @@ export default function Workout() {
 
   const posterArgs = useMemo(
     () => ({
-      badge: 'OREA · 训练课表分享',
+      badge: 'VelaFit · 训练课表分享',
       title: plan.name,
       subtitle: `${planDay.title} · 每周 ${trainDaysCount} 练`,
       primaryStat: `${plan.completedSessions}/${plan.totalSessions}`,
@@ -1673,11 +1673,11 @@ export default function Workout() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>粘贴好友分享的 OREA-... 分享码：</span>
+              <span style={{ fontSize: 'var(--fs-12)', color: 'var(--muted)' }}>粘贴好友分享的 VelaFit-... 分享码：</span>
               <textarea
                 value={importInput}
                 onChange={(e) => setImportInput(e.target.value)}
-                placeholder="在此粘贴 OREA-... 计划分享码"
+                placeholder="在此粘贴 VelaFit-... 计划分享码"
                 rows={3}
                 style={{
                   width: '100%',

@@ -77,7 +77,7 @@ export default function OnboardingActivity() {
 
         <main className="ob-body">
           <h1 className="ob-q">你的日常活动量处于什么水平？</h1>
-          <p className="ob-sub">Orea 会根据你的活动水平设定每日消耗与步数目标，之后可以随时调整。</p>
+          <p className="ob-sub">VelaFit 会根据你的活动水平设定每日消耗与步数目标，之后可以随时调整。</p>
 
           <div className="opts" role="radiogroup" aria-label="日常活动量">
             {ACTIVITY_OPTIONS.map((opt) => {

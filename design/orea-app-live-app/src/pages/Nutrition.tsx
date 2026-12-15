@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bookmark, Calendar, Camera, ChevronDown, PenLine, Plus, Sparkles } from 'lucide-react'
+import { Bookmark, Calendar, Camera, ChevronDown, PenLine, Plus } from 'lucide-react'
 import { Statusbar, Tabbar } from '../components'
 import { DailyPlogStudio } from '../components/DailyPlogStudio'
 import { OREA_SPRING, SegmentedControl } from '../components/MotionUI'
@@ -381,7 +381,7 @@ export default function Nutrition() {
 
   const posterArgs = useMemo(
     () => ({
-      badge: `OREA · ${activeDate} 饮食打卡`,
+      badge: `VelaFit · ${activeDate} 饮食打卡`,
       title: daySummary.kcal > 0 ? '今日干净饮食达成' : '开启今日饮食计划',
       subtitle: `已记录 ${dayGroups.length} 餐 · 预算上限 ${targets.kcalLimit} kcal`,
       primaryStat: daySummary.kcal.toLocaleString('en-US'),
@@ -423,20 +423,6 @@ export default function Nutrition() {
             </div>
 
             <div className="top-actions" style={{ gap: 6 }}>
-              <button
-                type="button"
-                className="dot-btn"
-                aria-label="一键生成饮食 Plog"
-                title="生成饮食 Plog"
-                onClick={() => {
-                  void triggerHaptic('light')
-                  setPlogStudioOpen(true)
-                }}
-                style={{ width: 'auto', padding: '0 11px', fontSize: '12px', fontWeight: 600, gap: '5px', display: 'inline-flex', alignItems: 'center' }}
-              >
-                <Sparkles size={14} strokeWidth={2.1} aria-hidden="true" />
-                Plog
-              </button>
               <div
                 style={{
                   display: 'inline-flex',

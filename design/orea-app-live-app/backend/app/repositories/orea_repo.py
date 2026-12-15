@@ -144,7 +144,7 @@ class OreaRepository:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
 
-    async def ensure_user_exists(self, user_id: str, nickname: str = "Orea 用户", is_guest: bool = True) -> User:
+    async def ensure_user_exists(self, user_id: str, nickname: str = "VelaFit 用户", is_guest: bool = True) -> User:
         user = await self.db.get(User, user_id)
         if not user:
             user = User(id=user_id, nickname=nickname, is_guest=is_guest)

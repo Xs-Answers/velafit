@@ -251,7 +251,7 @@ DASHBOARD_HTML = """<!doctype html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Orea 云端实时数据看板 · PostgreSQL 16 &amp; Coach Agent</title>
+<title>VelaFit 云端实时数据看板 · PostgreSQL 16 &amp; Coach Agent</title>
 <style>
   :root {
     --bg: #0b1120; --card: #111a2e; --card-2: #17233d; --line: rgba(148,163,184,.14);
@@ -326,7 +326,7 @@ DASHBOARD_HTML = """<!doctype html>
     <div class="brand">
       <span class="dot"></span>
       <div>
-        <h1>Orea 云端实时数据看板</h1>
+        <h1>VelaFit 云端实时数据看板</h1>
         <div class="sub" id="metaLine">正在连接 PostgreSQL 16 实时指标…</div>
       </div>
     </div>
@@ -373,7 +373,7 @@ DASHBOARD_HTML = """<!doctype html>
   <section class="grid-2">
     <div class="panel">
       <div class="panel-head">
-        <h2>Orea Coach Agent 调用审计（实时）</h2>
+        <h2>VelaFit Coach Agent 调用审计（实时）</h2>
         <span class="sub">最近 20 条</span>
       </div>
       <div class="tbl-wrap">

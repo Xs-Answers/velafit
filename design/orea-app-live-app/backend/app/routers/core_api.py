@@ -45,7 +45,7 @@ async def health(db: AsyncSession = Depends(get_db)):
     db_dialect = engine.dialect.name
     return {
         "ok": True,
-        "service": "orea-enterprise-fastapi",
+        "service": "velafit-enterprise-fastapi",
         "version": settings.app_version,
         "database": db_dialect,
         "redisConnected": redis_ok,

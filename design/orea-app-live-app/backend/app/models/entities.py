@@ -28,7 +28,7 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    nickname: Mapped[str] = mapped_column(String(80), nullable=False, default="Orea 用户")
+    nickname: Mapped[str] = mapped_column(String(80), nullable=False, default="VelaFit 用户")
     avatar_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     is_guest: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
@@ -249,7 +249,7 @@ class WorkoutLog(Base):
 
 
 class AgentSession(Base):
-    """Orea Coach Agent 多轮对话会话表"""
+    """VelaFit Coach Agent 多轮对话会话表"""
 
     __tablename__ = "agent_sessions"
     __table_args__ = (Index("ix_agent_session_user_updated", "user_id", "updated_at"),)
@@ -268,7 +268,7 @@ class AgentSession(Base):
 
 
 class AgentMessage(Base):
-    """Orea Coach Agent 消息与 Tool-Calling 审计表"""
+    """VelaFit Coach Agent 消息与 Tool-Calling 审计表"""
 
     __tablename__ = "agent_messages"
     __table_args__ = (Index("ix_agent_msg_session", "session_id", "id"),)
