@@ -5,7 +5,21 @@ import { Statusbar } from '../components'
 import { AmbientBackdrop } from '../components/LiquidVisuals'
 import { getApiBase, setApiBase, testApiConnection } from '../lib/api'
 import { openAndroidHealthConnect, switchLauncherIcon, triggerHaptic } from '../lib/native'
-import { loginAccount, loginAsGuest, loginWithSms, loginWithWeChat, logoutAccount, registerAccount, sendSmsCode, useAuth } from '../lib/auth'
+import {
+  fetchActiveDevices,
+  loginAccount,
+  loginAsGuest,
+  loginWithEmailOtp,
+  loginWithSms,
+  loginWithWeChat,
+  logoutAccount,
+  registerAccount,
+  revokeDeviceSession,
+  sendEmailOtp,
+  sendSmsCode,
+  useAuth,
+  type DeviceSession
+} from '../lib/auth'
 import { hydrateFromDatabase, oreaActions, TODAY_DATE, useOreaStore, type UserProfile } from '../lib/store'
 import './me.css'
 
@@ -90,8 +104,14 @@ export default function Me() {
   const [cloudTestMsg, setCloudTestMsg] = useState('')
   const [cloudTesting, setCloudTesting] = useState(false)
 
-  // Lightweight JWT + Phone SMS auth form state
-  const [authMode, setAuthMode] = useState<'sms' | 'login' | 'register'>('sms')
+  // Lightweight JWT + Email OTP + Phone SMS auth form state & Device Management
+  const [authMode, setAuthMode] = useState<'email' | 'sms' | 'login' | 'register'>('email')
+  const [emailInput, setEmailInput] = useState('')
+  const [emailCode, setEmailCode] = useState('')
+  const [emailCooldown, setEmailCooldown] = useState(0)
+  const [emailHint, setEmailHint] = useState('')
+  const [devices, setDevices] = useState<DeviceSession[]>([])
+  const [devicesLoading, setDevicesLoading] = useState(false)
   const [smsPhone, setSmsPhone] = useState('')
   const [smsCode, setSmsCode] = useState('')
   const [smsCooldown, setSmsCooldown] = useState(0)
@@ -107,6 +127,27 @@ export default function Me() {
     const t = window.setInterval(() => setSmsCooldown((c) => (c <= 1 ? 0 : c - 1)), 1000)
     return () => window.clearInterval(t)
   }, [smsCooldown])
+
+  useEffect(() => {
+    if (emailCooldown <= 0) return
+    const t = window.setInterval(() => setEmailCooldown((c) => (c <= 1 ? 0 : c - 1)), 1000)
+    return () => window.clearInterval(t)
+  }, [emailCooldown])
+
+  useEffect(() => {
+    if (sheet !== 'auth' || !auth.token) return
+    let alive = true
+    setDevicesLoading(true)
+    void fetchActiveDevices().then((r) => {
+      if (alive) {
+        if (r.ok) setDevices(r.devices)
+        setDevicesLoading(false)
+      }
+    })
+    return () => {
+      alive = false
+    }
+  }, [sheet, auth.token])
 
   // Profile editor draft
   const [pName, setPName] = useState(profile.name)
@@ -1446,6 +1487,173 @@ export default function Me() {
                         已加入 {auth.user.joinedDays} 天 · 请求自动携带 Bearer JWT
                       </span>
                     </div>
+                    {!auth.user.emailBound ? (
+                      <div
+                        style={{
+                          padding: '12px',
+                          borderRadius: 'var(--r-md)',
+                          background: 'var(--primary-soft)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '8px'
+                        }}
+                      >
+                        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--primary)' }}>
+                          {auth.user.isGuest ? '访客无损升级：绑定邮箱保留全部历史记录' : '绑定邮箱（支持免密验证码登录）'}
+                        </div>
+                        <input
+                          type="email"
+                          value={emailInput}
+                          onChange={(e) => setEmailInput(e.target.value)}
+                          placeholder="输入你的邮箱地址"
+                          style={{
+                            height: '38px',
+                            padding: '0 10px',
+                            borderRadius: 'var(--r-sm)',
+                            border: '1px solid var(--line-strong)',
+                            background: 'var(--surface-solid)',
+                            color: 'var(--ink)',
+                            fontSize: '13px'
+                          }}
+                        />
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={emailCode}
+                            onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            placeholder="6 位邮箱验证码"
+                            style={{
+                              flex: 1,
+                              height: '38px',
+                              padding: '0 10px',
+                              borderRadius: 'var(--r-sm)',
+                              border: '1px solid var(--line-strong)',
+                              background: 'var(--surface-solid)',
+                              color: 'var(--ink)',
+                              fontSize: '13px'
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-soft"
+                            disabled={authBusy || emailCooldown > 0}
+                            style={{ height: '38px', padding: '0 12px', fontSize: '12px', whiteSpace: 'nowrap' }}
+                            onClick={async () => {
+                              if (!emailInput.includes('@')) {
+                                setAuthErr('请输入有效邮箱地址')
+                                return
+                              }
+                              setAuthBusy(true)
+                              setAuthErr('')
+                              const r = await sendEmailOtp(emailInput)
+                              setAuthBusy(false)
+                              if (!r.ok) {
+                                setAuthErr(r.error || '发送失败')
+                              } else {
+                                setEmailCooldown(r.cooldown ?? 60)
+                                setEmailHint(r.debugCode ? `沙盒验证码：${r.debugCode}` : '验证码已发送至邮箱，请查收')
+                              }
+                            }}
+                          >
+                            {emailCooldown > 0 ? `${emailCooldown}s` : '发验证码'}
+                          </button>
+                        </div>
+                        {emailHint ? <span style={{ fontSize: 11, color: 'var(--primary)' }}>{emailHint}</span> : null}
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-block"
+                          disabled={authBusy}
+                          style={{ height: '40px', fontSize: '13px' }}
+                          onClick={async () => {
+                            if (!emailInput.includes('@') || emailCode.length < 4) {
+                              setAuthErr('请填写邮箱与验证码')
+                              return
+                            }
+                            setAuthBusy(true)
+                            setAuthErr('')
+                            const r = await loginWithEmailOtp({ email: emailInput, code: emailCode, bindCurrent: true })
+                            setAuthBusy(false)
+                            if (r.ok) {
+                              setEmailCode('')
+                              setEmailHint('')
+                              showToast(r.upgradedFromGuest ? '访客已无损升级为正式邮箱账号' : '邮箱绑定成功')
+                            } else {
+                              setAuthErr(r.error || '绑定失败')
+                            }
+                          }}
+                        >
+                          确认绑定并无损保留数据
+                        </button>
+                      </div>
+                    ) : null}
+
+                    {/* 已登录设备管理 */}
+                    <div
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: 'var(--r-md)',
+                        background: 'var(--surface-2)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '8px'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12 }}>
+                        <b>已登录设备（{devices.length}）</b>
+                        <span style={{ color: 'var(--muted)' }}>{devicesLoading ? '加载中…' : '可远程下线'}</span>
+                      </div>
+                      {devices.length === 0 && !devicesLoading ? (
+                        <span style={{ fontSize: 12, color: 'var(--muted)' }}>暂无其他活跃设备</span>
+                      ) : (
+                        devices.slice(0, 5).map((d) => (
+                          <div
+                            key={d.id}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: 8,
+                              fontSize: 12,
+                              paddingTop: 6,
+                              borderTop: '1px solid var(--line)'
+                            }}
+                          >
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {d.deviceInfo}
+                              </div>
+                              <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                                登录于 {d.createdAt.slice(0, 16).replace('T', ' ')}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 600,
+                                color: 'var(--c-alert-deep)',
+                                padding: '4px 8px',
+                                borderRadius: 8,
+                                background: 'var(--c-burn-soft)',
+                                flexShrink: 0
+                              }}
+                              onClick={async () => {
+                                const r = await revokeDeviceSession(d.id)
+                                if (r.ok) {
+                                  setDevices((prev) => prev.filter((x) => x.id !== d.id))
+                                  showToast('已远程下线该设备')
+                                }
+                              }}
+                            >
+                              下线
+                            </button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
                     {!auth.user.wechatBound ? (
                       <button
                         type="button"
@@ -1487,14 +1695,14 @@ export default function Me() {
                     <div className="segmented" role="tablist">
                       <a
                         href="#"
-                        aria-current={authMode === 'sms' ? 'true' : undefined}
+                        aria-current={authMode === 'email' ? 'true' : undefined}
                         onClick={(e) => {
                           e.preventDefault()
-                          setAuthMode('sms')
+                          setAuthMode('email')
                           setAuthErr('')
                         }}
                       >
-                        短信登录
+                        邮箱登录
                       </a>
                       <a
                         href="#"
@@ -1520,7 +1728,95 @@ export default function Me() {
                       </a>
                     </div>
 
-                    {authMode === 'sms' ? (
+                    {authMode === 'email' ? (
+                      <>
+                        <input
+                          type="email"
+                          value={emailInput}
+                          onChange={(e) => setEmailInput(e.target.value)}
+                          placeholder="请输入邮箱地址（推荐，免密登录）"
+                          style={{
+                            height: '42px',
+                            padding: '0 12px',
+                            borderRadius: 'var(--r-sm)',
+                            border: '1px solid var(--line-strong)',
+                            background: 'var(--surface-2)',
+                            color: 'var(--ink)',
+                            fontSize: 'var(--fs-14, 14px)'
+                          }}
+                        />
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={emailCode}
+                            onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            placeholder="6 位邮箱验证码"
+                            style={{
+                              flex: 1,
+                              height: '42px',
+                              padding: '0 12px',
+                              borderRadius: 'var(--r-sm)',
+                              border: '1px solid var(--line-strong)',
+                              background: 'var(--surface-2)',
+                              color: 'var(--ink)',
+                              fontSize: 'var(--fs-14, 14px)'
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-soft"
+                            disabled={authBusy || emailCooldown > 0}
+                            style={{ whiteSpace: 'nowrap', padding: '0 14px', height: '42px', fontSize: '13px' }}
+                            onClick={async () => {
+                              if (!emailInput.includes('@')) {
+                                setAuthErr('请输入正确的邮箱地址')
+                                return
+                              }
+                              setAuthBusy(true)
+                              setAuthErr('')
+                              const r = await sendEmailOtp(emailInput)
+                              setAuthBusy(false)
+                              if (!r.ok) {
+                                setAuthErr(r.error || '发送失败')
+                              } else {
+                                setEmailCooldown(r.cooldown ?? 60)
+                                setEmailHint(r.debugCode ? `沙盒验证码：${r.debugCode}` : '验证码已发送至邮箱')
+                              }
+                            }}
+                          >
+                            {emailCooldown > 0 ? `${emailCooldown}s` : '获取验证码'}
+                          </button>
+                        </div>
+                        {emailHint ? <span style={{ fontSize: 12, color: 'var(--primary)' }}>{emailHint}</span> : null}
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-block"
+                          disabled={authBusy}
+                          onClick={async () => {
+                            if (!emailInput.includes('@') || emailCode.length < 4) {
+                              setAuthErr('请输入邮箱与验证码')
+                              return
+                            }
+                            setAuthBusy(true)
+                            setAuthErr('')
+                            const r = await loginWithEmailOtp({ email: emailInput, code: emailCode })
+                            setAuthBusy(false)
+                            if (r.ok) {
+                              void hydrateFromDatabase()
+                              setEmailCode('')
+                              setSheet(null)
+                              showToast(r.isNewUser ? '邮箱注册并登录成功' : '欢迎回来')
+                            } else {
+                              setAuthErr(r.error || '登录失败')
+                            }
+                          }}
+                        >
+                          {authBusy ? '验证中…' : '邮箱验证码一键登录 / 注册'}
+                        </button>
+                      </>
+                    ) : authMode === 'sms' ? (
                       <>
                         <input
                           type="tel"

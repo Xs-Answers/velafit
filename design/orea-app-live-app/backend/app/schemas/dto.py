@@ -41,6 +41,17 @@ class WeChatLoginRequest(BaseModel):
     deviceInfo: Optional[str] = Field(default=None, max_length=160)
 
 
+class EmailOtpSendRequest(BaseModel):
+    email: str = Field(min_length=5, max_length=128)
+
+
+class EmailOtpLoginRequest(BaseModel):
+    email: str = Field(min_length=5, max_length=128)
+    code: str = Field(min_length=4, max_length=8)
+    nickname: Optional[str] = Field(default=None, max_length=64)
+    deviceInfo: Optional[str] = Field(default=None, max_length=160)
+
+
 class SmsSendRequest(BaseModel):
     phone: str = Field(min_length=11, max_length=20)
 

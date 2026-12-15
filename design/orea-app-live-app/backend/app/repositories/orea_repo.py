@@ -211,6 +211,34 @@ class OreaRepository:
             .values(revoked_at=utcnow())
         )
 
+    async def list_active_refresh_tokens(self, user_id: str) -> List[RefreshToken]:
+        now = utcnow()
+        stmt = (
+            select(RefreshToken)
+            .where(
+                RefreshToken.user_id == user_id,
+                RefreshToken.revoked_at.is_(None),
+                RefreshToken.expires_at > now,
+            )
+            .order_by(desc(RefreshToken.created_at))
+            .limit(20)
+        )
+        res = await self.db.execute(stmt)
+        return list(res.scalars().all())
+
+    async def revoke_refresh_token_by_id(self, user_id: str, token_id: str) -> bool:
+        stmt = (
+            update(RefreshToken)
+            .where(
+                RefreshToken.user_id == user_id,
+                RefreshToken.id == token_id,
+                RefreshToken.revoked_at.is_(None),
+            )
+            .values(revoked_at=utcnow())
+        )
+        res = await self.db.execute(stmt)
+        return (res.rowcount or 0) > 0
+
     async def get_profile(self, user_id: str) -> UserProfile:
         await self.ensure_user_exists(user_id)
         prof = await self.db.get(UserProfile, user_id)

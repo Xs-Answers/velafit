@@ -66,6 +66,15 @@ class Settings(BaseSettings):
     wechat_redirect_uri: str = ""
     wechat_mock_enabled: bool = True
 
+    # Email OTP Passwordless Login (Resend / SMTP / Sandbox Mock)
+    email_mock_enabled: bool = True
+    resend_api_key: str = ""
+    email_from: str = "VelaFit <onboarding@resend.dev>"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+
     # Phone SMS Verification Login (Aliyun SMS / Webhook / Sandbox Mock)
     sms_provider: str = "mock"
     sms_mock_enabled: bool = True

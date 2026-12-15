@@ -14,6 +14,7 @@ from ..core.security import (
 )
 from ..models.entities import User, UserOAuthIdentity, UserProfile
 from ..repositories.orea_repo import OreaRepository
+from .email_service import email_otp_service
 from .sms_service import sms_service
 from .wechat_client import wechat_client
 
@@ -23,23 +24,29 @@ def serialize_user(user: User) -> Dict[str, Any]:
     providers = [ident.provider for ident in (user.identities or [])]
     primary_username = user.id
     phone_number = None
+    email_addr = None
     for ident in (user.identities or []):
-        if ident.provider == "phone":
+        if ident.provider == "email":
+            email_addr = ident.identifier
+            primary_username = ident.identifier
+        elif ident.provider == "phone":
             phone_number = ident.identifier
+            if not email_addr:
+                primary_username = ident.identifier
+        elif ident.provider == "password" and not email_addr and not phone_number:
             primary_username = ident.identifier
-            break
-        if ident.provider == "password":
+        elif primary_username == user.id:
             primary_username = ident.identifier
-            break
-        primary_username = ident.identifier
     return {
         "id": user.id,
         "username": primary_username,
+        "email": email_addr,
         "phone": phone_number,
         "nickname": user.nickname,
         "avatarUrl": user.avatar_url,
         "isGuest": user.is_guest,
         "providers": providers,
+        "emailBound": bool(email_addr),
         "phoneBound": bool(phone_number),
         "wechatBound": any(p.startswith("wechat") for p in providers),
         "joinedDays": joined_days,
@@ -244,6 +251,83 @@ class AuthService:
         res = await self._issue_token_pair(user, verified_phone, "phone", device_info)
         res["isNewUser"] = is_new_user
         return res
+
+    async def email_login(
+        self,
+        email: str,
+        code: str,
+        nickname: Optional[str] = None,
+        device_info: Optional[str] = None,
+        bind_to_user_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Passwordless Email OTP login or seamless guest-to-formal account upgrade (zero data loss)."""
+        verified_email = await email_otp_service.verify_code(email, code)
+        ident = await self.repo.find_identity("email", verified_email)
+        is_new_user = False
+        upgraded_from_guest = False
+
+        if bind_to_user_id:
+            if ident and ident.user_id != bind_to_user_id:
+                raise HTTPException(status_code=409, detail="该邮箱已绑定其他 VelaFit 账号")
+            user = await self.repo.get_user_by_id(bind_to_user_id)
+            if not user:
+                raise HTTPException(status_code=404, detail="当前用户不存在")
+            if user.is_guest:
+                upgraded_from_guest = True
+                user.is_guest = False
+                if not user.nickname or user.nickname == "访客":
+                    user.nickname = (nickname or "").strip() or verified_email.split("@")[0]
+            if not ident:
+                self.db.add(
+                    UserOAuthIdentity(
+                        user_id=user.id,
+                        provider="email",
+                        identifier=verified_email,
+                    )
+                )
+            await self.db.flush()
+        elif ident:
+            user = ident.user
+        else:
+            is_new_user = True
+            uid = f"e_{uuid.uuid4().hex[:16]}"
+            default_nick = (nickname or "").strip() or verified_email.split("@")[0]
+            user = User(id=uid, nickname=default_nick, is_guest=False)
+            self.db.add(user)
+            self.db.add(UserProfile(user_id=uid))
+            self.db.add(
+                UserOAuthIdentity(
+                    user_id=uid,
+                    provider="email",
+                    identifier=verified_email,
+                )
+            )
+            await self.db.flush()
+
+        res = await self._issue_token_pair(user, verified_email, "email", device_info)
+        res["isNewUser"] = is_new_user
+        res["upgradedFromGuest"] = upgraded_from_guest
+        return res
+
+    async def list_devices(self, user_id: str) -> Dict[str, Any]:
+        rows = await self.repo.list_active_refresh_tokens(user_id)
+        return {
+            "ok": True,
+            "devices": [
+                {
+                    "id": r.id,
+                    "deviceInfo": r.device_info or "未知设备",
+                    "createdAt": r.created_at.isoformat() + "Z",
+                    "expiresAt": r.expires_at.isoformat() + "Z",
+                }
+                for r in rows
+            ],
+        }
+
+    async def revoke_device(self, user_id: str, token_id: str) -> Dict[str, Any]:
+        revoked = await self.repo.revoke_refresh_token_by_id(user_id, token_id)
+        await self.db.commit()
+        return {"ok": True, "revoked": revoked}
 
     async def refresh(self, raw_refresh_token: str, device_info: Optional[str] = None) -> Dict[str, Any]:
         token_hash = hash_refresh_token(raw_refresh_token)

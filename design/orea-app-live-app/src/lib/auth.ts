@@ -3,15 +3,24 @@ import { useSyncExternalStore } from 'react'
 export type AuthUser = {
   id: string
   username: string
+  email?: string | null
   phone?: string | null
   nickname: string
   avatarUrl?: string | null
   isGuest: boolean
+  emailBound?: boolean
   phoneBound?: boolean
   wechatBound?: boolean
   providers?: string[]
   joinedDays: number
   createdAt?: string
+}
+
+export type DeviceSession = {
+  id: string
+  deviceInfo: string
+  createdAt: string
+  expiresAt: string
 }
 
 type AuthState = {
@@ -344,6 +353,90 @@ export async function loginWithSms(opts: {
     return { ok: true, user: data.user, isNewUser: Boolean(data.isNewUser) }
   } catch {
     return { ok: false, error: '无法连接服务器完成短信登录' }
+  }
+}
+
+export async function sendEmailOtp(email: string): Promise<{
+  ok: boolean
+  cooldown?: number
+  debugCode?: string
+  provider?: string
+  error?: string
+}> {
+  try {
+    const res = await fetch(`${getAuthApiBase()}/api/v1/auth/email/send`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email }),
+      signal: AbortSignal.timeout(10000)
+    })
+    const data = await res.json()
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.detail || '发送邮箱验证码失败' }
+    }
+    return { ok: true, cooldown: data.cooldown ?? 60, debugCode: data.debugCode, provider: data.provider }
+  } catch {
+    return { ok: false, error: '无法连接服务器发送邮箱验证码' }
+  }
+}
+
+export async function loginWithEmailOtp(opts: {
+  email: string
+  code: string
+  nickname?: string
+  bindCurrent?: boolean
+}): Promise<{ ok: boolean; user?: AuthUser; isNewUser?: boolean; upgradedFromGuest?: boolean; error?: string }> {
+  try {
+    const endpoint = opts.bindCurrent ? '/api/v1/auth/email/bind' : '/api/v1/auth/email/login'
+    const deviceInfo = typeof navigator !== 'undefined' ? navigator.userAgent.slice(0, 80) : 'VelaFit Client'
+    const res = await fetch(`${getAuthApiBase()}${endpoint}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...getAuthHeaders() },
+      body: JSON.stringify({ email: opts.email, code: opts.code, nickname: opts.nickname, deviceInfo }),
+      signal: AbortSignal.timeout(10000)
+    })
+    const data = await res.json()
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.detail || '邮箱验证码登录失败' }
+    }
+    saveAuth({ token: data.accessToken || data.token, refreshToken: data.refreshToken ?? null, user: data.user })
+    return {
+      ok: true,
+      user: data.user,
+      isNewUser: Boolean(data.isNewUser),
+      upgradedFromGuest: Boolean(data.upgradedFromGuest)
+    }
+  } catch {
+    return { ok: false, error: '无法连接服务器完成邮箱登录' }
+  }
+}
+
+export async function fetchActiveDevices(): Promise<{ ok: boolean; devices: DeviceSession[]; error?: string }> {
+  try {
+    const res = await fetch(`${getAuthApiBase()}/api/v1/auth/devices`, {
+      headers: { ...getAuthHeaders() },
+      signal: AbortSignal.timeout(8000)
+    })
+    const data = await res.json()
+    if (!res.ok || !data.ok) return { ok: false, devices: [], error: data.detail || '获取设备列表失败' }
+    return { ok: true, devices: data.devices || [] }
+  } catch {
+    return { ok: false, devices: [], error: '无法连接服务器' }
+  }
+}
+
+export async function revokeDeviceSession(tokenId: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${getAuthApiBase()}/api/v1/auth/devices/${encodeURIComponent(tokenId)}`, {
+      method: 'DELETE',
+      headers: { ...getAuthHeaders() },
+      signal: AbortSignal.timeout(8000)
+    })
+    const data = await res.json()
+    if (!res.ok || !data.ok) return { ok: false, error: data.detail || '下线设备失败' }
+    return { ok: true }
+  } catch {
+    return { ok: false, error: '无法连接服务器' }
   }
 }
 

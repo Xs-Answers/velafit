@@ -5,6 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.database import get_db
 from ..repositories.orea_repo import OreaRepository
 from ..schemas.dto import (
+    EmailOtpLoginRequest,
+    EmailOtpSendRequest,
     GuestLoginRequest,
     LoginRequest,
     LogoutRequest,
@@ -15,6 +17,7 @@ from ..schemas.dto import (
     WeChatLoginRequest,
 )
 from ..services.auth_service import AuthService, serialize_user
+from ..services.email_service import email_otp_service
 from ..services.sms_service import sms_service
 from ..services.wechat_client import wechat_client
 from .deps import rate_limit, require_auth_payload
@@ -139,3 +142,56 @@ async def wechat_bind(
         device_info=payload.deviceInfo,
         bind_to_user_id=str(token_payload["sub"]),
     )
+
+
+@router.post("/api/auth/email/send", dependencies=[Depends(rate_limit("email_send", 10, 600))])
+@router.post("/api/v1/auth/email/send", dependencies=[Depends(rate_limit("email_send", 10, 600))])
+async def email_otp_send(payload: EmailOtpSendRequest):
+    return await email_otp_service.send_code(payload.email)
+
+
+@router.post("/api/auth/email/login")
+@router.post("/api/v1/auth/email/login")
+async def email_otp_login(payload: EmailOtpLoginRequest, db: AsyncSession = Depends(get_db)):
+    return await AuthService(db).email_login(
+        email=payload.email,
+        code=payload.code,
+        nickname=payload.nickname,
+        device_info=payload.deviceInfo,
+    )
+
+
+@router.post("/api/auth/email/bind")
+@router.post("/api/v1/auth/email/bind")
+async def email_otp_bind(
+    payload: EmailOtpLoginRequest,
+    token_payload: Dict[str, Any] = Depends(require_auth_payload),
+    db: AsyncSession = Depends(get_db),
+):
+    """Seamlessly upgrade a guest account (or bind email to an existing user) while preserving 100% of records."""
+    return await AuthService(db).email_login(
+        email=payload.email,
+        code=payload.code,
+        nickname=payload.nickname,
+        device_info=payload.deviceInfo,
+        bind_to_user_id=str(token_payload["sub"]),
+    )
+
+
+@router.get("/api/auth/devices")
+@router.get("/api/v1/auth/devices")
+async def list_devices(
+    token_payload: Dict[str, Any] = Depends(require_auth_payload),
+    db: AsyncSession = Depends(get_db),
+):
+    return await AuthService(db).list_devices(str(token_payload["sub"]))
+
+
+@router.delete("/api/auth/devices/{token_id}")
+@router.delete("/api/v1/auth/devices/{token_id}")
+async def revoke_device(
+    token_id: str,
+    token_payload: Dict[str, Any] = Depends(require_auth_payload),
+    db: AsyncSession = Depends(get_db),
+):
+    return await AuthService(db).revoke_device(str(token_payload["sub"]), token_id)

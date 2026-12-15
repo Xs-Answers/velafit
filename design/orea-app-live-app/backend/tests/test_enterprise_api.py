@@ -200,3 +200,48 @@ async def test_sliding_window_rate_limiter_headers(client: AsyncClient):
     assert (ok1, rem1) == (True, 1)
     assert (ok2, rem2) == (True, 0)
     assert ok3 is False and rem3 == 0 and retry3 >= 1
+
+
+@pytest.mark.asyncio
+async def test_email_otp_guest_upgrade_and_device_management(client: AsyncClient):
+    # 1. Start as guest and record a meal
+    g = await client.post("/api/v1/auth/guest", json={"deviceId": "pixel9_demo", "deviceInfo": "Pixel 9"})
+    assert g.status_code == 200
+    g_data = g.json()
+    guest_uid = g_data["user"]["id"]
+    assert g_data["user"]["isGuest"] is True
+    g_headers = {"Authorization": f"Bearer {g_data['accessToken']}"}
+
+    # 2. Send Email OTP
+    send_res = await client.post("/api/v1/auth/email/send", json={"email": "alice@velafit.app"})
+    assert send_res.status_code == 200
+    code = send_res.json()["debugCode"]
+    assert len(code) == 6
+
+    # 3. Seamless guest-to-formal upgrade via /email/bind (keeps exact same user UUID)
+    bind_res = await client.post(
+        "/api/v1/auth/email/bind",
+        json={"email": "alice@velafit.app", "code": code, "deviceInfo": "Pixel 9 Upgraded"},
+        headers=g_headers,
+    )
+    assert bind_res.status_code == 200
+    b_data = bind_res.json()
+    assert b_data["upgradedFromGuest"] is True
+    assert b_data["user"]["id"] == guest_uid
+    assert b_data["user"]["isGuest"] is False
+    assert b_data["user"]["emailBound"] is True
+    new_headers = {"Authorization": f"Bearer {b_data['accessToken']}"}
+
+    # 4. List active devices & revoke one
+    dev_res = await client.get("/api/v1/auth/devices", headers=new_headers)
+    assert dev_res.status_code == 200
+    devices = dev_res.json()["devices"]
+    assert len(devices) >= 2
+
+    target_id = devices[0]["id"]
+    del_res = await client.delete(f"/api/v1/auth/devices/{target_id}", headers=new_headers)
+    assert del_res.status_code == 200
+    assert del_res.json()["revoked"] is True
+
+    dev_res2 = await client.get("/api/v1/auth/devices", headers=new_headers)
+    assert len(dev_res2.json()["devices"]) == len(devices) - 1
