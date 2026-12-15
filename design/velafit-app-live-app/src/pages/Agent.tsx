@@ -14,20 +14,19 @@ import {
   type AgentSessionSummary
 } from '../lib/api'
 import { triggerHaptic } from '../lib/native'
+import { useAuth } from '../lib/auth'
+import {
+  getLatestLocalAgentSession,
+  getLocalAgentSession,
+  loadLocalAgentSessions,
+  makeAgentSessionTitle,
+  saveLocalAgentSession,
+  type AgentChatMessage
+} from '../lib/agentHistory'
 import { setState, useVelaFitStore, type WorkoutPlan } from '../lib/store'
 import './agent.css'
 
-type ChatMessage = {
-  id: string
-  role: 'user' | 'assistant'
-  content: string
-  image?: string
-  actions?: AgentActionCard[]
-  toolCalls?: { name: string; ok: boolean }[]
-  provider?: string
-  model?: string
-  latencyMs?: number
-}
+type ChatMessage = AgentChatMessage
 
 const QUICK_PROMPTS = [
   '帮我定制7日减脂计划，每天30分钟',
@@ -37,10 +36,18 @@ const QUICK_PROMPTS = [
 ]
 
 export default function Agent() {
+  const { user } = useAuth()
+  const ownerId = user?.id ?? 'anonymous'
+  // 按账号重建组件，避免切换账号时把上一个账号的对话保存到新账号下。
+  return <AgentConversation key={ownerId} ownerId={ownerId} />
+}
+
+function AgentConversation({ ownerId }: { ownerId: string }) {
   const navigate = useNavigate()
   const store = useVelaFitStore()
-  const [sessionId, setSessionId] = useState<string | undefined>(undefined)
-  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [initialSession] = useState(() => getLatestLocalAgentSession(ownerId))
+  const [sessionId, setSessionId] = useState<string | undefined>(initialSession?.id)
+  const [messages, setMessages] = useState<ChatMessage[]>(initialSession?.messages ?? [])
   const [input, setInput] = useState('')
   const [attachedImage, setAttachedImage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -54,6 +61,7 @@ export default function Agent() {
   const [lastPrompt, setLastPrompt] = useState('')
   const abortRef = useRef<AbortController | null>(null)
   const endRef = useRef<HTMLDivElement | null>(null)
+  const skipPersistRef = useRef<string | null>(initialSession?.messages.length ? initialSession.id : null)
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -64,6 +72,26 @@ export default function Agent() {
     const t = window.setTimeout(() => setToast(''), 2500)
     return () => window.clearTimeout(t)
   }, [toast])
+
+  // 每次成功一轮（busy=false）后把当前会话写入手机 localStorage。
+  // 切历史会话时用 skipPersistRef 避免仅“查看”就把旧会话的时间戳刷新。
+  useEffect(() => {
+    if (!sessionId || busy || messages.length === 0) return
+    if (skipPersistRef.current === sessionId) {
+      skipPersistRef.current = null
+      return
+    }
+    const existing = getLocalAgentSession(ownerId, sessionId)
+    const firstUser = messages.find((m) => m.role === 'user')
+    const now = new Date().toISOString()
+    saveLocalAgentSession(ownerId, {
+      id: sessionId,
+      title: existing?.title ?? makeAgentSessionTitle(firstUser?.content ?? '新对话'),
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+      messages
+    })
+  }, [ownerId, sessionId, messages, busy])
 
   const mergeStatePatch = (patch?: Record<string, unknown>) => {
     if (!patch) return
@@ -205,24 +233,57 @@ export default function Agent() {
 
   const openHistory = async () => {
     void triggerHaptic('light')
+    const localSessions = loadLocalAgentSessions(ownerId)
+    const localSummaries: AgentSessionSummary[] = localSessions.map((s) => ({
+      id: s.id,
+      title: s.title,
+      createdAt: s.createdAt,
+      updatedAt: s.updatedAt
+    }))
+    // 先把本机记录画出来：断网时历史对话仍然能立即看到。
+    setSessions(localSummaries)
     setHistoryOpen(true)
-    const list = await fetchAgentSessions()
-    setSessions(list)
+    const remote = await fetchAgentSessions()
+    if (remote.length === 0) return
+    const localIds = new Set(localSummaries.map((s) => s.id))
+    const merged = [...localSummaries, ...remote.filter((s) => !localIds.has(s.id))]
+    merged.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    setSessions(merged)
   }
 
   const loadSession = async (sid: string) => {
     setHistoryOpen(false)
+    setLastPrompt('')
+    const localSession = getLocalAgentSession(ownerId, sid)
+    if (localSession && localSession.messages.length > 0) {
+      skipPersistRef.current = sid
+      setSessionId(sid)
+      setMessages(localSession.messages)
+      return
+    }
+    const summary = sessions.find((s) => s.id === sid)
     setSessionId(sid)
+    setMessages([])
     const rows = await fetchAgentSessionMessages(sid)
-    setMessages(
-      rows.map((m) => ({
-        id: String(m.id),
-        role: m.role === 'user' ? 'user' : 'assistant',
-        content: m.content,
-        actions: m.actions,
-        toolCalls: m.toolCalls
-      }))
-    )
+    const mapped: ChatMessage[] = rows.map((m) => ({
+      id: String(m.id),
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: m.content,
+      actions: m.actions,
+      toolCalls: m.toolCalls
+    }))
+    if (mapped.length > 0) {
+      const now = new Date().toISOString()
+      saveLocalAgentSession(ownerId, {
+        id: sid,
+        title: summary?.title ?? makeAgentSessionTitle(mapped.find((m) => m.role === 'user')?.content ?? '新对话'),
+        createdAt: summary?.createdAt ?? now,
+        updatedAt: summary?.updatedAt ?? now,
+        messages: mapped
+      })
+      skipPersistRef.current = sid
+    }
+    setMessages(mapped)
   }
 
   const toggleVoiceInput = () => {
@@ -592,13 +653,17 @@ export default function Agent() {
           <div className="ag-drawer" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong>历史对话记录</strong>
+              <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>自动保存在本机</span>
               <button
                 type="button"
                 className="btn btn-soft"
                 style={{ padding: '6px 12px', fontSize: 12 }}
                 onClick={() => {
+                  skipPersistRef.current = null
                   setSessionId(undefined)
                   setMessages([])
+                  setLastPrompt('')
+                  setAppliedPlanIds({})
                   setHistoryOpen(false)
                 }}
               >
@@ -606,7 +671,7 @@ export default function Agent() {
               </button>
             </div>
             {sessions.length === 0 ? (
-              <p style={{ fontSize: 13, color: 'var(--muted)' }}>暂无历史会话，开始和 VelaFit Coach 聊一句吧。</p>
+              <p style={{ fontSize: 13, color: 'var(--muted)' }}>本机暂无历史会话，开始和 VelaFit Coach 聊一句吧。对话会自动保存在这台设备上。</p>
             ) : (
               sessions.map((s) => (
                 <button key={s.id} type="button" className="ag-session-item" onClick={() => void loadSession(s.id)}>

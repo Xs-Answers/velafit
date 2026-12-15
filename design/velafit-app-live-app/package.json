@@ -1,7 +1,7 @@
 {
   "name": "velafit-app",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "description": "VelaFit · 吃与练 — 免费全栈 AI 饮食与训练记录应用（React + Vite + FastAPI + Capacitor）",
   "scripts": {

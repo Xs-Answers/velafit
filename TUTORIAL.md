@@ -134,6 +134,7 @@ pnpm dev                                     # 启动前端 → http://127.0.0.1
 - **失败时不重放写操作**：`LLMProviderError` 发生时，若已经尝试过写工具，就只用 `summarize_actions()` 回显已成功写入的结果；只有从未尝试写入才允许本地 fallback。
 - **计划预览只读**：`generate_workout_plan` 默认只生成预览，`save_immediately=true` 才写库并激活。
 - **边界清晰**：所有写操作经过 `ToolExecutor`；数据库异常不吞，整轮回滚；完成 assistant message 后才一次 commit。
+- **手机本地对话记录**：Agent 页按当前账号把最近 16 个会话（每会话最多 80 条）存入 `localStorage` 的 `velafit_agent_local_history_v1`；重新打开页面或离线仍能看到，历史抽屉优先展示本机记录。图片超过约 24KB 字符上限时只保留文字与动作卡片；切换账号按 user id 隔离，不会串记录。
 - **测试证据**：`backend/tests/test_agent_runtime_v2.py` 覆盖幂等、去重、写后失败不重放、参数校验、预览不落库、记忆否定和 SSE 同一引擎。
 
 ### 4.4 SSE 的诚实边界

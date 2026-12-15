@@ -790,7 +790,7 @@ export default function Me() {
           >
             <span>关于 VelaFit</span>
             <span className="lr-v num">
-              2.0.0
+              2.1.0
               <svg aria-hidden="true">
                 <use href="/icons.svg#chev"></use>
               </svg>
@@ -855,7 +855,7 @@ export default function Me() {
           </Link>
         </section>
 
-        <div className="ver">VelaFit 2.0.0 · Liquid Glass Android Edition · 全部功能永久免费</div>
+        <div className="ver">VelaFit 2.1.0 · Liquid Glass Android Edition · 全部功能永久免费</div>
       </main>
 
       {/* Toast 提示条 */}
@@ -1338,7 +1338,7 @@ export default function Me() {
                   </button>
                 </div>
                 <p style={{ margin: 0, fontSize: 'var(--fs-13)', color: 'var(--ink-soft)', lineHeight: 1.7 }}>
-                  <b>VelaFit 2.0.0 · Liquid Glass Android Edition</b>
+                  <b>VelaFit 2.1.0 · Liquid Glass Android Edition</b>
                   <br />
                   集 AI 视觉识餐、1,780 条中餐营养库、1,324 个动作图库与智能训练计划于一体，全部核心功能永久免费使用，零会员墙。
                 </p>
