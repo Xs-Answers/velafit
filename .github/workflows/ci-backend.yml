@@ -1,4 +1,4 @@
-name: Orea Backend CI (Alembic + Pytest + Agent Eval)
+name: VelaFit Backend CI (Alembic + Pytest + Agent Eval)
 
 on:
   push:

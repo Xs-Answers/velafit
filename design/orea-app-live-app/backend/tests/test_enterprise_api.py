@@ -23,7 +23,7 @@ async def test_health_endpoint(client: AsyncClient):
     assert res.status_code == 200
     data = res.json()
     assert data["ok"] is True
-    assert data["service"] == "orea-enterprise-fastapi"
+    assert data["service"] == "velafit-enterprise-fastapi"
     assert "X-Request-ID" in res.headers
 
 
