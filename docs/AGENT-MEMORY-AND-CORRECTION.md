@@ -1,8 +1,8 @@
 # Agent 记忆、图片理解与餐次更正
 
 > 更新时间：2026-12-14
-> 代码位置：`design/orea-app-live-app/backend/app/services/agent_service.py`、`backend/app/repositories/orea_repo.py`、`src/pages/Agent.tsx`
-> 线上版本：Cloud Run Revision `orea-api-00025-9q2`（`asia-east1`）
+> 代码位置：`design/velafit-app-live-app/backend/app/services/agent_service.py`、`backend/app/repositories/velafit_repo.py`、`src/pages/Agent.tsx`
+> 线上版本：Cloud Run Revision `velafit-api-00025-9q2`（`asia-east1`）
 > 相关提交：`6748b35`（会话记忆与餐次更正）、`acf6774`（视觉识别与图片后续生成）、`86ba68f`（JWT 自动续期）
 
 ## 本次架构升级摘要（2026-12-14）
@@ -37,7 +37,7 @@
 
 ### 1. 短期会话记忆
 
-- `OreaRepository.get_session_messages()` 改为按 `id DESC LIMIT N` 取最近消息并反转回时间正序，修复“只记得最早几条”问题。
+- `VelaFitRepository.get_session_messages()` 改为按 `id DESC LIMIT N` 取最近消息并反转回时间正序，修复“只记得最早几条”问题。
 - `chat` / `chat_stream` 每次取最近 30 条消息，`_run_openai_loop` 最多带最近 20 条给模型。
 - 新增 `_build_history_messages()`：历史中的 assistant 消息会附带结构化操作摘要，例如：
 
@@ -88,7 +88,7 @@ System Prompt 对应规则：
 | 文件 | 改动 |
 | --- | --- |
 | `backend/app/services/agent_service.py` | 10 个工具、`update_meal`、`todayMeals` 上下文、历史摘要、强制更正校验、自动记忆规则扩展、图片后续生成 |
-| `backend/app/repositories/orea_repo.py` | `get_session_messages` 改为取最新 N 条并恢复时间正序 |
+| `backend/app/repositories/velafit_repo.py` | `get_session_messages` 改为取最新 N 条并恢复时间正序 |
 | `src/pages/Agent.tsx` | 支持 `MEAL_UPDATED` 卡片、原记录对比、欢迎语说明、已发送图片显示 |
 | `src/lib/api.ts` | `AgentActionCard` 类型扩展；图片压缩失败回退 dataURL |
 | `backend/tests/test_agent_memory.py` | 历史窗口、历史摘要、`update_meal` 回归测试 |
@@ -106,7 +106,7 @@ python -m pytest backend/tests -q
 
 覆盖：会话历史最新窗口、历史操作摘要、更新餐次替换原食材、MCP 10 工具、视觉解析与图片记餐流水线、鉴权与用户隔离等。
 
-### 线上真实 Qwen 实测（Revision `orea-api-00025-9q2`）
+### 线上真实 Qwen 实测（Revision `velafit-api-00025-9q2`）
 
 测试账号 `qa_mem2_6637f4df`（用户 `u_8746268b005b4a04`）：
 
@@ -121,7 +121,7 @@ python -m pytest backend/tests -q
    - `/api/v1/plogs`：晚餐菜品变为「牛肉 + 杂粮米饭 + 煎蛋」，红烧肉已被替换
    - 回复基于工具结果重算：整餐约 698 kcal、蛋白 57.2g、今日剩余 1042 kcal
 
-图片流在 Revision `orea-api-00024-2pg` 同日复测也通过：
+图片流在 Revision `velafit-api-00024-2pg` 同日复测也通过：
 
 ```text
 provider=cloud-llm  model=qwen-plus

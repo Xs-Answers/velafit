@@ -1,11 +1,11 @@
-# SparkyFitness 数据库架构提取与 Orea 服务器部署迁移方案
+# SparkyFitness 数据库架构提取与 VelaFit 服务器部署迁移方案
 
 > 参考开源项目：[CodeWithCJ/SparkyFitness](https://github.com/CodeWithCJ/SparkyFitness)（PostgreSQL 16 + 原生 SQL Migrations + RLS 行级隔离）  
-> 目标：提取 SparkyFitness 最核心的数据库设计哲学与表结构，映射并扩展到 Orea 后端（FastAPI + SQLAlchemy Async + PostgreSQL / SQLite），便于直接部署到云服务器。
+> 目标：提取 SparkyFitness 最核心的数据库设计哲学与表结构，映射并扩展到 VelaFit 后端（FastAPI + SQLAlchemy Async + PostgreSQL / SQLite），便于直接部署到云服务器。
 
 ---
 
-## 一、SparkyFitness 数据库核心设计哲学（值得 Orea 吸收的 5 大原则）
+## 一、SparkyFitness 数据库核心设计哲学（值得 VelaFit 吸收的 5 大原则）
 
 1. **日记快照化（Self-Contained Diary Snapshots）**：
    - `food_entries` 和 `exercise_entries` 不强依赖外键级联删除，引用基础库 `food_id` / `exercise_id` 采用 `ON DELETE SET NULL`，同时把名称、热量、三大营养素、组次重量快照保存在记录行内。
@@ -22,9 +22,9 @@
 
 ---
 
-## 二、SparkyFitness 核心表结构提取与 Orea 映射
+## 二、SparkyFitness 核心表结构提取与 VelaFit 映射
 
-| SparkyFitness 表 | 核心职责 | Orea 现有对应表 | 本次升级动作 |
+| SparkyFitness 表 | 核心职责 | VelaFit 现有对应表 | 本次升级动作 |
 | :--- | :--- | :--- | :--- |
 | `auth.users` / `user_profiles` | 用户账号、偏好、单位制、目标 | `users` + `user_profiles` | 保留并增强 JSONB 偏好字段 |
 | `foods` + `food_variants` | 食物基础库 + 份量换算 | `public/data/foods.json`（1,780 条中文食物） | 保留本地确定性查表，避免 LLM 幻觉 |
@@ -41,11 +41,11 @@
 
 ## 三、服务器部署用 PostgreSQL 16 增量迁移 DDL
 
-> 可直接保存到服务器并在 PostgreSQL 16 中执行（与 Orea 现有 `entities.py` 完全兼容，采用 `CREATE TABLE IF NOT EXISTS` 幂等写法）。
+> 可直接保存到服务器并在 PostgreSQL 16 中执行（与 VelaFit 现有 `entities.py` 完全兼容，采用 `CREATE TABLE IF NOT EXISTS` 幂等写法）。
 
 ```sql
 -- ============================================================================
--- Orea × SparkyFitness 融合架构 · PostgreSQL 16 服务器增量迁移脚本
+-- VelaFit × SparkyFitness 融合架构 · PostgreSQL 16 服务器增量迁移脚本
 -- ============================================================================
 
 -- 1. P0：用户长期记忆表（伤病禁忌 / 器械条件 / 饮食偏好 / 习惯，对标 WHOOP My Memory）
@@ -117,21 +117,21 @@ END $$;
    - `OPENAI_MODEL=qwen-plus` / `OPENAI_VISION_MODEL=qwen3-vl-plus`
    - `OPENAI_API_KEY=<Qwen DashScope Key>`
 3. **MCP 服务启动（P2）**：
-   - 服务器或本地可通过 `python backend/mcp_server.py` 启动标准 MCP Server，将 Orea 的食物查表、运动记录、14 天趋势分析与长期记忆安全暴露给外部 AI 客户端。
+   - 服务器或本地可通过 `python backend/mcp_server.py` 启动标准 MCP Server，将 VelaFit 的食物查表、运动记录、14 天趋势分析与长期记忆安全暴露给外部 AI 客户端。
 
 ---
 
 ## 五、落地状态（2026-12-14）
 
-已把 SparkyFitness 的核心数据模型实际接入 Orea 后端（SQLite + PostgreSQL 通用）：
+已把 SparkyFitness 的核心数据模型实际接入 VelaFit 后端（SQLite + PostgreSQL 通用）：
 
 - **SQLAlchemy 模型**：`UserGoalHistory` → `user_goal_history`、`ExternalDataProvider` → `external_data_providers`，定义在 `backend/app/models/entities.py`。
 - **Alembic 迁移**：`backend/alembic/versions/0002_sparkyfitness_tables.py`（`down_revision = 0001_initial_schema`），应用启动时 `alembic upgrade head` 自动建表；两表均按 `user_id` 级联删除、带唯一约束与查询索引，JSON 列在 PostgreSQL 下使用 JSONB。
-- **Repository 层**：`list_goal_history` / `upsert_goal_history` / `list_external_providers` / `upsert_external_provider`（`backend/app/repositories/orea_repo.py`）。
+- **Repository 层**：`list_goal_history` / `upsert_goal_history` / `list_external_providers` / `upsert_external_provider`（`backend/app/repositories/velafit_repo.py`）。
 - **REST 接口**（`backend/app/routers/core_api.py`，`/api/...` 与 `/api/v1/...` 双前缀）：
   - `GET/PUT /api/v1/goal-history`
   - `GET /api/v1/external-providers`
   - `PUT /api/v1/external-providers/{provider}`
 - **RLS 说明**：当前连接池没有为每个请求设置 `SET LOCAL app.current_user_id`，因此迁移中**没有**启用 PostgreSQL RLS（直接启用会让正常查询读不到数据）。当前租户隔离由仓储层的 `user_id` 条件保证；契约里的 `CREATE POLICY` 模板保留在第三节，待接入会话级变量后可单独启用。
 - **回归测试**：`backend/tests/test_sparkyfitness_tables.py` 覆盖两表的新增/更新/列表与跨用户隔离。
-- **生产落地验证**：2026-12-14 部署 Cloud Run Revision `orea-api-00021-xz5` 时启动日志确认执行 `0001_initial_schema -> 0002_sparkyfitness_tables`；线上实测 `PUT/GET /api/v1/goal-history`、`PUT/GET /api/v1/external-providers` 返回 200，跨用户查询隔离通过。
+- **生产落地验证**：2026-12-14 部署 Cloud Run Revision `velafit-api-00021-xz5` 时启动日志确认执行 `0001_initial_schema -> 0002_sparkyfitness_tables`；线上实测 `PUT/GET /api/v1/goal-history`、`PUT/GET /api/v1/external-providers` 返回 200，跨用户查询隔离通过。

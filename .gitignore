@@ -25,7 +25,7 @@ android-app/dist-apk/
 # 从 IPA 里抽出来的资源与文案（版权内容）
 ipa解压文件/
 _try.json
-ai_workspace/orea_assets/
+ai_workspace/velafit_assets/
 ai_workspace/_ipa/
 # 从原始 App 里提取或第三方下载的数据集（体积大 / 需按各自许可自行获取）
 android-app/apps/api/data/raw/exercises-dataset.json

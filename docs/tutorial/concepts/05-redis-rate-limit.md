@@ -23,7 +23,7 @@
 
 为什么不用简单的「固定窗口计数（比如每分钟清零）」？因为固定窗口在 `00:59` 发 20 次 + `01:01` 发 20 次，2 秒内就能绕过限流打进 40 次（**边界突刺问题**）。
 
-Orea 用的是企业级 **Redis 有序集合（`ZSET`）滑动窗口**：把每次请求的时间戳当作 `score` 存进 `ZSET`：
+VelaFit 用的是企业级 **Redis 有序集合（`ZSET`）滑动窗口**：把每次请求的时间戳当作 `score` 存进 `ZSET`：
 
 ```mermaid
 flowchart LR
@@ -36,12 +36,12 @@ flowchart LR
 
 ---
 
-## 四、在 Orea 项目里长什么样？
+## 四、在 VelaFit 项目里长什么样？
 
-1. **Redis 客户端与滑动窗口实现**：`design/orea-app-live-app/backend/app/core/redis.py`
+1. **Redis 客户端与滑动窗口实现**：`design/velafit-app-live-app/backend/app/core/redis.py`
    - 支持加密连接 `rediss://`（Upstash TLS），内置 `socket_timeout=3` 和自动降级（本地没开 Redis 时自动回退内存 `deque` 滑动窗口，保证开发和测试零门槛）。
    - 使用 `client.pipeline(transaction=True)` 把多条 Redis 命令打包发一次网络请求，既快又保证原子性。
-2. **FastAPI 限流依赖**：`design/orea-app-live-app/backend/app/routers/deps.py`
+2. **FastAPI 限流依赖**：`design/velafit-app-live-app/backend/app/routers/deps.py`
    - `rate_limit("agent_chat", 20, 60)` 挂载在 `/api/v1/agent/chat` 和 `/stream`；
    - `rate_limit("recognize", 15, 60)` 挂载在拍照识图 `/api/v1/recognize`；
    - `rate_limit("sms_send", 10, 600)` 挂载在发短信 `/api/v1/auth/sms/send`。
@@ -52,7 +52,7 @@ flowchart LR
 ## 五、面试常问 & 自测题
 
 1. **Redis ZSET 做限流时，为什么 `member` 不能直接用时间戳字符串？**
-   - 答：高并发下同一毫秒可能到达多个请求，ZSET 的 member 必须唯一，重复的 member 会覆盖旧值导致漏计数。所以 Orea 拼接了 `f"{now}:{uuid.uuid4().hex[:8]}"` 保证绝对唯一。
+   - 答：高并发下同一毫秒可能到达多个请求，ZSET 的 member 必须唯一，重复的 member 会覆盖旧值导致漏计数。所以 VelaFit 拼接了 `f"{now}:{uuid.uuid4().hex[:8]}"` 保证绝对唯一。
 2. **线上 Redis 如果突然挂了，你的服务会跟着雪崩吗？**
    - 答：不会！`StateCache` 里包裹了异常捕获与内存降级逻辑，Redis 不可用时自动降级到本地内存窗口，保证核心业务高可用。
 

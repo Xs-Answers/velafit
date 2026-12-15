@@ -1,0 +1,778 @@
+/* VELAFIT · Apple Liquid Glass (iOS 26) 视觉系统、组件与流体交互层 */
+
+:root {
+  --lg-bg: linear-gradient(155deg, rgba(255, 255, 255, .82), rgba(245, 248, 255, .58));
+  --lg-bg-strong: linear-gradient(155deg, rgba(255, 255, 255, .92), rgba(244, 247, 255, .78));
+  --lg-blur: blur(24px) saturate(190%) brightness(1.02);
+  --lg-border: var(--fresnel-edge);
+  --lg-shadow: var(--shadow-float);
+}
+
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  --lg-bg: linear-gradient(155deg, rgba(24, 36, 64, .78), rgba(14, 22, 42, .62));
+  --lg-bg-strong: linear-gradient(155deg, rgba(28, 42, 74, .9), rgba(17, 26, 48, .82));
+  --lg-blur: blur(26px) saturate(190%) brightness(1.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --lg-bg: linear-gradient(155deg, rgba(24, 36, 64, .78), rgba(14, 22, 42, .62));
+    --lg-bg-strong: linear-gradient(155deg, rgba(28, 42, 74, .9), rgba(17, 26, 48, .82));
+    --lg-blur: blur(26px) saturate(190%) brightness(1.04);
+  }
+}
+
+/* ===== 关键帧动效（弹性流体物理） ===== */
+@keyframes lgFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lgSheetUp {
+  from { opacity: 0; transform: translateY(36px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes lgQuickPop {
+  from { opacity: 0; transform: translateY(14px) scale(.86); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes lgModalPop {
+  from { opacity: 0; transform: translateY(18px) scale(.93); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes lgAuroraBreath {
+  0%, 100% { opacity: .88; transform: translate3d(0, 0, 0) scale(1); }
+  50% { opacity: 1; transform: translate3d(0, 6px, 0) scale(1.03); }
+}
+
+@keyframes lgAnchorPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(20, 207, 196, .55); }
+  60% { box-shadow: 0 0 0 6px rgba(20, 207, 196, 0); }
+}
+
+@keyframes lgRestBreath {
+  0%, 100% { box-shadow: var(--fresnel-card), 0 12px 32px -12px rgba(84, 168, 248, .2); }
+  50% { box-shadow: var(--fresnel-card), 0 18px 42px -8px rgba(107, 133, 248, .34); }
+}
+
+@keyframes lgTypingDot {
+  0%, 80%, 100% { opacity: .3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* ===== 1. AmbientBackdrop 极简克制顶部柔光（纯 GPU 合成层，不干扰阅读） ===== */
+.lg-ambient,
+.lg-ambient-day {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 260px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: .55;
+  background:
+    radial-gradient(80% 70% at 15% 0%, var(--lg-custom-tint, rgba(79, 107, 246, .11)) 0%, transparent 72%),
+    radial-gradient(60% 50% at 88% 0%, rgba(14, 165, 233, .07) 0%, transparent 68%);
+}
+
+.lg-ambient-mint {
+  background:
+    radial-gradient(80% 70% at 18% 0%, var(--lg-custom-tint, rgba(16, 185, 129, .12)) 0%, transparent 72%),
+    radial-gradient(60% 50% at 86% 0%, rgba(79, 107, 246, .07) 0%, transparent 68%);
+}
+
+.lg-ambient-coral {
+  background:
+    radial-gradient(80% 70% at 20% 0%, var(--lg-custom-tint, rgba(244, 93, 72, .11)) 0%, transparent 72%),
+    radial-gradient(60% 50% at 85% 0%, rgba(245, 158, 11, .07) 0%, transparent 68%);
+}
+
+.lg-ambient-violet {
+  background:
+    radial-gradient(80% 70% at 22% 0%, var(--lg-custom-tint, rgba(139, 92, 246, .12)) 0%, transparent 72%),
+    radial-gradient(60% 50% at 86% 0%, rgba(79, 107, 246, .08) 0%, transparent 68%);
+}
+
+[data-theme="dark"] .lg-ambient {
+  opacity: .62;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .lg-ambient {
+    opacity: .76;
+  }
+}
+
+/* ===== 2. LiquidMacroRings 动态 SVG 四营养环 ===== */
+.lg-macro-rings {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 4px 2px;
+}
+
+.lg-macro-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 0 0 1px var(--line);
+}
+
+[data-theme="dark"] .lg-macro-cell {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px var(--line);
+}
+
+.lg-macro-svg-wrap {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+}
+
+.lg-macro-svg-wrap svg {
+  width: 66px;
+  height: 66px;
+  display: block;
+  overflow: visible;
+}
+
+.lg-macro-ring-fg {
+  transition: stroke-dashoffset .6s var(--ease-liquid-soft);
+  filter: drop-shadow(0 2px 5px rgba(11, 26, 51, .12));
+}
+
+.lg-macro-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.lg-macro-num b {
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.lg-macro-num small {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted-2);
+}
+
+.lg-macro-lbl {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ===== 3. PhotoIngredientAnchors 照片上悬浮的液态玻璃食材锚点胶囊 ===== */
+.lg-photo-anchors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.lg-anchor-pill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  max-width: 176px;
+  padding: 5px 11px 5px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(15, 24, 44, .58);
+  -webkit-backdrop-filter: blur(16px) saturate(185%);
+  backdrop-filter: blur(16px) saturate(185%);
+  color: #ffffff;
+  font-size: var(--fs-12);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, .42),
+    inset 0 0 0 1px rgba(255, 255, 255, .18),
+    0 8px 20px -6px rgba(0, 0, 0, .38);
+  transition:
+    transform var(--dur) var(--ease-liquid),
+    background var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.lg-anchor-pill b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lg-anchor-pill .num {
+  font-size: var(--fs-11);
+  font-weight: 600;
+  color: rgba(255, 255, 255, .84);
+  white-space: nowrap;
+}
+
+.lg-anchor-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #22e3d4;
+  animation: lgAnchorPulse 2.4s ease-out infinite;
+}
+
+.lg-anchor-pill:active {
+  transform: translate(-50%, -50%) scale(.93);
+}
+
+.lg-anchor-pill.is-active {
+  background: rgba(107, 133, 248, .86);
+  transform: translate(-50%, -50%) scale(1.06);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, .68),
+    0 0 0 2.5px rgba(255, 255, 255, .88),
+    0 10px 24px -4px rgba(74, 99, 216, .55);
+  z-index: 6;
+}
+
+.lg-anchor-pill.is-active .lg-anchor-dot {
+  background: #ffffff;
+}
+
+.lg-anchor-pill.is-warn {
+  background: rgba(214, 98, 44, .82);
+}
+.lg-anchor-pill.is-warn .lg-anchor-dot {
+  background: #ffe082;
+}
+
+/* ===== 4. 弹窗遮罩与拍立得食物贴纸预览框 (FoodStickerLightbox) ===== */
+.lg-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  padding: 20px;
+  background: var(--overlay-dim);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: lgFadeIn var(--dur) var(--ease);
+}
+
+/* 当遮罩内承载底部抽屉 (.lg-coach-sheet) 时自动贴底居中 */
+.lg-modal-overlay:has(.lg-coach-sheet) {
+  align-items: flex-end;
+  padding: 0;
+}
+
+/* 当遮罩内直接承载通用 .card 弹窗时自动升级为 Apple Liquid Glass 弹窗质感 */
+.lg-modal-overlay > .card,
+.lg-modal-card {
+  width: 100%;
+  max-width: 364px;
+  border-radius: 26px;
+  background: var(--lg-bg-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(28px) saturate(195%);
+  box-shadow: var(--fresnel-edge), var(--shadow-lg);
+  animation: lgModalPop var(--dur-sheet) var(--ease-liquid);
+}
+
+.lg-polaroid-card {
+  width: 100%;
+  max-width: 348px;
+  padding: 14px 14px 18px;
+  border-radius: 28px;
+  background: var(--lg-bg-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(28px) saturate(195%);
+  box-shadow:
+    var(--fresnel-edge),
+    0 24px 60px -12px var(--lg-custom-tint, rgba(11, 26, 51, .28)),
+    0 0 0 1px rgba(255, 255, 255, .28);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: lgModalPop var(--dur-sheet) var(--ease-liquid);
+}
+
+.lg-polaroid-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--surface-3);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .35),
+    0 12px 28px -10px var(--lg-custom-tint, rgba(11, 26, 51, .2));
+}
+
+.lg-polaroid-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lg-polaroid-watermark {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: rgba(11, 26, 51, .62);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, .36);
+  color: #ffffff;
+  font-size: var(--fs-11);
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+.lg-polaroid-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 4px;
+}
+
+.lg-polaroid-body h4 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  color: var(--ink);
+  letter-spacing: .01em;
+}
+
+.lg-polaroid-body p {
+  margin: 0;
+  font-size: var(--fs-12);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.lg-polaroid-actions {
+  display: flex;
+  gap: 8px;
+}
+.lg-polaroid-actions .btn {
+  flex: 1;
+  height: 46px;
+}
+
+/* ===== 5. SharePosterModal 海报预览与分享弹窗 ===== */
+.lg-poster-modal {
+  width: 100%;
+  max-width: 372px;
+  max-height: 90dvh;
+  padding: 16px;
+  border-radius: 28px;
+  background: var(--lg-bg-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  backdrop-filter: blur(28px) saturate(195%);
+  box-shadow: var(--fresnel-edge), var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: lgModalPop var(--dur-sheet) var(--ease-liquid);
+}
+
+.lg-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lg-modal-head b {
+  font-size: var(--fs-17);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+
+.lg-poster-stage {
+  width: 100%;
+  min-height: 280px;
+  max-height: 62dvh;
+  border-radius: 20px;
+  padding: 10px;
+  background: var(--surface-3);
+  box-shadow: inset 0 1px 3px rgba(11, 26, 51, .08);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.lg-poster-stage img {
+  max-width: 100%;
+  max-height: 58dvh;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 14px 32px -10px rgba(11, 26, 51, .24);
+  object-fit: contain;
+}
+
+.lg-poster-stage span {
+  font-size: var(--fs-13);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.lg-modal-foot {
+  display: flex;
+  gap: 10px;
+}
+.lg-modal-foot .btn {
+  flex: 1;
+  height: 48px;
+}
+
+/* ===== 6. AiCoachSheet AI 智能教练液态玻璃对话抽屉 ===== */
+.lg-coach-sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 86dvh;
+  padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  border-radius: 30px 30px 0 0;
+  background: var(--sheet-glass);
+  -webkit-backdrop-filter: blur(30px) saturate(200%);
+  backdrop-filter: blur(30px) saturate(200%);
+  box-shadow: var(--fresnel-edge), 0 -18px 52px rgba(11, 26, 51, .26);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: lgSheetUp var(--dur-sheet) var(--ease-liquid);
+}
+
+@media (min-width: 520px) {
+  .lg-coach-sheet {
+    max-width: 430px;
+  }
+}
+
+.lg-coach-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.lg-coach-orb {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6b85f8, #14cfc4 65%, #a18cf8);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, .65), 0 4px 12px -2px rgba(107, 133, 248, .42);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 13px;
+  flex: 0 0 28px;
+}
+
+.lg-coach-msgs {
+  flex: 1 1 auto;
+  min-height: 180px;
+  max-height: 46dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 2px;
+}
+.lg-coach-msgs::-webkit-scrollbar { width: 0; }
+
+.lg-coach-msgs .pane-hint {
+  margin: 0;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--surface-ai);
+  box-shadow: inset 0 0 0 1px rgba(107, 133, 248, .16);
+  font-size: var(--fs-12);
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.lg-msg {
+  max-width: 88%;
+  padding: 11px 14px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--fs-13);
+  line-height: 1.62;
+  animation: lgFadeIn var(--dur-fast) var(--ease);
+}
+
+.lg-msg p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.lg-msg small {
+  font-family: var(--font-num);
+  font-size: 10px;
+  opacity: .72;
+}
+
+.lg-msg-user {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  box-shadow: var(--btn-primary-shadow);
+}
+
+.lg-msg-assistant {
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+  background: var(--surface-card);
+  color: var(--ink);
+  box-shadow: var(--fresnel-card), var(--shadow-sm);
+}
+
+.lg-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+}
+.lg-typing-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--primary);
+  display: inline-block;
+  animation: lgTypingDot 1.2s infinite ease-in-out;
+}
+.lg-typing-dots i:nth-child(2) { animation-delay: .16s; }
+.lg-typing-dots i:nth-child(3) { animation-delay: .32s; }
+
+.lg-coach-quick {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+.lg-coach-quick::-webkit-scrollbar { height: 0; }
+.lg-coach-quick .chip {
+  flex: 0 0 auto;
+  font-size: var(--fs-12);
+  background: var(--surface-glass-strong);
+  box-shadow: var(--fresnel-pill);
+}
+
+.lg-coach-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.lg-coach-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 46px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  box-shadow: inset 0 1px 2px rgba(11, 26, 51, .06), inset 0 0 0 1px var(--line);
+  font-family: inherit;
+  font-size: var(--fs-13);
+  color: var(--ink);
+}
+.lg-coach-form input::placeholder { color: var(--muted-2); }
+.lg-coach-form input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--primary), 0 0 0 3px var(--primary-soft);
+}
+
+.lg-coach-form .btn {
+  height: 46px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  flex: 0 0 auto;
+}
+
+/* ===== 7. 全局液态玻璃滑杆 input[type="range"]（克数调节 / 参数滑块） ===== */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+
+input[type="range"]:focus {
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--primary-soft), rgba(107, 133, 248, .35));
+  box-shadow: inset 0 1px 2px rgba(11, 26, 51, .1), inset 0 0 0 1px var(--line);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5ff 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .98),
+    0 0 0 2px var(--primary),
+    0 4px 12px rgba(11, 26, 51, .22);
+  transition: transform var(--dur-fast) var(--ease-liquid), box-shadow var(--dur-fast) var(--ease);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .98),
+    0 0 0 3px var(--primary),
+    0 6px 16px var(--primary-glow);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(11, 26, 51, .22);
+}
+
+/* ===== 8. 通用弹窗/抽屉内搜索框、食物检索列表与数值输入框 ===== */
+.lg-input,
+.sheet input[type="text"],
+.sheet input[type="search"],
+.sheet input[type="number"],
+.sheet select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  box-shadow: inset 0 1px 2px rgba(11, 26, 51, .05), inset 0 0 0 1px var(--line);
+  font-family: inherit;
+  font-size: var(--fs-15);
+  color: var(--ink);
+}
+.lg-input:focus,
+.sheet input[type="text"]:focus,
+.sheet input[type="search"]:focus,
+.sheet input[type="number"]:focus,
+.sheet select:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--primary), 0 0 0 3px var(--primary-soft);
+}
+
+.food-search-list,
+.search-results {
+  display: flex;
+  flex-direction: column;
+  max-height: 280px;
+  overflow-y: auto;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 4px 12px;
+}
+
+.food-search-item,
+.search-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 2px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+.food-search-item:first-child,
+.search-result-row:first-child { border-top: 0; }
+.food-search-item:active,
+.search-result-row:active { opacity: .68; }
+
+/* ===== 9. 深色模式滑杆、双岛底栏与快捷菜单精细增强 ===== */
+[data-theme="dark"] input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, rgba(125, 150, 255, .24), rgba(125, 150, 255, .48));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .38), inset 0 0 0 1px rgba(175, 200, 255, .14);
+}
+[data-theme="dark"] input[type="range"]::-webkit-slider-thumb {
+  background: linear-gradient(180deg, #ffffff 0%, #dce5ff 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .98),
+    0 0 0 2px var(--primary),
+    0 4px 14px rgba(0, 0, 0, .48);
+}
+[data-theme="dark"] .tb-island,
+[data-theme="dark"] .tb-bubble,
+[data-theme="dark"] .tb-quick-menu {
+  background: var(--lg-bg-strong);
+  box-shadow: var(--fresnel-edge), var(--shadow-float);
+}
+[data-theme="dark"] .lg-polaroid-photo {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .16),
+    0 14px 32px -10px var(--lg-custom-tint, rgba(0, 0, 0, .55));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .lg-macro-cell {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px var(--line);
+  }
+  :root[data-theme="system"] input[type="range"]::-webkit-slider-runnable-track {
+    background: linear-gradient(90deg, rgba(125, 150, 255, .24), rgba(125, 150, 255, .48));
+  }
+  :root[data-theme="system"] .tb-island,
+  :root[data-theme="system"] .tb-bubble,
+  :root[data-theme="system"] .tb-quick-menu {
+    background: var(--lg-bg-strong);
+    box-shadow: var(--fresnel-edge), var(--shadow-float);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-ambient,
+  .lg-anchor-dot,
+  .lg-typing-dots i {
+    animation: none;
+  }
+}

@@ -11,7 +11,7 @@
 
 ---
 
-## 二、Orea 的 CI 自动化流程
+## 二、VelaFit 的 CI 自动化流程
 
 ```mermaid
 flowchart LR
@@ -25,9 +25,9 @@ flowchart LR
 
 ---
 
-## 三、在 Orea 项目里长什么样？
+## 三、在 VelaFit 项目里长什么样？
 
-1. **CI 配置文件**：`.github/workflows/ci-backend.yml`（同时存在于 `orea-health` 和 `orea-server` 两个仓库）。
+1. **CI 配置文件**：`.github/workflows/ci-backend.yml`（同时存在于 `velafit-health` 和 `velafit-server` 两个仓库）。
 2. **规范化的 Commit 风格**：
    - `feat(scope): 新功能`
    - `fix(scope): 修 Bug`

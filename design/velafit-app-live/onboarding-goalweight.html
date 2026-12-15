@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="app">
+<title>目标体重 · VelaFit</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.p-onboarding-goalweight .ob-step{
+    display: inline-flex; align-items: center; height: 26px; padding: 0 9px;
+    border-radius: 8px; background: var(--surface-3); color: var(--muted);
+    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 600;
+  }
+.p-onboarding-goalweight .ob-head-top{ display: flex; align-items: center; justify-content: space-between; }
+.p-onboarding-goalweight .gbody{ flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.p-onboarding-goalweight .gbig{ display: flex; align-items: flex-end; gap: 8px; margin: 26px 0 0; }
+.p-onboarding-goalweight .gbig b{ font-family: var(--font-num); font-size: 64px; font-weight: 700; line-height: .9; letter-spacing: -.04em; }
+.p-onboarding-goalweight .gbig span{ font-family: var(--font-num); font-size: var(--fs-17); font-weight: 700; color: var(--muted); padding-bottom: 5px; }
+.p-onboarding-goalweight .hrule{ position: relative; width: 100%; height: 78px; margin-top: 18px; }
+.p-onboarding-goalweight .hr-ticks{
+    position: absolute; left: 0; right: 0; bottom: 30px; height: 22px;
+    background-image: repeating-linear-gradient(to right, var(--line-strong) 0 1.5px, transparent 1.5px 9px);
+  }
+.p-onboarding-goalweight .hr-num{
+    position: absolute; bottom: 2px; transform: translateX(-50%);
+    font-family: var(--font-num); font-size: var(--fs-12); color: var(--muted-2);
+  }
+.p-onboarding-goalweight .hr-num.on{ color: var(--ink); font-weight: 700; }
+.p-onboarding-goalweight .hr-cur{ position: absolute; bottom: 24px; top: 0; width: 2px; background: var(--primary); border-radius: 2px; transform: translateX(-50%); }
+.p-onboarding-goalweight .hr-pill{
+    position: absolute; bottom: 52px; transform: translateX(-50%);
+    height: 24px; padding: 0 9px; border-radius: var(--r-pill);
+    background: var(--primary-soft); color: var(--primary-deep);
+    font-family: var(--font-num); font-size: var(--fs-12); font-weight: 700;
+    display: inline-flex; align-items: center; white-space: nowrap;
+  }
+.p-onboarding-goalweight .suggest{
+    width: 100%; margin-top: 10px; padding: 14px var(--s4);
+    border-radius: var(--r-md); background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+.p-onboarding-goalweight .suggest-k{ font-size: var(--fs-12); color: var(--muted); }
+.p-onboarding-goalweight .suggest-v{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+.p-onboarding-goalweight .suggest p{ margin: 2px 0 0; font-size: var(--fs-12); line-height: 1.6; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="ob p-onboarding-goalweight"><div class="statusbar" role="presentation"><span class="num sb-time">9:41</span><span class="sb-right" aria-hidden="true"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"></rect><rect x="4.5" y="5" width="3" height="6" rx="1"></rect><rect x="9" y="2.5" width="3" height="8.5" rx="1"></rect><rect x="13.5" y="0" width="3" height="11" rx="1"></rect></svg><svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.2a9 9 0 0 1 12 0"></path><path d="M4.6 6.7a5.6 5.6 0 0 1 6.8 0"></path><circle cx="8" cy="9.4" r=".9" fill="currentColor" stroke="none"></circle></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20.5" height="10.8" rx="3.2" stroke="currentColor" stroke-opacity=".38"></rect><rect x="2.2" y="2.2" width="15.6" height="7.6" rx="2" fill="currentColor"></rect><path d="M22.8 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" fill-opacity=".5"></path></svg></span></div><div class="ob-head"><div class="ob-head-top"><a class="dot-btn" aria-label="返回" data-back="" href="onboarding-height.html"><svg width="19" height="19" aria-hidden="true"><use href="icons.svg#back"></use></svg></a><span class="ob-step">6/9</span></div></div><div class="gbody"><h1 class="ob-q" style="text-align: center; font-size: var(--fs-20); margin: 0px;">设置你的目标体重，向着更好的自己出发！</h1><div class="gbig"><b>65.0</b><span>kg</span></div><div class="hrule" aria-hidden="true"><div class="hr-ticks"></div><span class="hr-pill" style="left: 44%;">-3.4 kg</span><span class="hr-cur" style="left: 44%;"></span><span class="hr-num" style="left: 6%;">62</span><span class="hr-num" style="left: 25%;">63</span><span class="hr-num" style="left: 44%;">64</span><span class="hr-num" style="left: 63%;">65</span><span class="hr-num" style="left: 82%;">66</span><span class="hr-num" style="left: 96%;">67</span></div><section class="suggest"><span class="suggest-k">建议区间：</span><span class="suggest-v">56.7 kg - 73.5 kg</span><p>该范围基于你的身体数据与健康指南计算得出，供你参考。VelaFit 会基于你的目标为你生成可执行的计划，辅助你达成目标体重。</p></section><p class="ob-note" style="align-self: stretch; margin-top: 14px;"><svg aria-hidden="true"><use href="icons.svg#info"></use></svg>体重指数（BMI）：22.3 · 标准。最佳称重时间是每天早上起床后、进食前。</p></div><div class="ob-foot"><a class="btn btn-primary" href="onboarding-activity.html">确定</a></div></div>
+</body>
+</html>

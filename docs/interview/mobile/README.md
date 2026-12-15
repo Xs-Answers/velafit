@@ -1,6 +1,6 @@
 # 移动端：Capacitor 打包 APK（含从零装工具链）
 
-工程位置：`design/orea-app-live-app/android`（Capacitor 9 + AGP 9.4.1 + Gradle 9.8.2）。
+工程位置：`design/velafit-app-live-app/android`（Capacitor 9 + AGP 9.4.1 + Gradle 9.8.2）。
 
 ---
 
@@ -16,7 +16,7 @@
 
 ```ts
 // capacitor.config.ts
-{ appId: 'app.orea.fitness', appName: 'Orea', webDir: 'dist',
+{ appId: 'app.velafit.fitness', appName: 'VelaFit', webDir: 'dist',
   android: { allowMixedContent: false }, server: { androidScheme: 'https' } }
 ```
 
@@ -33,8 +33,8 @@ cd android && gradlew.bat assembleDebug --no-daemon
 产物 `android/app/build/outputs/apk/debug/app-debug.apk`，`aapt2 dump badging` 验证：
 
 ```
-package: name='app.orea.fitness' versionCode='1' versionName='1.0'
-minSdkVersion:'26'  compileSdkVersion='37'  application-label:'Orea'
+package: name='app.velafit.fitness' versionCode='1' versionName='1.0'
+minSdkVersion:'26'  compileSdkVersion='37'  application-label:'VelaFit'
 ```
 
 ---
@@ -142,7 +142,7 @@ google(); mavenCentral()
 - pnpm install && pnpm build
 - npx cap sync android
 - ./gradlew assembleDebug --no-daemon
-- actions/upload-artifact@v4   → orea-debug-apk
+- actions/upload-artifact@v4   → velafit-debug-apk
 ```
 
 **面试讲法**：CI 的价值是**把「我机器上能跑」这个隐性依赖显性化**。

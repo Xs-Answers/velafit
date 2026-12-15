@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: design/orea-app-live-app
+        working-directory: design/velafit-app-live-app
     steps:
       - uses: actions/checkout@v4
 
@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: design/orea-app-live-app/pnpm-lock.yaml
+          cache-dependency-path: design/velafit-app-live-app/pnpm-lock.yaml
 
       - uses: actions/setup-java@v4
         with:
@@ -61,7 +61,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: velafit-debug-apk
-          path: design/orea-app-live-app/android/app/build/outputs/apk/debug/VelaFit-debug.apk
+          path: design/velafit-app-live-app/android/app/build/outputs/apk/debug/VelaFit-debug.apk
           if-no-files-found: error
 
       - name: 发布 GitHub Release 并附带 APK
@@ -70,4 +70,4 @@ jobs:
         with:
           name: "VelaFit ${{ github.ref_name }}"
           generate_release_notes: true
-          files: design/orea-app-live-app/android/app/build/outputs/apk/debug/VelaFit-debug.apk
+          files: design/velafit-app-live-app/android/app/build/outputs/apk/debug/VelaFit-debug.apk

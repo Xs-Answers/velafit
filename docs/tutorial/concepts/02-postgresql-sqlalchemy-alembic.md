@@ -20,7 +20,7 @@
 
 ---
 
-## 三、Orea 的 10 张核心表关系图
+## 三、VelaFit 的 10 张核心表关系图
 
 ```mermaid
 erDiagram
@@ -38,19 +38,19 @@ erDiagram
 
 ---
 
-## 四、在 Orea 项目里长什么样？
+## 四、在 VelaFit 项目里长什么样？
 
-1. **双引擎无缝切换**：`design/orea-app-live-app/backend/app/core/database.py`
-   - 本地开发默认用 `sqlite+aiosqlite:///./orea_v2.db`（零安装秒启动）。
+1. **双引擎无缝切换**：`design/velafit-app-live-app/backend/app/core/database.py`
+   - 本地开发默认用 `sqlite+aiosqlite:///./velafit_v2.db`（零安装秒启动）。
    - 线上 GCloud 注入 `DATABASE_URL=postgresql+asyncpg://...` 后自动开启连接池（`pool_size=10, max_overflow=20, pool_pre_ping=True`）。
-2. **PostgreSQL JSONB 兼容写法**：`design/orea-app-live-app/backend/app/models/entities.py`
+2. **PostgreSQL JSONB 兼容写法**：`design/velafit-app-live-app/backend/app/models/entities.py`
    ```python
    JsonType = JSON().with_variant(JSONB(), "postgresql")
    ```
    这一行是企业级技巧：连 PostgreSQL 时自动用高性能二进制 `JSONB`，本地跑 SQLite 测试时自动回退为普通 `JSON`。
-3. **增量 Upsert 替代全删全插**：`design/orea-app-live-app/backend/app/routers/core_api.py`
+3. **增量 Upsert 替代全删全插**：`design/velafit-app-live-app/backend/app/routers/core_api.py`
    - 早期版本每次同步会 `DELETE` 整表再 `INSERT`，高并发会锁表；现在改为按 `(user_id, record_date, meal_type)` 逐条对比更新，大幅降低写入放大。
-4. **Alembic 迁移脚本**：`design/orea-app-live-app/backend/alembic/versions/0001_initial_schema.py`
+4. **Alembic 迁移脚本**：`design/velafit-app-live-app/backend/alembic/versions/0001_initial_schema.py`
    - 每次 Docker 容器启动都会先执行 `alembic upgrade head`，保证表结构永远和代码版本一致。
 
 ---

@@ -1,4 +1,4 @@
-# Orea 零基础从头到尾全栈实战教程（Web + Android + AI Agent + 云原生）
+# VelaFit 零基础从头到尾全栈实战教程（Web + Android + AI Agent + 云原生）
 
 > **适合人群**：零基础想从头吃透一个**真实上线、可直接写进简历**的现代 AI 全栈项目的你。  
 > **学习方法**：按「第 0 章 → 第 8 章」顺序一步步走，每遇到蓝色加粗的新概念链接，直接点进去看对应的专项拆解文档，看完再回到主线动手敲命令！
@@ -26,11 +26,11 @@
 
 ## 第 0 章：先把全局地图看懂（5 分钟建立上帝视角）
 
-Orea 是一个**「吃 + 练」智能健康管理 App**：用户既可以手动/拍照记饮食、跟着 1,324 个动作库练力量，也可以直接对 **Orea AI 教练** 说一句话——它会自动听懂你的目标、查食物库算精准热量、记体重喝水、甚至排好一周 7 天训练课表并直接同步到首页。
+VelaFit 是一个**「吃 + 练」智能健康管理 App**：用户既可以手动/拍照记饮食、跟着 1,324 个动作库练力量，也可以直接对 **VelaFit AI 教练** 说一句话——它会自动听懂你的目标、查食物库算精准热量、记体重喝水、甚至排好一周 7 天训练课表并直接同步到首页。
 
 整个系统由 **两大仓库** 组成：
-1. **主仓库 `Orea`（`Xs-Answers/orea-health`）**：包含前端 18 屏界面、Android 原生工程、完整后端代码与所有设计/技术文档，核心目录在 `design/orea-app-live-app/`。
-2. **独立服务端仓库 `orea-server`（`Xs-Answers/orea-server`）**：只抽离了后端代码、食物营养库（1,780 条）和 Docker 配置，专门用于秒速部署到 Google Cloud。
+1. **主仓库 `VelaFit`（`Xs-Answers/velafit-health`）**：包含前端 18 屏界面、Android 原生工程、完整后端代码与所有设计/技术文档，核心目录在 `design/velafit-app-live-app/`。
+2. **独立服务端仓库 `velafit-server`（`Xs-Answers/velafit-server`）**：只抽离了后端代码、食物营养库（1,780 条）和 Docker 配置，专门用于秒速部署到 Google Cloud。
 
 ```mermaid
 flowchart TB
@@ -53,7 +53,7 @@ flowchart TB
 
 打开终端，依次执行：
 ```powershell
-cd design/orea-app-live-app
+cd design/velafit-app-live-app
 pip install -r backend/requirements.txt      # 安装后端所有 Python 依赖
 cd backend
 python -m alembic upgrade head               # 自动建好全部 10 张数据库表
@@ -65,24 +65,24 @@ pnpm dev:fastapi                             # 启动后端 → http://127.0.0.1
 ### 1.2 启动前端（React + Vite）
 新开一个终端窗口：
 ```powershell
-cd design/orea-app-live-app
+cd design/velafit-app-live-app
 pnpm install                                 # 安装前端依赖
 pnpm dev                                     # 启动前端 → http://127.0.0.1:5274
 ```
-访问 `http://127.0.0.1:5274` 就能看到完整的 Orea 手机界面；访问 `http://127.0.0.1:5274/agent` 就能直接和 Orea AI 教练聊天！
+访问 `http://127.0.0.1:5274` 就能看到完整的 VelaFit 手机界面；访问 `http://127.0.0.1:5274/agent` 就能直接和 VelaFit AI 教练聊天！
 
 ---
 
 ## 第 2 章：读懂企业级后端与 10 张数据库表
 
-后端代码全部位于 `design/orea-app-live-app/backend/app/`。请按 **「从门到库」** 的顺序阅读，一次只看 1 个文件：
+后端代码全部位于 `design/velafit-app-live-app/backend/app/`。请按 **「从门到库」** 的顺序阅读，一次只看 1 个文件：
 
 1. **大门口**：`backend/app/main.py` — 注册 CORS、挂载 `X-Request-ID` 日志中间件、装配 4 组路由。
 2. **数据安检门**：`backend/app/schemas/dto.py` — Pydantic v2 校验前端传来的 JSON 参数。
 3. **企业级数据库与迁移**：先阅读概念卡片 [PostgreSQL、SQLAlchemy 2.0 Async 与 Alembic 迁移](docs/tutorial/concepts/02-postgresql-sqlalchemy-alembic.md)，再打开：
    - `backend/app/core/database.py`（理解如何本地用 SQLite、线上自动切 PostgreSQL 连接池）
    - `backend/app/models/entities.py`（看清 10 张规范化表如何全部通过 `user_id` 外键严格隔离每个用户）
-   - `backend/app/repositories/orea_repo.py`（看所有增删改查怎么封装在 Repository 层）
+   - `backend/app/repositories/velafit_repo.py`（看所有增删改查怎么封装在 Repository 层）
    - `backend/app/routers/core_api.py`（重点看 `PUT /api/state` 如何做**增量 Upsert**，避免全删全插锁表）
 
 **✅ 本章小练习**：用 `python -m alembic current` 查看当前数据库迁移版本号，并打开 `backend/alembic/versions/0001_initial_schema.py` 对照 10 张表结构。
@@ -104,18 +104,43 @@ pnpm dev                                     # 启动前端 → http://127.0.0.1
 
 ---
 
-## 第 4 章：深入 Orea Coach Agent（全项目最值钱的 AI 核心）
+## 第 4 章：深入 VelaFit Coach Agent（先锐评，再看重构）
 
-这一章是投递 **AI 应用工程师 / Agent 后端** 面试时的绝对王牌。
+这一章是投递 **AI 应用工程师 / Agent 后端** 面试时的绝对王牌。先讲结论：**旧版不是真正可靠的 Agent 架构，而是一个「一文件全包」的 Prompt + Function-Calling Demo。** 面试时不要吹旧版「企业级」，要能说清它为什么危险、你怎么改。
 
-1. 先精读 [AI Agent、ReAct 循环、Function Calling 与抗幻觉设计](docs/tutorial/concepts/06-ai-agent-function-calling.md)。
-   - 核心思想：**大模型只做大脑（语义理解与工具编排），绝不自己算热量或编造动作 ID**。
-2. 对照打开 3 个文件：
-   - `backend/app/services/nutrition_service.py`（1,780 条 `foods.json` 权威食物库检索与精确热量换算）
-   - `backend/app/services/exercise_service.py`（动作库检索 + 7 日个性化分化课表生成器）
-   - `backend/app/services/agent_service.py`（重点看 `OPENAI_TOOLS` 7 个工具定义、`_run_openai_loop` ReAct 循环、`statePatch` 生成与 `_run_local_fallback` 离线降级）
-3. 再精读 [SSE 流式输出与前端 ReadableStream 消费](docs/tutorial/concepts/07-sse-streaming.md)，对照看 `chat_stream()` 与前端 `src/lib/api.ts` 里的 `streamAgentMessage()`。
-   - 重点理解 `status → tool → delta → done` 四种流式事件以及 `AbortController` 实现「停止生成」。
+### 4.1 旧架构的问题（1,668 行的教训）
+
+- **失败会重放写入**：云端模型已经调用 `log_meal` 写库，随后网络异常会被 `except Exception` 接住并执行本地 NLU fallback，同一轮再记一次餐。这是最致命的 P0。
+- **工具参数没校验**：模型给的 JSON 直接进 `if/elif` 和 `int()/float()`，非法参数会抛异常，连带触发上面的重复写入。
+- **没有请求幂等**：用户流式请求断了、客户端重试、双击发送，都可能让同一餐落两遍；旧接口甚至没有 `requestId`。
+- **契约三处漂移**：手写 `OPENAI_TOOLS`、System Prompt、业务分支各写一套；文档说 7/9/10 个工具，代码其实有 11 个。
+- **「生成计划预览」偷偷写库**：`save_immediately=false` 也会插入 inactive 计划；所谓离线兜底、SSE 流式、聊天和流式接口分别是复制出来的第二套实现。
+- 详细逐条锐评、证据与新架构图见 [AGENT-ARCHITECTURE-REDESIGN.md](design/velafit-app-live-app/docs/AGENT-ARCHITECTURE-REDESIGN.md)。
+
+### 4.2 新架构：单一运行时 + 单一工具写入口
+
+按这个顺序读，一次只看一层：
+1. `backend/app/agent/contracts.py`：`AgentTurnRequest` / `TurnState` / `ToolOutcome` / `TurnEvent`。先看数据结构，不看模型。
+2. `backend/app/agent/schemas.py`：11 个工具的 Pydantic 入参；`OPENAI_TOOLS` 和 strict schema 都由它自动生成，**单一契约源**。
+3. `backend/app/agent/tool_executor.py`：校验 → 同轮相同写调用去重 → handler → action/patch。未知工具和非法参数只会得到 `ok=false`，绝不进入业务 handler。
+4. `backend/app/agent/runtime.py`：唯一一轮执行器 `AgentRuntime.run()`。`chat` 与 `chat_stream` 都走它；`AgentService` 只剩兼容 facade 和 SSE adapter。
+5. `backend/app/agent/context.py`：实时上下文与 7~60 天趋势清洗；`memory.py`：问句/否定/假设不写长期记忆；`vision.py`：只把图片转成食材 `items`。
+6. `backend/app/agent/provider.py` 只负责一次 `/chat/completions`；`fallback.py` 的本地 NLU **共享同一个 ToolExecutor**，不再有第二套写库代码。
+7. `backend/app/services/nutrition_service.py` 与 `exercise_service.py` 仍是食物的确定性算热量、动作库与课表生成器，Agent 只编排它们。
+
+### 4.3 一轮请求的关键不变量
+
+- **幂等**：请求携带 `requestId`（前端 `api.ts` 自动生成，并在流式失败时用同一 id 回退到非流式接口）；服务端 `agent_turns(user_id, request_id)` 唯一，重试回放结果，同一 id 换内容返回 409。迁移见 `backend/alembic/versions/0003_agent_turn_ledger.py`。
+- **失败时不重放写操作**：`LLMProviderError` 发生时，若已经尝试过写工具，就只用 `summarize_actions()` 回显已成功写入的结果；只有从未尝试写入才允许本地 fallback。
+- **计划预览只读**：`generate_workout_plan` 默认只生成预览，`save_immediately=true` 才写库并激活。
+- **边界清晰**：所有写操作经过 `ToolExecutor`；数据库异常不吞，整轮回滚；完成 assistant message 后才一次 commit。
+- **测试证据**：`backend/tests/test_agent_runtime_v2.py` 覆盖幂等、去重、写后失败不重放、参数校验、预览不落库、记忆否定和 SSE 同一引擎。
+
+### 4.4 SSE 的诚实边界
+
+前端仍消费 `status → tool → delta → done`（错误时还有 `error`），但请如实理解：**这是进度事件流 + 最终结果分片，不是 token 级真流式**。旧版等完整回复后再 `sleep` 分片；新版用队列实时发进度和 tool 事件、统一 runtime，并把「真 token streaming」列为未完成项（需要 provider 的 `stream=true` 增量解析与 tool_call 聚合），不要在面试里过度宣称。
+
+**✅ 本章小练习**：沿着 `AgentService.chat()` → `AgentRuntime.run()` → `ToolExecutor.execute()` 画一张调用图，再打开 `test_agent_runtime_v2.py`，找出「写后 provider 失败」时为什么不会重复记餐。
 
 ---
 
@@ -126,21 +151,21 @@ pnpm dev                                     # 启动前端 → http://127.0.0.1
 先精读 [Agent Eval 自动化评测与并发压测（QPS / P50 / P95 / P99）](docs/tutorial/concepts/08-agent-eval-load-test.md)，然后亲手在终端跑一遍这 3 条命令：
 
 ```powershell
-cd design/orea-app-live-app
+cd design/velafit-app-live-app
 
-# 1. 运行 6 项企业级集成测试（JWT 轮换、多用户隔离、微信绑定、短信限流、Agent 三闭环）
-python -m pytest backend/tests/test_enterprise_api.py -v
+# 1. 运行全部后端测试（企业级集成 + Agent 运行时回归，当前 32 项）
+python -m pytest backend/tests -q
 
 # 2. 运行 30 条 6 场景 Agent 自动化评测（验证 100% 路由准确率 & 100% 热量零幻觉）
 python -m backend.evals.agent_eval --mode local
 
 # 3. 对线上 Cloud Run 跑 20 并发压测（实测 QPS / P50 / P95 / P99）
-python -m backend.evals.load_test --base-url https://orea-api-835458249533.asia-east1.run.app --concurrency 20 --requests 80
+python -m backend.evals.load_test --base-url https://velafit-api-835458249533.asia-east1.run.app --concurrency 20 --requests 80
 ```
 
 查看已沉淀的正式报告：
-- [AGENT-EVAL-REPORT.md](design/orea-app-live-app/docs/AGENT-EVAL-REPORT.md)
-- [LOAD-TEST-REPORT.md](design/orea-app-live-app/docs/LOAD-TEST-REPORT.md)
+- [AGENT-EVAL-REPORT.md](design/velafit-app-live-app/docs/AGENT-EVAL-REPORT.md)
+- [LOAD-TEST-REPORT.md](design/velafit-app-live-app/docs/LOAD-TEST-REPORT.md)
 
 ---
 
@@ -168,7 +193,7 @@ python -m backend.evals.load_test --base-url https://orea-api-835458249533.asia-
 
 当你把上面 7 章和 12 张概念卡片全部过完，试着用自己的话回答下面 5 个面试必考题（每个都能流畅讲出 2 分钟，你就可以直接去投递面试了）：
 
-1. **项目亮点总述**：用 1 分钟讲清楚 Orea 的前后端、数据库、Redis、AI Agent 与 GCP 云原生架构（参考 [PRODUCTION-DELIVERY-SUMMARY.md](design/orea-app-live-app/docs/PRODUCTION-DELIVERY-SUMMARY.md)）。
+1. **项目亮点总述**：用 1 分钟讲清楚 VelaFit 的前后端、数据库、Redis、AI Agent 与 GCP 云原生架构（参考 [PRODUCTION-DELIVERY-SUMMARY.md](design/velafit-app-live-app/docs/PRODUCTION-DELIVERY-SUMMARY.md)）。
 2. **AI 抗幻觉**：怎么防止大模型算错热量和编造动作 ID？怎么量化评估 Agent 效果？（参考概念 06 & 08）
 3. **高并发与安全**：Cloud Run 多实例下短信验证码和限流怎么共享？JWT 怎么防止被盗用重放？（参考概念 03、04、05）
 4. **数据库优化**：为什么把 `PUT /api/state` 从全删全插改成增量 Upsert？为什么给 `(user_id, record_date)` 建联合索引？（参考概念 02）

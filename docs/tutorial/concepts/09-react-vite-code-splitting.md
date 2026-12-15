@@ -13,17 +13,17 @@
 
 ---
 
-## 二、在 Orea 项目里长什么样？
+## 二、在 VelaFit 项目里长什么样？
 
-1. **全局状态管理（`useSyncExternalStore`）**：`design/orea-app-live-app/src/lib/store.ts`
-   - React 18 原生 Hook `useSyncExternalStore` 驱动 `useOreaStore()`，实现全 App 18 屏数据实时自洽（首页热量 = 饮食页四餐之和 = 洞察页日均）。
+1. **全局状态管理（`useSyncExternalStore`）**：`design/velafit-app-live-app/src/lib/store.ts`
+   - React 18 原生 Hook `useSyncExternalStore` 驱动 `useVelaFitStore()`，实现全 App 18 屏数据实时自洽（首页热量 = 饮食页四餐之和 = 洞察页日均）。
    - 系统真实日期同步：`TODAY_DATE = toLocalDateStr(new Date())` 和 `buildCurrentWeekDates()` 自动对齐手机系统时钟。
-2. **路由懒加载配置**：`design/orea-app-live-app/src/App.tsx`
+2. **路由懒加载配置**：`design/velafit-app-live-app/src/App.tsx`
    ```tsx
    const Agent = lazy(() => import('./pages/Agent'))
    // 配合 <Suspense fallback={...}> 按需加载
    ```
-3. **公共依赖拆包**：`design/orea-app-live-app/vite.config.ts`
+3. **公共依赖拆包**：`design/velafit-app-live-app/vite.config.ts`
    - 通过 `manualChunks: { 'vendor-react': ['react', 'react-dom', 'react-router-dom'] }` 把几乎不变的 React 框架单独拆成缓存包，业务改动发版时用户浏览器无需重新下载框架代码。
 4. **本地开发代理**：`vite.config.ts` 里的 `proxy: { '/api': 'http://127.0.0.1:8787' }` 让本地前端请求 `/api/*` 自动转发给本机 FastAPI，无跨域烦恼。
 

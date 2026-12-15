@@ -18,7 +18,7 @@
 
 ---
 
-## 三、Orea 的 4 类 SSE 事件协议
+## 三、VelaFit 的 4 类 SSE 事件协议
 
 ```text
 event: status
@@ -36,12 +36,12 @@ data: {"ok":true,"sessionId":"as_xxx","reply":"...","actions":[...],"statePatch"
 
 ---
 
-## 四、在 Orea 项目里长什么样？
+## 四、在 VelaFit 项目里长什么样？
 
-1. **后端流式生成器**：`design/orea-app-live-app/backend/app/services/agent_service.py` 的 `chat_stream()`
+1. **后端流式生成器**：`design/velafit-app-live-app/backend/app/services/agent_service.py` 的 `chat_stream()`
    - 使用 Python 异步生成器 `async def chat_stream(...)` + `yield` 逐条吐出标准 SSE 文本。
-   - 路由 `design/orea-app-live-app/backend/app/routers/agent.py` 用 FastAPI `StreamingResponse(gen, media_type="text/event-stream")` 返回，并设置 `X-Accel-Buffering: no` 防止代理层攒包缓冲。
-2. **前端流式消费 + 停止生成**：`design/orea-app-live-app/src/lib/api.ts` 的 `streamAgentMessage()`
+   - 路由 `design/velafit-app-live-app/backend/app/routers/agent.py` 用 FastAPI `StreamingResponse(gen, media_type="text/event-stream")` 返回，并设置 `X-Accel-Buffering: no` 防止代理层攒包缓冲。
+2. **前端流式消费 + 停止生成**：`design/velafit-app-live-app/src/lib/api.ts` 的 `streamAgentMessage()`
    - 浏览器原生的 `EventSource` 只支持 `GET` 且不能带 `Authorization` Header；所以我们用 **`fetch` + `res.body.getReader()` + `TextDecoder`** 解析 `POST` SSE 流！
    - 配合 `AbortController`，用户在 `Agent.tsx` 点击 **「停止生成」** 时可立即中断网络流。
 

@@ -1,6 +1,6 @@
 # 后端：Node 服务 + 多模态大模型 + 数据管道
 
-工程位置：`design/orea-app-live-app/server`（`index.mjs` / `providers.mjs` / `lib.mjs`）。
+工程位置：`design/velafit-app-live-app/server`（`index.mjs` / `providers.mjs` / `lib.mjs`）。
 
 ---
 

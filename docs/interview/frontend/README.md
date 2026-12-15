@@ -1,6 +1,6 @@
 # 前端：React 18 + Vite 5 + TypeScript
 
-工程位置：`design/orea-app-live-app`。17 条路由对应 17 屏，纯 SPA，产物是静态目录（要能塞进 APK）。
+工程位置：`design/velafit-app-live-app`。17 条路由对应 17 屏，纯 SPA，产物是静态目录（要能塞进 APK）。
 
 ---
 

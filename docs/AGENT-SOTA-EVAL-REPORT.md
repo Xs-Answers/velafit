@@ -1,8 +1,8 @@
-# Orea SOTA Agent（P0 + P1 + P2）1,000 人 × 60 天脏数据压测 & Qwen 真实 API 实测报告
+# VelaFit SOTA Agent（P0 + P1 + P2）1,000 人 × 60 天脏数据压测 & Qwen 真实 API 实测报告
 
 - **测试时间**：`2026-12-13 23:50:12`
 - **实测云端模型**：`qwen-plus`（DashScope `sk-ws-...` 工作空间密钥，强制校验 `provider == cloud-llm`）
-- **隔离压测库**：`backend/orea_eval_1000u_60d.db`
+- **隔离压测库**：`backend/velafit_eval_1000u_60d.db`
 
 ## 一、1,000 人 × 60 天脏数据生成规模
 

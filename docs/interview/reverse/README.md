@@ -1,6 +1,6 @@
 # 逆向：iOS IPA 分析与界面还原
 
-工程位置：`C:\Users\Answers\Desktop\OREA-ipa`（样本、解包、抽取、还原报告、工具脚本）。
+工程位置：`C:\Users\Answers\Desktop\VELAFIT-ipa`（样本、解包、抽取、还原报告、工具脚本）。
 
 ---
 
@@ -86,8 +86,8 @@ iOS 打包的 PNG 经过 `pngcrush` 处理：字节序是 BGRA 而不是 RGBA，
 
 ## 5. 还原成果的两段式交付
 
-1. **设计包**（`design/orea-app-live`，17 屏静态 HTML）：可在设计台里逐屏微调、可导出、可交接
-2. **应用**（`design/orea-app-live-app`，React + Vite）：17 条路由、真实交互、可打成 APK
+1. **设计包**（`design/velafit-app-live`，17 屏静态 HTML）：可在设计台里逐屏微调、可导出、可交接
+2. **应用**（`design/velafit-app-live-app`，React + Vite）：17 条路由、真实交互、可打成 APK
 
 为什么分两层：设计包是「可讨论的中间产物」，产品/设计能在上面直接指问题；
 应用是「可运行的成品」。中间这一层省掉了大量「改代码才能看到效果」的往返。

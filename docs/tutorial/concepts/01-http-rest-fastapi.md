@@ -20,30 +20,30 @@
 
 ---
 
-## 三、核心原理图解（Orea 企业级四层架构）
+## 三、核心原理图解（VelaFit 企业级四层架构）
 
 ```mermaid
 flowchart LR
     C["手机 App / 浏览器\n(HTTP 请求)"] --> R["1. Router 路由层\nrouters/*.py\n接收请求/校验参数/鉴权"]
     R --> S["2. Service 业务层\nservices/*.py\n编排逻辑/调大模型/算热量"]
-    S --> Repo["3. Repository 数据访问层\nrepositories/orea_repo.py\n封装 SQL 查询与 user_id 隔离"]
+    S --> Repo["3. Repository 数据访问层\nrepositories/velafit_repo.py\n封装 SQL 查询与 user_id 隔离"]
     Repo --> M["4. Model 模型层\nmodels/entities.py\n映射 PostgreSQL 表结构"]
     M --> DB[("PostgreSQL 16")]
 ```
 
 ---
 
-## 四、在 Orea 项目里长什么样？
+## 四、在 VelaFit 项目里长什么样？
 
 打开这几个文件对着看（从外到内）：
-1. **入口与中间件**：`design/orea-app-live-app/backend/app/main.py`
+1. **入口与中间件**：`design/velafit-app-live-app/backend/app/main.py`
    - 挂载了 `CORSMiddleware`（允许手机 WebView 和网页跨域访问）。
    - 注册了 `request_id_and_timing` 中间件：给每个请求自动打上 `X-Request-ID` 和 `X-Process-Time-Ms` 响应头，排查线上慢请求非常有用。
-2. **数据校验 DTO**：`design/orea-app-live-app/backend/app/schemas/dto.py`
+2. **数据校验 DTO**：`design/velafit-app-live-app/backend/app/schemas/dto.py`
    - 用 Pydantic v2 定义请求体，例如 `SmsSendRequest(phone: str = Field(min_length=11, max_length=20))`——前端传错类型时 FastAPI 自动拦截并返回 `422`。
-3. **路由层**：`design/orea-app-live-app/backend/app/routers/`
+3. **路由层**：`design/velafit-app-live-app/backend/app/routers/`
    - `auth.py`（登录注册）、`agent.py`（AI 教练）、`core_api.py`（饮食/状态/识图/素材代理）、`dashboard.py`（数据看板）。
-4. **依赖注入（`Depends`）**：`design/orea-app-live-app/backend/app/routers/deps.py`
+4. **依赖注入（`Depends`）**：`design/velafit-app-live-app/backend/app/routers/deps.py`
    - 路由函数只要写 `uid: str = Depends(resolve_user_id)`，FastAPI 就会自动先去校验 JWT Token 并提取出当前用户 ID，业务代码完全不用重复写鉴权逻辑。
 
 ---

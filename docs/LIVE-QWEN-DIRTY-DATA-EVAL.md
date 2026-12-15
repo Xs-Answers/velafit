@@ -1,9 +1,9 @@
 # 线上 Qwen 真实性与脏数据评测报告
 
 - **评测时间**：2026-12-14
-- **目标服务**：Google Cloud Run `orea-api`（`asia-east1`，评测时 Revision `orea-api-00020-8q2`）
-- **接口地址**：`https://orea-api-835458249533.asia-east1.run.app`
-- **脚本**：`design/orea-app-live-app/backend/evals/run_live_dirty_eval.py`
+- **目标服务**：Google Cloud Run `velafit-api`（`asia-east1`，评测时 Revision `velafit-api-00020-8q2`）
+- **接口地址**：`https://velafit-api-835458249533.asia-east1.run.app`
+- **脚本**：`design/velafit-app-live-app/backend/evals/run_live_dirty_eval.py`
 - **测试账号**：`qa_dirty_78498a51`（UUID `u_486415dae58b42b8`，脚本自动注册的临时账号）
 - **结论**：**PASS** — 线上服务确实调用了 Qwen（`provider=cloud-llm`，`model=qwen-plus`），不是本地 `local-coach` 兜底；脏数据被本地工具识别并隔离，回答中的数字与确定性工具结果一致。
 
@@ -23,7 +23,7 @@
 ```
 
 Cloud Run 的环境变量通过 Secret Manager 注入：
-`OPENAI_API_KEY <- qwen-api-key/latest`、`OPENAI_BASE_URL <- qwen-base-url/latest`、`DATABASE_URL <- orea-database-url/latest`、`JWT_SECRET <- orea-jwt-secret/latest`、`REDIS_URL <- orea-redis-url/latest`（只列名称，不输出值）；`OPENAI_MODEL=qwen-plus`、`OPENAI_VISION_MODEL=qwen3-vl-plus`。
+`OPENAI_API_KEY <- qwen-api-key/latest`、`OPENAI_BASE_URL <- qwen-base-url/latest`、`DATABASE_URL <- velafit-database-url/latest`、`JWT_SECRET <- velafit-jwt-secret/latest`、`REDIS_URL <- velafit-redis-url/latest`（只列名称，不输出值）；`OPENAI_MODEL=qwen-plus`、`OPENAI_VISION_MODEL=qwen3-vl-plus`。
 
 ## 二、测试步骤与实际结果
 
@@ -64,14 +64,14 @@ Cloud Run 的环境变量通过 Secret Manager 注入：
 ## 三、复现命令
 
 ```bash
-cd design/orea-app-live-app
+cd design/velafit-app-live-app
 python -m backend.evals.run_live_dirty_eval \
-  --base-url https://orea-api-835458249533.asia-east1.run.app
+  --base-url https://velafit-api-835458249533.asia-east1.run.app
 ```
 
 脚本会在生产库注册新的 `qa_dirty_*` 测试账号并写入 60 天测试数据（不会删除），退出码 0 代表全部校验通过。
 
-## 四、部署后复测（Revision `orea-api-00021-xz5`）
+## 四、部署后复测（Revision `velafit-api-00021-xz5`）
 
 2026-12-14 22:34（Asia/Hong_Kong）把包含 `0002_sparkyfitness_tables` 迁移的代码部署到 Cloud Run 后复测：
 

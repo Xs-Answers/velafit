@@ -146,11 +146,11 @@
 ### D3. 原生能力怎么跟 Web 打通？
 
 > 三条通道：
-> 1. **ACTION_SEND**：`AndroidManifest.xml` 注册 `ACTION_SEND`（`image/*`，label「Orea AI 识餐」），
+> 1. **ACTION_SEND**：`AndroidManifest.xml` 注册 `ACTION_SEND`（`image/*`，label「VelaFit AI 识餐」），
 >    `MainActivity` 接冷启动/热启动的分享图，后台缩放到 1024 px JPEG，
->    通过 `orea:shared-image` 事件投递给 WebView；冷启动时先缓存到 `window.__oreaPendingSharedImage`，
+>    通过 `velafit:shared-image` 事件投递给 WebView；冷启动时先缓存到 `window.__velafitPendingSharedImage`，
 >    前端 `NativeIntentBridge` 拿到后跳 `/scan?source=shared` 并触发识别。
-> 2. **桌面小组件**：`OreaWidgetProvider` 出 4×1 卡片，按钮通过 `orea_route` 路由直达拍照识餐页。
+> 2. **桌面小组件**：`VelaFitWidgetProvider` 出 4×1 卡片，按钮通过 `velafit_route` 路由直达拍照识餐页。
 > 3. **Health Connect**：设置页给出 6 项分项权限入口。
 
 **追问：为什么用事件 + 缓存，而不是直接调 JS？**

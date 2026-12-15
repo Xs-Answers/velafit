@@ -13,7 +13,7 @@
 
 ## 二、核心指标大白话解释
 
-| 指标 | 大白话含义 | Orea 实测成绩 |
+| 指标 | 大白话含义 | VelaFit 实测成绩 |
 | --- | --- | --- |
 | **QPS**（Queries Per Second） | 服务器每秒能处理多少个请求 | 食物检索 **103.6 QPS** / PG 健康 **75.5 QPS** |
 | **P50（中位数延迟）** | 一半用户的响应时间比这个快 | 食物检索 **149 ms** / 看板 **402 ms** |
@@ -22,15 +22,15 @@
 
 ---
 
-## 三、在 Orea 项目里长什么样？
+## 三、在 VelaFit 项目里长什么样？
 
-1. **30 条 6 场景 Agent 评测套件**：`design/orea-app-live-app/backend/evals/agent_eval.py`
+1. **30 条 6 场景 Agent 评测套件**：`design/velafit-app-live-app/backend/evals/agent_eval.py`
    - 覆盖：生成计划（6 条）、记饮食（8 条）、记指标（6 条）、记运动（4 条）、复合多意图（4 条）、闲聊防误触发（2 条）。
    - 真实案例：首轮跑出 `28/30 (93.3%)`，精准定位出 `P06`（「宿舍徒手塑形…」）和 `D05`（「目标体重改成 62kg」）两个边界 Bug，修完复跑立刻达到 **`30/30 (100.0%)`**！
-   - 完整报告：`design/orea-app-live-app/docs/AGENT-EVAL-REPORT.md`。
-2. **异步并发压测脚本**：`design/orea-app-live-app/backend/evals/load_test.py`
+   - 完整报告：`design/velafit-app-live-app/docs/AGENT-EVAL-REPORT.md`。
+2. **异步并发压测脚本**：`design/velafit-app-live-app/backend/evals/load_test.py`
    - 用 `asyncio.Semaphore(20)` + `httpx.AsyncClient` 模拟 20 并发打线上 Cloud Run + PostgreSQL 16，实测 **0.0% 错误率**。
-   - 完整报告：`design/orea-app-live-app/docs/LOAD-TEST-REPORT.md`。
+   - 完整报告：`design/velafit-app-live-app/docs/LOAD-TEST-REPORT.md`。
 
 ---
 

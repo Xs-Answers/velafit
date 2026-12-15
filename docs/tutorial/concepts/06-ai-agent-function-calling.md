@@ -16,7 +16,7 @@
 ## 二、核心亮点：抗幻觉（Anti-Hallucination）铁律
 
 大模型天生有两个致命弱点：**算数容易胡说（热量幻觉）**、**容易编造不存在的 ID（动作库幻觉）**。
-Orea 的核心架构铁律是：**LLM 只负责「语义理解与编排」，所有计算与数据来源一律走确定性 Python 工具**！
+VelaFit 的核心架构铁律是：**LLM 只负责「语义理解与编排」，所有计算与数据来源一律走确定性 Python 工具**！
 
 | 任务 | 大模型负责 | 确定性工具负责 |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Orea 的核心架构铁律是：**LLM 只负责「语义理解与编排」，所
 
 ---
 
-## 三、Orea Coach Agent 执行循环图解
+## 三、VelaFit Coach Agent 执行循环图解
 
 ```mermaid
 sequenceDiagram
@@ -49,9 +49,9 @@ sequenceDiagram
 
 ---
 
-## 四、在 Orea 项目里长什么样？
+## 四、在 VelaFit 项目里长什么样？
 
-打开 `design/orea-app-live-app/backend/app/services/agent_service.py`：
+打开 `design/velafit-app-live-app/backend/app/services/agent_service.py`：
 1. `OPENAI_TOOLS`（顶部）：声明了 7 个工具的 JSON Schema（名字、描述、必填参数），让 `qwen-plus` 知道自己有哪些手脚可用。
 2. `_build_user_context()`：把用户实时身高/体重/BMR/TDEE/今日缺口/当前课表注入 System Prompt，做到「深度了解当前 App」。
 3. `_run_openai_loop()`：最多执行 `MAX_TOOL_ROUNDS = 5` 轮 ReAct 循环，支持单句话并行触发多个写库工具。
@@ -62,6 +62,6 @@ sequenceDiagram
 ## 五、面试常问 & 自测题
 
 1. **怎么保证 Agent 写入数据库后，手机前端界面立刻跟着变而不用手动刷新？**
-   - 答：我们设计了 **`statePatch` 增量同步协议**。服务端每次执行写库工具后，把变更后的 `mealsByDate` / `metricsByDate` / `profile` / `plan` 打包进响应体的 `statePatch`，前端 `Agent.tsx` 收到后直接合并进 `oreaStore`，首页能量环和课表毫秒级同步。
+   - 答：我们设计了 **`statePatch` 增量同步协议**。服务端每次执行写库工具后，把变更后的 `mealsByDate` / `metricsByDate` / `profile` / `plan` 打包进响应体的 `statePatch`，前端 `Agent.tsx` 收到后直接合并进 `velafitStore`，首页能量环和课表毫秒级同步。
 
 👉 继续学习下一概念：[07 · SSE 流式输出与前端 ReadableStream 消费](07-sse-streaming.md)

@@ -13,12 +13,12 @@
 
 ---
 
-## 二、Orea 云端生产拓扑图
+## 二、VelaFit 云端生产拓扑图
 
 ```mermaid
 flowchart TB
-    Phone["小米 13 Ultra / 浏览器"] -->|HTTPS| CR["Google Cloud Run\norea-api (asia-east1)"]
-    CR -->|读取密钥| SM["GCP Secret Manager\nqwen-api-key / orea-database-url\norea-redis-url / orea-jwt-secret\norea-dashboard-token"]
+    Phone["小米 13 Ultra / 浏览器"] -->|HTTPS| CR["Google Cloud Run\nvelafit-api (asia-east1)"]
+    CR -->|读取密钥| SM["GCP Secret Manager\nqwen-api-key / velafit-database-url\nvelafit-redis-url / velafit-jwt-secret\nvelafit-dashboard-token"]
     CR -->|Direct VPC Egress 内网| PG[("Cloud SQL PostgreSQL 16\nPrivate IP: 10.16.0.3")]
     CR -->|TLS rediss://| RD[("Upstash Redis\nTokyo asia-northeast1")]
     CR -->|ADC 内网令牌| GCS[("Private GCS Bucket\n2,648 动作素材")]
@@ -27,9 +27,9 @@ flowchart TB
 
 ---
 
-## 三、在 Orea 项目里长什么样？
+## 三、在 VelaFit 项目里长什么样？
 
-1. **生产镜像构建文件**：`design/orea-app-live-app/Dockerfile`（以及独立仓库 `orea-server/Dockerfile`）
+1. **生产镜像构建文件**：`design/velafit-app-live-app/Dockerfile`（以及独立仓库 `velafit-server/Dockerfile`）
    - 基于轻量 `python:3.12-slim`；
    - 内置 `HEALTHCHECK` 健康探针；
    - 启动命令先自动执行 `alembic upgrade head` 升级表结构，再启动 `uvicorn`。
@@ -40,7 +40,7 @@ flowchart TB
 
 ## 四、面试常问 & 自测题
 
-1. **为什么把后端单独拆出一个 `orea-server` 仓库，而不是直接拿整个 `Orea` 仓库去部署？**
+1. **为什么把后端单独拆出一个 `velafit-server` 仓库，而不是直接拿整个 `VelaFit` 仓库去部署？**
    - 答：主仓库包含前端、设计稿和 Android 工程（几百 MB），而 Cloud Run 每次构建只需要后端代码和 `foods.json`（不到 2 MB）。独立仓库让镜像构建时间缩短、CI/CD 职责清晰、权限可控。
 
 👉 继续学习下一概念：[12 · Git 协作与 GitHub Actions CI/CD 自动化流水线](12-github-actions-cicd.md)

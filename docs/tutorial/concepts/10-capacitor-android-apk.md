@@ -14,24 +14,24 @@
 
 ## 二、为什么不能直接让 GCS 桶公开访问？我们怎么解决的？
 
-很多企业级 GCP 组织开启了 **`public_access_prevention`（禁止存储桶公开访问）**，防止数据泄露。Orea 的解决方式非常优雅：
+很多企业级 GCP 组织开启了 **`public_access_prevention`（禁止存储桶公开访问）**，防止数据泄露。VelaFit 的解决方式非常优雅：
 
 ```mermaid
 flowchart LR
     APK["手机 App (36.31 MB)\n请求 /api/v1/media/videos/0025.gif"] --> CR["Cloud Run (FastAPI)\n用 GCP 元数据服务拿内部 Token"]
-    CR --> GCS[("私有 GCS 桶\ngs://orea-fitness-orea-uploads")]
+    CR --> GCS[("私有 GCS 桶\ngs://velafit-fitness-velafit-uploads")]
     GCS --> CR --> APK
     Note["响应头附带 Cache-Control:\npublic, max-age=31536000, immutable\n手机缓存 1 年，第二次秒开！"]
 ```
 
 ---
 
-## 三、在 Orea 项目里长什么样？
+## 三、在 VelaFit 项目里长什么样？
 
 1. **环境变量注入**：构建 APK 时必须注入绝对地址（APK 里没有 Vite 本地代理）：
-   - `VITE_API_BASE=https://orea-api-835458249533.asia-east1.run.app`
-   - `VITE_MEDIA_CDN=https://orea-api-835458249533.asia-east1.run.app/api/v1/media`
-2. **私有桶代理接口**：`design/orea-app-live-app/backend/app/routers/core_api.py` 的 `serve_gcs_media()`。
+   - `VITE_API_BASE=https://velafit-api-835458249533.asia-east1.run.app`
+   - `VITE_MEDIA_CDN=https://velafit-api-835458249533.asia-east1.run.app/api/v1/media`
+2. **私有桶代理接口**：`design/velafit-app-live-app/backend/app/routers/core_api.py` 的 `serve_gcs_media()`。
 3. **打包与真机安装四连命令**：
    ```powershell
    pnpm build                            # 1. React/TS 编译到 dist/

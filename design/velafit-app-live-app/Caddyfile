@@ -1,0 +1,10 @@
+# 将下方域名替换为你的 GCloud 绑定域名即可自动签发 Let's Encrypt HTTPS 证书
+# 若暂用公网 IP 访问，保留 :80 块即可
+:80 {
+    reverse_proxy api:8080
+}
+
+# api.your-velafit-domain.com {
+#     encode gzip zstd
+#     reverse_proxy api:8080
+# }

@@ -1,15 +1,15 @@
-# Orea · 吃与练
+# VelaFit · 吃与练
 
-把 iOS 上的 **Orea**（`com.ziheng.orea` 1.3.1）重做成 Android / Web 应用，并把饮食记录、运动训练与 AI 教练合成一条完整链路。原 App 的会员与付费墙已全部移除，全部功能免费。
+把 iOS 上的 **VelaFit**（`com.ziheng.velafit` 1.3.1）重做成 Android / Web 应用，并把饮食记录、运动训练与 AI 教练合成一条完整链路。原 App 的会员与付费墙已全部移除，全部功能免费。
 
-主工程在 [`design/orea-app-live-app/`](design/orea-app-live-app/)，设计稿在 [`design/orea-app-live/`](design/orea-app-live/)。
+主工程在 [`design/velafit-app-live-app/`](design/velafit-app-live-app/)，设计稿在 [`design/velafit-app-live/`](design/velafit-app-live/)。
 
 ## 技术栈
 
 - **前端**：React 18.3 + Vite 5.4 + TypeScript 5.6 + React Router 6 + framer-motion 15 + lucide-react；Capacitor 9 出 Android。
 - **后端**：Python 3.12+ / FastAPI + SQLAlchemy 2.0 Async + Pydantic v2 + Alembic；本地 SQLite，生产 PostgreSQL 16 + Redis 7（可选，内存限流兜底）。
 - **AI**：OpenAI 兼容接口（默认 DashScope `qwen-plus` 对话/工具调用、`qwen3-vl-plus` 餐食识别）；无 Key 时走本地确定性规则兜底。
-- **部署**：`Dockerfile` + Docker Compose；线上跑在 Google Cloud Run（`asia-east1`，服务名 `orea-api`）。
+- **部署**：`Dockerfile` + Docker Compose；线上跑在 Google Cloud Run（`asia-east1`，服务名 `velafit-api`）。
 
 ## 现在能做什么
 
@@ -25,13 +25,15 @@
 - 训练计划生成与手动编辑、训练日志、周/月视图。
 - 本地存储 + FastAPI `/api/state` 同步；无后端时继续用 localStorage。
 
-**AI 教练 Agent（`backend/app/services/agent_service.py`）**
-- 10 个确定性工具：用户上下文、食物营养查询、记餐、更正餐次、记日常指标、记运动、动作搜索、生成训练计划、长期记忆、长周期趋势分析。
-- 记忆系统：最近多轮会话 + 历史操作摘要 + 当日 meals/workouts + 长期记忆（伤病、过敏、忌口、器械、偏好）；对话中自动提取并注入后续 System Prompt。
+**AI 教练 Agent（`backend/app/agent/`，兼容入口 `services/agent_service.py`）**
+- 11 个确定性工具：用户上下文、食物营养查询、记餐、更正餐次、记日常指标、记运动、动作搜索、生成训练计划、长期记忆、长周期趋势分析、每日目标更新；Pydantic 单一契约自动生成工具 schema。
+- 分层运行时：`AgentRuntime` 统一 chat / SSE，`ToolExecutor` 是唯一写入口；发生模型失败时，只要尝试过写入就绝不重放本地 fallback。
+- 请求幂等：`requestId` + `agent_turns` 回执（Alembic 0003），同 id 同内容回放，换内容返回 409；同轮相同写调用自动去重。
+- 记忆系统：最近多轮会话 + 历史操作摘要 + 当日 meals/workouts + 长期记忆（伤病、过敏、忌口、器械、偏好）；规则兜底过滤问句/否定/假设，已有记忆不被自动覆盖。
 - 图片识餐 → 本地食物库确定性算热量/营养 → 自动入库 → 生成营养点评、热量/蛋白缺口与后续行动建议；用户说「这是牛肉」这类纠正时通过 `update_meal` 更正原餐次并保留更正前后对比。
-- 数据护栏：过滤异常体重/热量/运动时长等脏数据；生成计划时按伤病记忆过滤高危动作。
-- 饮食图片多模态识别；SSE 流式回复。
-- MCP stdio Server（`backend/mcp_server.py`）暴露同一批工具，支持 Windows / Linux。
+- 数据护栏：参数 schema 校验拦截异常体重/热量/运动时长等脏数据；计划预览只读，按伤病记忆过滤高危动作。
+- SSE 为真实进度事件流 + 最终结果分片（不冒充 token 级流式）；MCP stdio Server（`backend/mcp_server.py`）复用同一批工具定义。
+- 架构锐评与重构细节：[AGENT-ARCHITECTURE-REDESIGN.md](design/velafit-app-live-app/docs/AGENT-ARCHITECTURE-REDESIGN.md)。
 
 **账号与同步**
 - JWT 双 Token（access + refresh 轮换）、游客、账号密码、微信 OAuth（可 mock）、手机验证码（可 mock）。
@@ -40,8 +42,8 @@
 ## 目录
 
 ```
-design/orea-app-live/           # 设计包（17 屏静态 HTML + tokens/css）
-design/orea-app-live-app/       # ★ 主工程
+design/velafit-app-live/           # 设计包（17 屏静态 HTML + tokens/css）
+design/velafit-app-live-app/       # ★ 主工程
   src/                          # React 前端（18 条路由，一屏一文件）
   backend/                      # FastAPI 后端（生产使用）
     app/                        # main / routers / services / models / repositories / core
@@ -65,7 +67,7 @@ TUTORIAL.md                     # 零基础全栈教程
 后端（先装依赖，建议独立虚拟环境）：
 
 ```bash
-cd design/orea-app-live-app
+cd design/velafit-app-live-app
 python -m pip install -r backend/requirements.txt
 pnpm dev:api            # FastAPI → http://127.0.0.1:8787
 ```
@@ -73,7 +75,7 @@ pnpm dev:api            # FastAPI → http://127.0.0.1:8787
 前端（另开终端）：
 
 ```bash
-cd design/orea-app-live-app
+cd design/velafit-app-live-app
 pnpm install
 pnpm dev                # http://127.0.0.1:5274（/api 代理到 8787）
 ```
@@ -88,12 +90,12 @@ pnpm fetch:media
 说明：
 - 旧版 Node 后端仍在 `server/index.mjs`，用 `pnpm dev:node-api` 启动，默认端口 **8788**，不要与 FastAPI 的 8787 同时混用。
 - 本地不配 `.env` 也能跑：AI 走本地规则兜底；JWT 未配置 `JWT_SECRET` 时每次进程启动随机生成（重启后旧 Token 失效），生产请通过环境变量配置。
-- 后端环境变量见 `design/orea-app-live-app/backend/.env.example`，前端构建变量见 `design/orea-app-live-app/.env.example`（`VITE_API_BASE`、`VITE_MEDIA_CDN`）。
+- 后端环境变量见 `design/velafit-app-live-app/backend/.env.example`，前端构建变量见 `design/velafit-app-live-app/.env.example`（`VITE_API_BASE`、`VITE_MEDIA_CDN`）。
 
 ## 验证
 
 ```bash
-cd design/orea-app-live-app
+cd design/velafit-app-live-app
 
 # 前端类型检查
 node_modules/.bin/tsc --noEmit -p tsconfig.json
@@ -110,7 +112,7 @@ pnpm build
 
 ## 线上与运维
 
-- 健康检查：`https://orea-api-835458249533.asia-east1.run.app/api/v1/health`
+- 健康检查：`https://velafit-api-835458249533.asia-east1.run.app/api/v1/health`
 - 部署与运维命令、线上环境变量名见 [`PROJECT-AND-SERVER-OVERVIEW.md`](PROJECT-AND-SERVER-OVERVIEW.md)。
 - 仓库内不保存任何明文 API Key / 数据库密码 / JWT_SECRET；本地密钥放在被 gitignore 的 `.env` 文件里。
 
@@ -118,4 +120,4 @@ pnpm build
 
 - 本仓库代码：MIT（未附 LICENSE 前以仓库声明为准）。
 - 动作库数据来自 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)（MIT 数据 / 素材归 Gym visual，界面保留署名，仅 180×180 分发）。
-- Orea / Calmate / Nosh 的原始安装包与提取资源不在仓库内，也不随本仓库分发。
+- VelaFit / Calmate / Nosh 的原始安装包与提取资源不在仓库内，也不随本仓库分发。

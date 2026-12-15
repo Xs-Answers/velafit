@@ -1,6 +1,6 @@
 # data/raw · 数据源原始文件
 
-这两个 CSV 是 `design/orea-app-live-app/public/data/foods.json`（1,780 条食物营养库）的唯一来源。
+这两个 CSV 是 `design/velafit-app-live-app/public/data/foods.json`（1,780 条食物营养库）的唯一来源。
 2026-12 仓库精简时它们随 `android-app/` 一起被移到了归档分支 `archive/legacy-and-fitness`，
 导致 main 上 `node scripts/build-foods.mjs` 找不到数据源。此处恢复为仓库根的独立数据目录。
 
@@ -12,7 +12,7 @@
 生成结果：`food_bank` 492 条 + `nutrients_cn` 1,288 条 = **1,780 条**（358 KB）。
 
 ```bash
-cd design/orea-app-live-app
+cd design/velafit-app-live-app
 node scripts/build-foods.mjs          # 默认读 ../../data/raw
 node scripts/build-foods.mjs <目录>    # 也可以显式指定
 ```
@@ -23,7 +23,7 @@ node scripts/build-foods.mjs <目录>    # 也可以显式指定
 按作者许可只允许 180×180 分发）。原始 JSON 约 17 MB，不放进仓库，按需下载：
 
 ```bash
-cd design/orea-app-live-app
+cd design/velafit-app-live-app
 curl -L -o ../../data/raw/exercises-dataset.json \
   "https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/data/exercises.json"
 node scripts/build-exercises.mjs

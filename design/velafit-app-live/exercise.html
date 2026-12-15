@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="app">
+<title>动作详情 · VelaFit</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.p-exercise .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-exercise .nav-title{ font-size: var(--fs-17); font-weight: 700; }
+.p-exercise .demo{
+    position: relative; height: 208px; border-radius: var(--r-lg); overflow: hidden;
+    background: radial-gradient(120% 100% at 30% 0%, #2a3a5c 0%, #16233c 46%, #0b1a33 100%);
+    display: grid; place-items: center;
+  }
+.p-exercise .demo img{ width: 152px; height: 152px; object-fit: contain; filter: drop-shadow(0 16px 30px rgba(0,0,0,.45)) }
+.p-exercise .play{
+    position: absolute; bottom: 14px; left: 14px;
+    display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 15px 0 12px;
+    border-radius: var(--r-pill); background: rgba(255,255,255,.94); color: var(--ink);
+    font-size: var(--fs-12); font-weight: 600;
+  }
+.p-exercise .play svg{ width: 15px; height: 15px; }
+.p-exercise .head{ display: flex; flex-direction: column; gap: 7px; }
+.p-exercise .head h2{ margin: 0; font-size: var(--fs-26); font-weight: 700; letter-spacing: -.02em; }
+.p-exercise .head-meta{ display: flex; align-items: center; gap: 6px; font-size: var(--fs-12); color: var(--muted); }
+.p-exercise .head-meta i{ width: 1px; height: 9px; background: var(--line-strong); display: block; }
+.p-exercise .muscles{ display: flex; flex-direction: column; gap: var(--s3); padding: var(--s4); }
+.p-exercise .mrow{ display: flex; flex-direction: column; gap: 7px; }
+.p-exercise .mrow-k{ font-size: var(--fs-12); color: var(--muted); white-space: nowrap; }
+.p-exercise .mrow-v{ display: flex; flex-wrap: wrap; gap: 6px; }
+.p-exercise .mrow-v .chip.on{ background: var(--primary-soft); color: var(--primary-deep); font-weight: 600; }
+.p-exercise .steps{ padding: 2px var(--s4); }
+.p-exercise .step{ display: flex; gap: var(--s3); padding: 12px 0; border-top: 1px solid var(--line); }
+.p-exercise .step:first-child{ border-top: 0; }
+.p-exercise .step-n{ font-family: var(--font-num); font-size: var(--fs-12); font-weight: 700; color: var(--primary-deep); width: 20px; flex: 0 0 20px; padding-top: 2px; }
+.p-exercise .step p{ margin: 0; font-size: var(--fs-15); line-height: 1.6; color: var(--ink-soft); }
+.p-exercise .warn{ display: flex; gap: var(--s3); padding: var(--s4); background: var(--c-meal-soft); border-radius: var(--r-lg); }
+.p-exercise .warn svg{ width: 17px; height: 17px; color: #b9722a; flex: 0 0 17px; margin-top: 2px; }
+.p-exercise .warn ul{ margin: 0; padding-left: 15px; display: flex; flex-direction: column; gap: 5px; }
+.p-exercise .warn li{ font-size: var(--fs-12); line-height: 1.6; color: #7a4a12; }
+.p-exercise .last{ display: flex; align-items: center; justify-content: space-between; padding: var(--s4); }
+.p-exercise .last b{ font-size: var(--fs-15); font-weight: 600; }
+.p-exercise .last span{ font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700; }
+/* —— 数据驱动后补的样式 —— */
+.p-exercise .demo .play { cursor: default; text-decoration: none; }
+.p-exercise .demo img { max-width: 86%; max-height: 86%; }
+
+
+.p-exercise .ex-en-name { font-family: var(--font-num); font-size: var(--fs-13); color: var(--muted); }
+
+/* 演示图直接用动作库的动图，并在图上标注来源 */
+.p-exercise .demo { position: relative; }
+.p-exercise .demo img { width: 152px; height: 152px; object-fit: contain; border-radius: 14px; background: #fff; }
+.p-exercise .demo-tag {
+  position: absolute; left: 12px; top: 12px; max-width: calc(100% - 24px);
+  padding: 4px 10px; border-radius: var(--r-pill);
+  background: rgba(11, 26, 51, .55); color: #fff;
+  font-size: var(--fs-12); font-family: var(--font-num);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<div class="screen p-exercise"><div class="statusbar" role="presentation"><span class="num sb-time">9:41</span><span class="sb-right" aria-hidden="true"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"></rect><rect x="4.5" y="5" width="3" height="6" rx="1"></rect><rect x="9" y="2.5" width="3" height="8.5" rx="1"></rect><rect x="13.5" y="0" width="3" height="11" rx="1"></rect></svg><svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.2a9 9 0 0 1 12 0"></path><path d="M4.6 6.7a5.6 5.6 0 0 1 6.8 0"></path><circle cx="8" cy="9.4" r=".9" fill="currentColor" stroke="none"></circle></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20.5" height="10.8" rx="3.2" stroke="currentColor" stroke-opacity=".38"></rect><rect x="2.2" y="2.2" width="15.6" height="7.6" rx="2" fill="currentColor"></rect><path d="M22.8 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" fill-opacity=".5"></path></svg></span></div><div class="topbar"><div class="nav"><a class="dot-btn" aria-label="返回" data-back="true" href="workout.html"><svg width="19" height="19" aria-hidden="true"><use href="icons.svg#back"></use></svg></a><span class="nav-title">动作详情</span><a class="dot-btn" aria-label="分享" href="exercise.html"><svg width="18" height="18" aria-hidden="true"><use href="icons.svg#share"></use></svg></a></div></div><main class="content has-footer"><div class="demo"><img src="assets/ex-0027.gif" alt="杠铃划船动作演示（动作库 #0027）"><span class="demo-tag">杠铃俯身划船 · 动作库 #0027</span><a class="play" href="library.html"><svg aria-hidden="true"><use href="icons.svg#play"></use></svg>动作演示视频</a></div><div class="head"><h2>杠铃划船</h2><span class="ex-en-name">Barbell row</span><div class="head-meta">杠铃<i></i>中级<i></i>背部<i></i>约 45 秒 / 组</div></div><section class="card muscles"><div class="mrow"><span class="mrow-k">主要训练肌群</span><div class="mrow-v"><span class="chip on">背阔肌</span><span class="chip on">斜方肌中下束</span><span class="chip on">菱形肌</span></div></div><div class="mrow"><span class="mrow-k">辅助训练肌群</span><div class="mrow-v"><span class="chip">肱二头肌</span><span class="chip">三角肌后束</span><span class="chip">竖脊肌</span></div></div></section><div class="sec-head"><h2 class="sec-title">训练步骤</h2></div><section class="card steps"><div class="step"><span class="step-n num">01</span><p>双脚与髋同宽站立，屈髋前倾约 45°，双手正握杠铃，握距略宽于肩。背部保持中立，不要塌腰。</p></div><div class="step"><span class="step-n num">02</span><p>呼气，先收紧肩胛骨再启动，把杠铃沿大腿方向拉向下腹，肘部贴近身体。</p></div><div class="step"><span class="step-n num">03</span><p>在顶端停 1 秒，感受背部收缩；吸气，用 2 秒缓慢下放，回到手臂自然下垂的位置。</p></div></section><div class="sec-head"><h2 class="sec-title">注意事项</h2></div><section class="warn"><svg aria-hidden="true"><use href="icons.svg#info"></use></svg><ul><li>全程保持核心收紧，避免用腰部代偿把重量甩起来。</li><li>手腕与前臂保持一条直线，不要过度屈腕。</li><li>如果下背有不适，先降低重量或改用坐姿划船。</li></ul></section><section class="card last"><b>最近记录</b><span>20 kg × 10 次 · 9 月 17 日</span></section></main><div class="screen-footer"><a class="btn btn-ghost" href="plan-editor.html">添加到计划</a><a class="btn btn-primary" href="session.html">开始训练</a></div></div>
+</body>
+</html>

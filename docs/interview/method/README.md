@@ -7,8 +7,8 @@
 ## 1. 双仓结构：设计包与应用分离
 
 ```
-design/orea-app-live/       17 屏静态设计包（HTML + CSS + 组件），可在设计台里微调
-design/orea-app-live-app/   React 应用（17 路由 + 后端 + Android 壳）
+design/velafit-app-live/       17 屏静态设计包（HTML + CSS + 组件），可在设计台里微调
+design/velafit-app-live-app/   React 应用（17 路由 + 后端 + Android 壳）
 docs/interview/             本篇
 ```
 

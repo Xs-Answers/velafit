@@ -43,14 +43,14 @@ sequenceDiagram
 
 ---
 
-## 四、在 Orea 项目里长什么样？
+## 四、在 VelaFit 项目里长什么样？
 
-1. **密码哈希与 JWT 签发**：`design/orea-app-live-app/backend/app/core/security.py`
+1. **密码哈希与 JWT 签发**：`design/velafit-app-live-app/backend/app/core/security.py`
    - 密码绝不明文存库！使用 `PBKDF2-HMAC-SHA256`（18 万次迭代 + 16 字节随机盐 `salt`）。
    - Refresh Token 在数据库里也**不存明文**，只存 `SHA-256` 哈希（就算数据库泄露，黑客也拿不到原始 Token）。
-   - 使用标准库 `PyJWT` 签发与校验，生产环境的 `JWT_SECRET` 是 64 位强随机字符串，托管在 GCP Secret Manager（`orea-jwt-secret`）。
-2. **重放检测代码**：`design/orea-app-live-app/backend/app/services/auth_service.py` 的 `refresh()` 方法。
-3. **前端自动携带 Token**：`design/orea-app-live-app/src/lib/auth.ts`
+   - 使用标准库 `PyJWT` 签发与校验，生产环境的 `JWT_SECRET` 是 64 位强随机字符串，托管在 GCP Secret Manager（`velafit-jwt-secret`）。
+2. **重放检测代码**：`design/velafit-app-live-app/backend/app/services/auth_service.py` 的 `refresh()` 方法。
+3. **前端自动携带 Token**：`design/velafit-app-live-app/src/lib/auth.ts`
    - 每次请求通过 `getAuthHeaders()` 自动附加 `Authorization: Bearer <token>`。
 
 ---

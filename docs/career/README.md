@@ -1,6 +1,6 @@
 # 技术经验文档集（求职用）
 
-这套文档把 Orea 项目从头到尾拆成可以直接用于**简历、面试、作品集**的技术经验。
+这套文档把 VelaFit 项目从头到尾拆成可以直接用于**简历、面试、作品集**的技术经验。
 每一条都能在仓库里找到出处（文件路径 / 命令 / 实测数字），不是概念罗列。
 
 ## 怎么用
@@ -35,22 +35,22 @@
 
 | 维度 | 数字 | 出处 |
 | --- | --- | --- |
-| 前端代码 | 32 个 TS/TSX 文件 22,080 行；19 个 CSS 文件 4,411 行 | `design/orea-app-live-app/src` |
+| 前端代码 | 32 个 TS/TSX 文件 22,080 行；19 个 CSS 文件 4,411 行 | `design/velafit-app-live-app/src` |
 | 页面与路由 | 15 个页面组件、5 个通用组件、19 条路由 | `src/pages`、`src/components`、`src/App.tsx` |
-| 设计包 | 18 个 HTML 文件 1,787 行，一屏多态 | `design/orea-app-live` |
-| 后端（新） | FastAPI，14 个 Python 文件 1,408 行 | `design/orea-app-live-app/backend` |
-| 后端（旧） | 无框架 Node `node:http` 单文件，6 个模块 2,793 行 | `design/orea-app-live-app/server` |
+| 设计包 | 18 个 HTML 文件 1,787 行，一屏多态 | `design/velafit-app-live` |
+| 后端（新） | FastAPI，14 个 Python 文件 1,408 行 | `design/velafit-app-live-app/backend` |
+| 后端（旧） | 无框架 Node `node:http` 单文件，6 个模块 2,793 行 | `design/velafit-app-live-app/server` |
 | 食物营养库 | 1,780 条 / 358 KB（492 + 1,288 合并去重） | `public/data/foods.json` |
 | 动作库 | 1,324 条第三方 + 自有动作；素材 8.5 MB 图 + 122.8 MB GIF | `public/data`、`public/media` |
 | 还原度 | 设计稿↔实现 17 屏里 16 屏差异 **0.0%**，动作库 1.0%（仅缩略图未加载） | `HANDOFF.md` §4 |
-| Android 包 | `app.orea.fitness` 167.8 MB，minSdk 26 / compileSdk 37，构建约 50 秒 | `docs/orea-app-live-app/BUILD-APK.md` |
-| 单次 AI 识别成本 | $0.0002–0.002 | `docs/orea-app-live-app/AI-FRAMEWORK.md` |
+| Android 包 | `app.velafit.fitness` 167.8 MB，minSdk 26 / compileSdk 37，构建约 50 秒 | `docs/velafit-app-live-app/BUILD-APK.md` |
+| 单次 AI 识别成本 | $0.0002–0.002 | `docs/velafit-app-live-app/AI-FRAMEWORK.md` |
 | 云上成本 | 100 DAU 约 $3–8/月（Cloud Run + GCS + Firestore + Gemini） | `GCP-SERVER-AND-AGENT.md` §7 |
 | 竞品逆向产出 | 1,399 条中文文案、15 张 CoreData 表 207 字段、22 个 Lottie 内嵌 153 张图 | `docs/interview/reverse/README.md` |
 | Git | main 35 个提交（2026-12-03 → 2026-12-12），368 个跟踪文件 | `git rev-list --count main` |
 
 > 数字口径提醒：本仓库有两代工程。旧的是 `android-app/`（Vue 3 + Fastify，出过 4.21 MB APK、e2e 9/9），
-> 现在只存在于归档分支 `archive/legacy-and-fitness`；新的是 `design/orea-app-live-app/`（React 18 + FastAPI，167.8 MB APK）。
+> 现在只存在于归档分支 `archive/legacy-and-fitness`；新的是 `design/velafit-app-live-app/`（React 18 + FastAPI，167.8 MB APK）。
 > 讲的时候要分清，混着讲会被追问穿。
 
 ## 写作原则（这套文档自己的规矩）

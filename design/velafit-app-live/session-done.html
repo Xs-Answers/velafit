@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="app">
+<title>训练完成 · VelaFit</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="components.css">
+<style>
+.p-session .nav{ display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.p-session .nav-mid{ display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.p-session .nav-title-sm{ font-size: var(--fs-15); font-weight: 700; }
+.p-session .nav-sub{ font-size: var(--fs-12); color: var(--muted); }
+.p-session .steps{ display: flex; align-items: center; gap: 5px; }
+.p-session .steps i{ height: 3px; flex: 1; border-radius: 2px; background: var(--line-strong); display: block; }
+.p-session .steps i.on{ background: var(--ink); }
+.p-session .p-work{ display: flex; flex-direction: column; gap: var(--s4); }
+.p-session /* 训练中主卡 */
+  .work{ padding: var(--s4) var(--s4) var(--s5); display: flex; flex-direction: column; gap: var(--s4); background: linear-gradient(168deg, #f4f9ff, #ffffff 46%, #fbfcff); }
+.p-session .work-top{ display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.p-session .work-name{ display: flex; align-items: baseline; gap: 6px; }
+.p-session .work-name b{ font-size: var(--fs-20); font-weight: 700; letter-spacing: -.02em; }
+.p-session .work-name span{ font-size: var(--fs-15); color: var(--muted-2); font-weight: 500; }
+.p-session .work-total{ text-align: right; font-family: var(--font-num); }
+.p-session .work-total b{ display: block; font-size: var(--fs-15); font-weight: 700; line-height: 1.2; }
+.p-session .work-total span{ font-size: var(--fs-12); color: var(--muted); }
+.p-session .timer{ display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); }
+.p-session .timer-num{ font-family: var(--font-num); font-size: var(--fs-44); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.p-session .timer-cap{ font-size: var(--fs-12); color: var(--muted); padding-bottom: 4px; }
+.p-session .work-actions{ display: flex; align-items: center; gap: 8px; }
+.p-session .wa{ width: 46px; height: 46px; border-radius: var(--r-pill); display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line-strong); background: #fff; color: var(--ink); transition: transform var(--dur-fast) var(--ease); }
+.p-session .wa:active{ transform: scale(.93); }
+.p-session .wa svg{ width: 19px; height: 19px; }
+.p-session .wa.done{ background: var(--ink); color: #fff; box-shadow: 0 10px 22px -14px rgba(11,26,51,.9); }
+.p-session .sets{ display: flex; align-items: center; gap: 8px; }
+.p-session .set{
+    width: 34px; height: 34px; border-radius: var(--r-pill);
+    display: grid; place-items: center;
+    font-family: var(--font-num); font-size: var(--fs-15); font-weight: 700;
+    background: var(--surface-3); color: var(--muted);
+  }
+.p-session .set.done{ background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.p-session .set.done svg{ width: 16px; height: 16px; }
+.p-session .set.now{ background: linear-gradient(150deg, #57c8f5, #2fa9ee); color: #fff; box-shadow: 0 8px 16px -8px rgba(47,169,238,.9); }
+.p-session .sets-hint{ margin-left: auto; font-size: var(--fs-12); color: var(--muted); }
+.p-session /* 本组参数 */
+  .params{ display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.p-session .param{ background: var(--surface); border-radius: var(--r-md); box-shadow: var(--shadow-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+.p-session .param-k{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-session .stepper{ display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.p-session .stepper b{ font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; line-height: 1; }
+.p-session .stepper b span{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; margin-left: 2px; }
+.p-session .st-btn{ width: 28px; height: 28px; border-radius: 9px; background: var(--surface-3); display: grid; place-items: center; color: var(--ink); font-size: var(--fs-17); font-weight: 700; }
+.p-session /* 休息面板 */
+  .rest{ padding: var(--s5) var(--s4); display: none; flex-direction: column; align-items: center; gap: var(--s4); background: linear-gradient(170deg, #f3f8ff, #ffffff 60%); }
+.p-session .rest-label{ font-size: var(--fs-12); color: var(--muted); font-weight: 500; }
+.p-session .rest-num{ font-family: var(--font-num); font-size: 72px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.p-session .rest-next{ display: flex; align-items: center; gap: var(--s3); width: 100%; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-sm); }
+.p-session .rest-next img{ width: 40px; height: 40px; object-fit: contain; }
+.p-session .rest-next .rn-body{ display: flex; flex-direction: column; gap: 2px; }
+.p-session .rest-next b{ font-size: var(--fs-15); font-weight: 600; }
+.p-session .rest-next span{ font-size: var(--fs-12); color: var(--muted); }
+.p-session /* 完成面板 */
+  .finish{ display: none; flex-direction: column; gap: var(--s4); }
+.p-session .done-hero{ padding: var(--s6) var(--s4) var(--s5); display: flex; flex-direction: column; align-items: center; gap: 6px; background: linear-gradient(165deg, #eef2ff, #ffffff 72%); }
+.p-session .done-hero h2{ margin: 0; font-family: var(--font-display); font-size: var(--fs-26); letter-spacing: .01em; }
+.p-session .done-hero p{ margin: 0; font-size: var(--fs-12); color: var(--muted); }
+.p-session .done-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s3); padding: 0 var(--s4); }
+.p-session .dg{ background: var(--surface); border-radius: var(--r-md); box-shadow: var(--shadow-sm); padding: 13px 14px; display: flex; flex-direction: column; gap: 5px; }
+.p-session .dg b{ font-family: var(--font-num); font-size: var(--fs-20); font-weight: 700; line-height: 1; }
+.p-session .dg span{ font-size: var(--fs-12); color: var(--muted); }
+.p-session .intensity{ padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.p-session .int-row{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.p-session .int-c{ display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; }
+.p-session .int-c img{ width: 44px; height: 44px; object-fit: contain; opacity: .38; }
+.p-session .int-c.on img{ opacity: 1; transform: scale(1.06); }
+.p-session .int-c span{ font-size: var(--fs-12); color: var(--muted-2); text-align: center; }
+.p-session .int-c.on span{ color: var(--ink); font-weight: 600; }
+.p-session .int-pick{ text-align: center; font-size: var(--fs-12); color: var(--muted); }
+.p-session[data-state="rest"] .p-work{ display: none; }
+.p-session[data-state="rest"] .p-rest{ display: flex; }
+.p-session[data-state="done"] .p-work{ display: none; }
+.p-session[data-state="done"] .p-done{ display: flex; }
+.p-session[data-state="done"] .foot-work{ display: none; }
+.p-session[data-state="rest"] .foot-work{ display: none; }
+.p-session .foot-rest, .p-session .foot-done{ display: none; }
+.p-session[data-state="rest"] .foot-rest{ display: flex; }
+.p-session[data-state="done"] .foot-done{ display: flex; }
+</style>
+</head>
+<body>
+<div class="screen p-session" data-state="done"><div class="statusbar" role="presentation"><span class="num sb-time">9:41</span><span class="sb-right" aria-hidden="true"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"></rect><rect x="4.5" y="5" width="3" height="6" rx="1"></rect><rect x="9" y="2.5" width="3" height="8.5" rx="1"></rect><rect x="13.5" y="0" width="3" height="11" rx="1"></rect></svg><svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.2a9 9 0 0 1 12 0"></path><path d="M4.6 6.7a5.6 5.6 0 0 1 6.8 0"></path><circle cx="8" cy="9.4" r=".9" fill="currentColor" stroke="none"></circle></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20.5" height="10.8" rx="3.2" stroke="currentColor" stroke-opacity=".38"></rect><rect x="2.2" y="2.2" width="15.6" height="7.6" rx="2" fill="currentColor"></rect><path d="M22.8 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="currentColor" fill-opacity=".5"></path></svg></span></div><div class="topbar"><div class="nav"><a class="dot-btn" aria-label="放弃训练" data-back="" href="workout.html"><svg width="18" height="18" aria-hidden="true"><use href="icons.svg#close"></use></svg></a><div class="nav-mid"><span class="nav-title-sm">背部训练日</span><span class="nav-sub">动作 1 / 4</span></div><a class="dot-btn" aria-label="更多" href="workout.html"><svg width="19" height="19" aria-hidden="true"><use href="icons.svg#more"></use></svg></a></div><div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div></div><main class="content has-footer"><div class="p-work"><section class="card work"><div class="work-top"><div class="work-name"><b>杠铃划船</b><span>4 组</span></div><div class="work-total"><b>05:32</b><span>累计时间</span></div></div><div class="timer"><div><div class="timer-num num">02:55</div><div class="timer-cap">本组计时</div></div><div class="work-actions"><a class="wa" aria-label="暂停" href="session-rest.html"><svg aria-hidden="true"><use href="icons.svg#pause"></use></svg></a><a class="wa done" aria-label="完成训练" href="session-done.html"><svg aria-hidden="true"><use href="icons.svg#check"></use></svg></a></div></div><div class="sets"><span class="set done"><svg aria-hidden="true"><use href="icons.svg#check"></use></svg></span><span class="set now">2</span><span class="set">3</span><span class="set">4</span><span class="sets-hint">已完成 1 / 4 组</span></div></section><div class="params"><div class="param"><span class="param-k">重量</span><div class="stepper"><span class="st-btn" aria-hidden="true">−</span><b>20<span>kg</span></b><span class="st-btn" aria-hidden="true">+</span></div></div><div class="param"><span class="param-k">次数</span><div class="stepper"><span class="st-btn" aria-hidden="true">−</span><b>10<span>次</span></b><span class="st-btn" aria-hidden="true">+</span></div></div></div><section class="card" style="padding: var(--s4); display: flex; align-items: center; gap: var(--s3);"><img src="assets/ex-stretch.png" alt="" style="width: 52px; height: 52px; object-fit: contain; flex: 0 0 52px;"><div style="flex: 1 1 0%; display: flex; flex-direction: column; gap: 3px;"><b style="font-size: var(--fs-15); font-weight: 600;">下一个：高位下拉</b><span style="font-size: var(--fs-12); color: var(--muted);">4 组 × 12 次 · 背阔肌</span></div><a class="btn btn-ghost" href="exercise.html" style="height: 44px; padding: 0px 14px; font-size: var(--fs-12); border-radius: var(--r-sm); flex: 0 0 auto;">动作详情</a></section><section class="card" style="padding: var(--s4); display: flex; align-items: flex-start; gap: var(--s3);"><span style="width: 30px; height: 30px; border-radius: 10px; background: var(--surface-3); display: grid; place-items: center; flex: 0 0 30px; color: var(--muted);"><svg width="16" height="16" aria-hidden="true"><use href="icons.svg#info"></use></svg></span><div style="display: flex; flex-direction: column; gap: 4px;"><b style="font-size: var(--fs-15); font-weight: 600;">试试跟练模式</b><span style="font-size: var(--fs-12); color: var(--muted); line-height: 1.6;">在这里可以开启跟练模式，并调整训练相关的设置。「完成本组」后自动进入组间休息，休息结束后直接开始下一组。</span></div></section></div><div class="p-rest card rest"><span class="rest-label">组间休息</span><span class="rest-num num">01:30</span><div class="bar" style="width: 100%;"><i style="width: 62%; background: var(--c-food);"></i></div><div class="rest-next"><img src="assets/ex-barbell.png" alt=""><div class="rn-body"><b>接下来：第 3 组 · 杠铃划船</b><span>20 kg × 10 次</span></div></div><p style="margin: 0px; font-size: var(--fs-12); color: var(--muted); text-align: center; line-height: 1.6;">休息时间可以调整呼吸，把注意力放回目标肌群。恢复好再开始下一组。</p></div><div class="p-done finish"><section class="card done-hero"><h2>训练完成</h2><p>背部训练日 · 2026 年 9 月 18 日</p></section><div class="done-grid"><div class="dg"><b>52<span style="font-size: var(--fs-12);">min</span>18<span style="font-size: var(--fs-12);">s</span></b><span>总时长</span></div><div class="dg"><b>16</b><span>完成组数</span></div><div class="dg"><b>3,240<span style="font-size: var(--fs-12);"> kg</span></b><span>总容量</span></div><div class="dg"><b>486<span style="font-size: var(--fs-12);"> kcal</span></b><span>训练消耗</span></div></div><section class="card intensity"><div class="int-row"><div class="int-c"><img src="assets/int-1.png" alt=""><span>轻松完成</span></div><div class="int-c"><img src="assets/int-2.png" alt=""><span>稍有强度</span></div><div class="int-c on"><img src="assets/int-3.png" alt=""><span>强度适中</span></div><div class="int-c"><img src="assets/int-4.png" alt=""><span>比较吃力</span></div><div class="int-c"><img src="assets/int-5.png" alt=""><span>竭尽全力</span></div></div><p class="int-pick">选择本次训练强度 · 有一定挑战，但能够稳定完成</p></section><section class="card links" style="padding: 2px var(--s4);"><div class="link-row" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0px; font-size: var(--fs-15); font-weight: 500;">已同步到 Apple 健康<span style="font-size: var(--fs-12); color: var(--muted); font-weight: 500;">刚刚</span></div><div class="link-row" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0px; border-top: 1px solid var(--line); font-size: var(--fs-15); font-weight: 500;">已写入训练记录<span style="font-size: var(--fs-12); color: var(--muted); font-weight: 500;">传统力量训练</span></div></section></div></main><div class="screen-footer foot-work"><a class="btn btn-ghost" href="session-rest.html" style="flex: 0 0 auto; width: 112px;">休息</a><a class="btn btn-primary" href="session-rest.html">完成本组</a></div><div class="screen-footer foot-rest"><a class="btn btn-ghost" href="session.html" style="flex: 0 0 auto; width: 112px;">跳过休息</a><a class="btn btn-primary" href="session.html">结束休息</a></div><div class="screen-footer foot-done"><a class="btn btn-primary btn-block" href="home.html">保存训练记录</a></div></div>
+</body>
+</html>

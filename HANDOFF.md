@@ -1,23 +1,23 @@
-# 交接文档 · Orea（吃 + 练）
+# 交接文档 · VelaFit（吃 + 练）
 
 > 接手方：Antigravity。这份文档假设你**没有**任何上文记忆，读完应该能：跑起来、改对地方、不踩已知的坑。
 > 生成时间：2026-09；**2026-12 更新**：当前主线是 React 18 + FastAPI 后端（18 条路由，含 `/agent`），线上跑在 GCP Cloud Run。架构、Agent 与运维细节以根目录 `PROJECT-AND-SERVER-OVERVIEW.md` 为准；本文中标为「历史记录」的章节仅作背景参考。
-> 工作区：`C:\Users\Answers\Desktop\Orea`
+> 工作区：`C:\Users\Answers\Desktop\VelaFit`
 
 ---
 
 ## 一、这是什么
 
 一个从 iOS 安装包逆向还原出来的健身饮食 App：**17 屏界面 + 可运行的 React 应用 + 拍照识别热量 + 可安装的 Android APK**。
-原 App 是 `com.ziheng.orea` 1.3.1，本项目只还原界面与业务逻辑，**全部功能免费**（原产品的会员/订阅/付费墙已全部移除，不要加回去）。
+原 App 是 `com.ziheng.velafit` 1.3.1，本项目只还原界面与业务逻辑，**全部功能免费**（原产品的会员/订阅/付费墙已全部移除，不要加回去）。
 
 三样交付物：
 
 | 交付物 | 位置 | 形态 |
 | --- | --- | --- |
-| 设计包 | `design/orea-app-live/` | 17 屏静态 HTML，可在设计台里逐屏微调 |
-| 应用 | `design/orea-app-live-app/` | React 18 + Vite 5 + TS 前端（18 条路由：17 屏 + `/agent`）+ FastAPI 后端（`backend/`） |
-| Android 包 | `design/orea-app-live-app/android/` | Capacitor 9 原生工程，已出过 167.8 MB 的 debug APK（历史数字） |
+| 设计包 | `design/velafit-app-live/` | 17 屏静态 HTML，可在设计台里逐屏微调 |
+| 应用 | `design/velafit-app-live-app/` | React 18 + Vite 5 + TS 前端（18 条路由：17 屏 + `/agent`）+ FastAPI 后端（`backend/`） |
+| Android 包 | `design/velafit-app-live-app/android/` | Capacitor 9 原生工程，已出过 167.8 MB 的 debug APK（历史数字） |
 
 后端说明：当前生产与默认本地后端是 FastAPI（`backend/`，端口 8787）；旧版 Node 后端 `server/index.mjs` 仍保留，用 `pnpm dev:node-api` 单独启动，默认端口 8788。
 
@@ -27,7 +27,7 @@
 
 ```bash
 # 1) 后端 FastAPI（端口 8787；不配 key 走本地规则兜底）
-cd design/orea-app-live-app
+cd design/velafit-app-live-app
 python -m pip install -r backend/requirements.txt
 pnpm dev:api                  # → http://127.0.0.1:8787/api/v1/health（等价 pnpm dev:fastapi）
 
@@ -71,14 +71,14 @@ cd android && gradlew.bat assembleDebug --no-daemon
 ## 三、目录地图
 
 ```
-Orea/                                     ← 工作区根（就是仓库根）
+VelaFit/                                     ← 工作区根（就是仓库根）
 ├─ design/
-│  ├─ orea-app-live/                      设计包：17 屏静态稿（视觉唯一真相）
+│  ├─ velafit-app-live/                      设计包：17 屏静态稿（视觉唯一真相）
 │  │   ├─ *.html                          17 屏，含多状态（详见第五节）
 │  │   ├─ tokens.css / app.css / components.css
 │  │   ├─ icons.svg
 │  │   └─ handoff/HANDOFF.md              设计包自己的交接说明（更细的屏级说明）
-│  └─ orea-app-live-app/                  ★ 主工程
+│  └─ velafit-app-live-app/                  ★ 主工程
 │     ├─ src/pages/                       页面（17 屏 + Agent 页）
 │     ├─ src/components/                  Statusbar / Tabbar / MotionUI / 业务组件
 │     ├─ src/lib/                         api / store / auth / native / exercises
@@ -102,8 +102,8 @@ Orea/                                     ← 工作区根（就是仓库根）
 └─ HANDOFF.md                             ← 你在看的这页
 ```
 
-**另一个工作区**（不在本仓库）：`C:\Users\Answers\Desktop\OREA-ipa\` —— IPA 样本、解包、抽取产物、还原报告、
-以及私密仓库 `Xs-Answers/orea-ipa`。**APK 是从 `Orea` 这个目录打出来的**，不是从那里。
+**另一个工作区**（不在本仓库）：`C:\Users\Answers\Desktop\VELAFIT-ipa\` —— IPA 样本、解包、抽取产物、还原报告、
+以及私密仓库 `Xs-Answers/velafit-ipa`。**APK 是从 `VelaFit` 这个目录打出来的**，不是从那里。
 只有当你要重新抽取原始素材/文案时才需要它，日常开发不用碰。
 
 ---
@@ -121,7 +121,7 @@ Orea/                                     ← 工作区根（就是仓库根）
 | 洞察页按周/按月/按年 | ✅ | 3 个状态 |
 | 动作库 1,324 条 + 中文名 + 详情动图 | ✅ | 分页与搜索可用 |
 | 识别 API（mock 模式） | ✅ | 牛肉面 480 g → 720 kcal，端到端 1 ms |
-| APK 构建链 | ✅ | `app-debug.apk` 167.8 MB，`app.orea.fitness`，minSdk 26 |
+| APK 构建链 | ✅ | `app-debug.apk` 167.8 MB，`app.velafit.fitness`，minSdk 26 |
 | 设计稿 ↔ 应用像素一致 | ✅ | 17 屏里 16 屏 **0.0%**，动作库 1.0%（仅缩略图未加载） |
 
 ### 半成品 / 有明确缺口
@@ -140,7 +140,7 @@ Orea/                                     ← 工作区根（就是仓库根）
 
 ## 五、架构决策（**不要推翻**，每条都有原因）
 
-1. **设计包是视觉唯一真相。** 改样式先改 `design/orea-app-live/*.html`，再同步到应用。反向改会让两层漂移。
+1. **设计包是视觉唯一真相。** 改样式先改 `design/velafit-app-live/*.html`，再同步到应用。反向改会让两层漂移。
 2. **一屏 N 态用状态表达，不复制文件。** 设计包用 `<html data-state="...">` + `<meta name="dsh-states">`，
    应用用 React state + 深链参数。新增「按月/按年/某一天」时**加状态，不加页面**。
 3. **模型只出「食物名 + 克数 + 置信度」，热量本地算。** 这是抗幻觉的核心设计：
@@ -165,7 +165,7 @@ Orea/                                     ← 工作区根（就是仓库根）
 | `public/data/foods.json` | ✅ | 358 KB | `pnpm build:foods` | 识别结果匹配不到食物，全进 `unmatched` |
 | `public/media/images` | ❌ | 8.5 MB | `pnpm fetch:media` | 缩略图空白 |
 | `public/media/videos` | ❌ | 122.8 MB | `pnpm fetch:media` | 详情页无动图 |
-| `public/assets/fonts/` | ❌ | ~34 MB | 从 IPA 抽取（在 OREA-ipa 工作区） | 字体回退系统栈，观感变差 |
+| `public/assets/fonts/` | ❌ | ~34 MB | 从 IPA 抽取（在 VELAFIT-ipa 工作区） | 字体回退系统栈，观感变差 |
 | `android/local.properties` | ❌ | — | 手写 `sdk.dir=...` | Gradle 报 SDK 找不到 |
 
 `build-exercises.mjs` 与 `build-foods.mjs` 依赖仓库根 `data/raw/` 下的原始 CSV/JSON
@@ -228,18 +228,18 @@ Orea/                                     ← 工作区根（就是仓库根）
 
 ```
 当前分支：main                        ← 默认分支（最新提交以 git log -1 为准）
-origin：https://github.com/Xs-Answers/orea-health.git   ← 已恢复，private
+origin：https://github.com/Xs-Answers/velafit-health.git   ← 已恢复，private
 archive/legacy-and-fitness：ef31cbc  ← 历史归档（1,583 个文件），2026-12 精简前的全部内容都在这里
 ```
 
-**要翻历史文件时**（`design/app`、`design/shots`、`design/orea-fitness-app`、`design/_archive`、`_archive/` 全部只存在于归档分支）：
+**要翻历史文件时**（`design/app`、`design/shots`、`design/velafit-fitness-app`、`design/_archive`、`_archive/` 全部只存在于归档分支）：
 
 ```bash
 # 看一眼归档里的某个文件
 git show ef31cbc:design/shots/home.png > /tmp/home.png
 
 # 把归档整个挂到旁边的目录（不影响当前工作区）
-git worktree add ../Orea-archive ef31cbc
+git worktree add ../VelaFit-archive ef31cbc
 ```
 
 数据源已经从归档恢复回仓库根 `data/raw/`（`food_bank.csv`、`nutrients_data_cn.csv`），
@@ -280,11 +280,11 @@ git worktree add ../Orea-archive ef31cbc
 
 | 想了解 | 读这个 |
 | --- | --- |
-| 识别架构、模型选型、成本、还差什么 | `design/orea-app-live-app/docs/AI-FRAMEWORK.md` |
-| 动作素材怎么本地化、部署到服务器 | `design/orea-app-live-app/docs/MEDIA.md` |
-| APK 怎么打、四个坑、签名 | `design/orea-app-live-app/docs/BUILD-APK.md` |
-| 每屏的设计说明与建议路由 | `design/orea-app-live/handoff/HANDOFF.md` |
-| 逆向拿到了什么、边界在哪 | `C:\Users\Answers\Desktop\OREA-ipa\OREA-还原报告.md` |
+| 识别架构、模型选型、成本、还差什么 | `design/velafit-app-live-app/docs/AI-FRAMEWORK.md` |
+| 动作素材怎么本地化、部署到服务器 | `design/velafit-app-live-app/docs/MEDIA.md` |
+| APK 怎么打、四个坑、签名 | `design/velafit-app-live-app/docs/BUILD-APK.md` |
+| 每屏的设计说明与建议路由 | `design/velafit-app-live/handoff/HANDOFF.md` |
+| 逆向拿到了什么、边界在哪 | `C:\Users\Answers\Desktop\VELAFIT-ipa\VELAFIT-还原报告.md` |
 | 技术亮点与面试讲法 | `docs/interview/README.md`（+ 五个子目录） |
 | 后端接口契约与生产化清单 | `docs/interview/backend/README.md` |
 
